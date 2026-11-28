@@ -90,7 +90,7 @@
       </div>
 
       <p class="hatnote">La carte v5 succ&egrave;de &agrave; celle de <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome</a> (rev v4). Elle ajoute deux extenseurs I&sup2;C avec 16 LED, quatre LED RGB, un buzzer, trois interrupteurs et un chargeur de batterie : elle a donc son propre firmware.</p>
-      <div class="ambox ambox-notice"><strong>&Eacute;tat :</strong> flash&eacute; et en fonctionnement sur la carte (1,31&nbsp;Mo, 36&nbsp;% de RAM, 70&nbsp;% de flash). V&eacute;rifi&eacute; sur la carte : OLED, les deux extenseurs, LED RGB, buzzer, les deux moteurs et leur sens, la cam&eacute;ra, le photomaton, les contr&ocirc;les de production. Reste &agrave; essayer sur le robot : la conduite en Tortue, Sumo et Suivre, Coucou, la cl&eacute; Morse, la veilleuse et le pilotage par inclinaison.</div>
+      <div class="ambox ambox-notice"><strong>&Eacute;tat :</strong> flash&eacute; et en fonctionnement sur la carte (1,32&nbsp;Mo, 37&nbsp;% de RAM, 70&nbsp;% de flash). V&eacute;rifi&eacute; sur la carte : OLED, les deux extenseurs, LED RGB, buzzer, les deux moteurs et leur sens, la cam&eacute;ra, le photomaton, les contr&ocirc;les de production. Reste &agrave; essayer sur le robot : la conduite en Tortue, Sumo et Suivre, Coucou, la cl&eacute; Morse, la veilleuse et le pilotage par inclinaison.</div>
 
       <div class="toc">
         <div class="toc-title">Sommaire</div>
@@ -102,6 +102,7 @@
           <li><a href="#flash">Installer &amp; flasher &agrave; la main</a></li>
           <li><a href="#page">La page web</a></li>
           <li><a href="#tests">Test de la carte et test de production</a></li>
+          <li><a href="#battery">Test d'autonomie de la batterie (pleine charge)</a></li>
           <li><a href="#demos">D&eacute;mos</a></li>
           <li><a href="#turtle">Tortue : un petit langage de conduite</a></li>
           <li><a href="#oled">OLED : pages, yeux, viseur, horloge</a></li>
@@ -176,6 +177,7 @@ BOARD_IP=192.168.1.42 ./launch.sh ota</code></pre>
         <tr><td>12</td><td>&#128640; All</td><td>Install &rarr; Wi-Fi &rarr; compile &rarr; flash USB &rarr; logs</td></tr>
         <tr><td>13</td><td>&#127981; Production test</td><td>Lance le test de production et affiche PASS / FAIL</td></tr>
         <tr><td>14</td><td>&#127918; Demo mode</td><td>Lance une d&eacute;mo : Explorer, Moth, Guard dog, Follow, Turtle, Sumo</td></tr>
+        <tr><td>15</td><td>&#128267; Battery test</td><td>Lance <em>Max power</em>, note l'&eacute;tat de la carte toutes les 30&nbsp;s dans <code>battery_*.csv</code>, affiche l'autonomie quand elle ne r&eacute;pond plus</td></tr>
       </table>
       <p>Sous Windows, lancez-le depuis Git Bash. Il cherche un vrai Python Windows (python.org, pas le raccourci du Store) et d&eacute;marre esphome sans la variable <code>MSYSTEM</code>, qui sinon fait que la compilation ne produit rien sans le dire.</p>
 
@@ -229,6 +231,32 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>Visible</td><td>barre de LED allum&eacute;e, couleurs RGB, bip, roue gauche, roue droite</td></tr>
       </table>
 
+      <h2 id="battery">Test d'autonomie de la batterie (pleine charge)</h2>
+      <p>Combien de temps la carte tient-elle de la pleine charge &agrave; l'extinction, sous sa charge la plus lourde ? La carte ne peut pas mesurer la batterie : aucune broche de l'ESP32 ne lit sa tension (tous les GPIO sont pris) et les LED de charge du TP4056 ne lui sont pas reli&eacute;es. Le firmware mesure donc la seule chose possible &mdash; <strong>combien de temps il reste en vie</strong> &mdash; sous une charge que vous choisissez.</p>
+      <h3>Ce que <em>Max power</em> allume</h3>
+      <table class="wikitable">
+        <tr><th>Charge</th><th>R&eacute;glage</th></tr>
+        <tr><td>Cam&eacute;ra + les deux c&oelig;urs</td><td>Images captur&eacute;es sans arr&ecirc;t, chacune d&eacute;cod&eacute;e enti&egrave;rement sur le second c&oelig;ur</td></tr>
+        <tr><td>Wi-Fi</td><td>Toujours actif (pas d'&eacute;conomie d'&eacute;nergie) ; ouvrez <code>http://&lt;IP&gt;:8080</code> sur un PC pour ajouter du trafic radio</td></tr>
+        <tr><td>Lumi&egrave;res</td><td>4 LED RGB blanches &agrave; 100&nbsp;%, les 16 LED allum&eacute;es</td></tr>
+        <tr><td>OLED</td><td>Tous les pixels allum&eacute;s (le plus de courant), un chrono dans un cadre noir</td></tr>
+        <tr><td>Moteurs</td><td>Avant, gauche, droite, arri&egrave;re, 5&nbsp;s chacun, &agrave; la vitesse <em>Speed</em> (20 &agrave; 100&nbsp;%, modifiable en direct) &mdash; <strong>soulevez le robot</strong></td></tr>
+        <tr><td>Buzzer</td><td>Son 2&nbsp;kHz en option (<em>Max power: buzzer</em>)</td></tr>
+      </table>
+      <p>Lancez-le avec <em>Max power test: start</em> (&#10084;&#65039; Health), <em>Demo mode</em> &rarr; <em>Max power</em>, ou <code>./launch.sh battery</code>. Ni un choc sur un micro-interrupteur ni une perte de liaison ne l'arr&ecirc;tent ; <strong>Stop</strong> l'arr&ecirc;te, et c'est not&eacute; &laquo;&nbsp;arr&ecirc;t&eacute; &agrave; la main&nbsp;&raquo;.</p>
+      <h3>Comment le r&eacute;sultat survit &agrave; l'extinction</h3>
+      <p>Le firmware compte les minutes et enregistre le compteur en flash chaque minute (<code>preferences: flash_write_interval: 1min</code>), avec un drapeau &laquo;&nbsp;test en cours&nbsp;&raquo;. Quand la batterie l&acirc;che, la carte s'arr&ecirc;te simplement. Au d&eacute;marrage suivant, le drapeau est toujours l&agrave; : la carte sait que le test s'est fini par une extinction. Elle bipe et affiche <strong>&laquo;&nbsp;Last max-power run: X h YY min&nbsp;&raquo;</strong> sur l'OLED pendant 30&nbsp;s, et le garde sur la page web (&#10084;&#65039; Health). Pr&eacute;cision : environ une minute.</p>
+      <p><code>./launch.sh battery</code> ajoute un relev&eacute; c&ocirc;t&eacute; PC : il interroge la carte toutes les 30&nbsp;s et &eacute;crit l'heure, l'uptime, les minutes sauv&eacute;es, le signal Wi-Fi et la temp&eacute;rature dans <code>battery_AAAAMMJJ_HHMM.csv</code>. Quand la carte ne r&eacute;pond plus, il affiche l'autonomie &agrave; 30&nbsp;s pr&egrave;s.</p>
+      <h3>Proc&eacute;dure</h3>
+      <ol>
+        <li>Carte <strong>&eacute;teinte</strong> (U6), chargez jusqu'&agrave; ce que la LED du TP4056 passe au vert. Carte allum&eacute;e, la charge partage le courant et le signal &laquo;&nbsp;plein&nbsp;&raquo; arrive trop t&ocirc;t.</li>
+        <li>D&eacute;branchez l'USB-C, allumez, attendez l'adresse sur l'OLED.</li>
+        <li>Soulevez le robot, r&eacute;glez <em>Speed</em>, puis lancez <code>./launch.sh battery</code>. Gardez le PC &eacute;veill&eacute;.</li>
+        <li>Quand la carte s'&eacute;teint, rechargez et rallumez : l'OLED affiche l'autonomie.</li>
+      </ol>
+      <div class="ambox"><strong>Savoir ce que l'on mesure :</strong> le r&eacute;gulateur AP2112K a besoin d'environ 3,5&nbsp;V en entr&eacute;e pour sortir 3,3&nbsp;V stables : le test s'arr&ecirc;te quand les pointes du Wi-Fi commencent &agrave; red&eacute;marrer l'ESP32, vers 3,4&ndash;3,5&nbsp;V sur l'accu &mdash; pas &agrave; 0&nbsp;%. La carte n'a <strong>aucune protection contre la d&eacute;charge profonde</strong> : utilisez un accu prot&eacute;g&eacute; et ne laissez pas une carte &eacute;teinte branch&eacute;e des heures. Ne mettez pas &agrave; jour le firmware et ne red&eacute;marrez pas pendant un test : la carte le compterait comme une batterie vide. Pour avoir aussi la capacit&eacute; en mAh, ajoutez un INA219 sur le bus I&sup2;C (connecteur de l'OLED) en s&eacute;rie avec la batterie ; ESPHome le g&egrave;re directement.</div>
+      <p>Premi&egrave;re estimation : autonomie &asymp; capacit&eacute; (mAh) &times; 0,85 &divide; courant moyen (mA). Un accu de 2000&nbsp;mAh &agrave; 250&nbsp;mA donne environ 6,8&nbsp;h ; les moteurs peuvent facilement doubler le courant.</p>
+
       <h2 id="demos">D&eacute;mos</h2>
       <p>Choisissez-en une dans <em>Demo mode</em> (ou menu 14). <strong>Stop</strong> arr&ecirc;te toute d&eacute;mo, la carte d&eacute;marre toujours sur <em>Off</em>, et chaque pas de d&eacute;mo nourrit le chien de garde de la conduite : si une d&eacute;mo se bloque, les moteurs s'arr&ecirc;tent d'eux-m&ecirc;mes. Les d&eacute;mos ne sont pas t&eacute;l&eacute;command&eacute;es : une perte de liaison ne les arr&ecirc;te pas. La premi&egrave;re fois, gardez les roues en l'air.</p>
       <table class="wikitable">
@@ -244,6 +272,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>&#128248; Photo booth</td><td>3-2-1 sur l'OLED et la barre de LED, flash, la photo reste sur l'OLED</td><td>Premi&egrave;re image apr&egrave;s le flash, tram&eacute;e</td></tr>
         <tr><td>&#128225; Morse</td><td>L'interrupteur devient une cl&eacute; Morse (lettres sur l'OLED) ; le texte tap&eacute; est envoy&eacute; par le buzzer et les LED RGB</td><td>5 &agrave; 25 mots/min</td></tr>
         <tr><td>&#128336; Horloge &middot; veilleuse</td><td>Heure internet sur l'OLED ; lueur RGB chaude apr&egrave;s 10&nbsp;s d'obscurit&eacute;</td><td>SNTP, fuseau de l'ordinateur qui compile</td></tr>
+        <tr><td>&#9889; Max power</td><td>Test de batterie : toutes les charges allum&eacute;es jusqu'&agrave; ce que la batterie l&acirc;che (<a href="#battery">plus bas</a>)</td><td>Dur&eacute;e sauv&eacute;e en flash chaque minute</td></tr>
       </table>
       <p>Si les yeux regardent &agrave; l'oppos&eacute; de votre main, activez <em>Eyes mirror</em> ; si Follow tourne du mauvais c&ocirc;t&eacute;, activez <em>Cam horizontal mirror</em>.</p>
 

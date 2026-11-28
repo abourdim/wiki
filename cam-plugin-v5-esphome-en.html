@@ -90,7 +90,7 @@
       </div>
 
       <p class="hatnote">The v5 board follows the one in <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation</a> (rev v4). It adds two I&sup2;C expanders with 16 LEDs, four RGB LEDs, a buzzer, three switches and a battery charger, so it gets its own firmware.</p>
-      <div class="ambox ambox-notice"><strong>Status:</strong> flashed and running on the board (1.31&nbsp;MB, 36&nbsp;% RAM, 70&nbsp;% flash). Checked on the board: OLED, both expanders, RGB LEDs, buzzer, both motors and their directions, the camera, the photo booth, the production checks. Still to try on the robot: Turtle, Sumo and Follow driving, Peekaboo, the Morse key, the night light and tilt steering.</div>
+      <div class="ambox ambox-notice"><strong>Status:</strong> flashed and running on the board (1.32&nbsp;MB, 37&nbsp;% RAM, 70&nbsp;% flash). Checked on the board: OLED, both expanders, RGB LEDs, buzzer, both motors and their directions, the camera, the photo booth, the production checks. Still to try on the robot: Turtle, Sumo and Follow driving, Peekaboo, the Morse key, the night light and tilt steering.</div>
 
       <div class="toc">
         <div class="toc-title">Contents</div>
@@ -102,6 +102,7 @@
           <li><a href="#flash">Install &amp; flash by hand</a></li>
           <li><a href="#page">The web page</a></li>
           <li><a href="#tests">Board test and production test</a></li>
+          <li><a href="#battery">Battery runtime test (max power)</a></li>
           <li><a href="#demos">Demos</a></li>
           <li><a href="#turtle">Turtle: a tiny driving language</a></li>
           <li><a href="#oled">OLED: pages, eyes, viewfinder, clock</a></li>
@@ -176,6 +177,7 @@ BOARD_IP=192.168.1.42 ./launch.sh ota</code></pre>
         <tr><td>12</td><td>&#128640; All</td><td>Install &rarr; Wi-Fi &rarr; compile &rarr; USB flash &rarr; logs</td></tr>
         <tr><td>13</td><td>&#127981; Production test</td><td>Runs the production test and prints PASS / FAIL</td></tr>
         <tr><td>14</td><td>&#127918; Demo mode</td><td>Starts a demo: Explorer, Moth, Guard dog, Follow, Turtle, Sumo</td></tr>
+        <tr><td>15</td><td>&#128267; Battery test</td><td>Starts <em>Max power</em>, logs the board every 30&nbsp;s to <code>battery_*.csv</code>, prints the runtime when it stops answering</td></tr>
       </table>
       <p>On Windows, run it from Git Bash. It looks for a real Windows Python (python.org, not the Store stub), and starts esphome without the <code>MSYSTEM</code> variable, which otherwise makes the build silently do nothing.</p>
 
@@ -229,6 +231,32 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>Visible</td><td>LED bar all on, RGB colours, beep, left wheel, right wheel</td></tr>
       </table>
 
+      <h2 id="battery">Battery runtime test (max power)</h2>
+      <p>How long does the board last from full charge to power-off, at its heaviest load? The board cannot measure the battery: no ESP32 pin reads its voltage (all GPIOs are in use) and the TP4056 charge LEDs are not wired to it. So the firmware measures the only thing it can &mdash; <strong>how long it stays alive</strong> &mdash; under a load you choose.</p>
+      <h3>What <em>Max power</em> turns on</h3>
+      <table class="wikitable">
+        <tr><th>Load</th><th>Setting</th></tr>
+        <tr><td>Camera + both cores</td><td>Frames captured nonstop, each one fully decoded on the second core</td></tr>
+        <tr><td>Wi-Fi</td><td>Always on (no power saving); open <code>http://&lt;IP&gt;:8080</code> on a PC to add radio traffic</td></tr>
+        <tr><td>Lights</td><td>4 RGB LEDs white at 100&nbsp;%, all 16 LEDs on</td></tr>
+        <tr><td>OLED</td><td>Every pixel lit (the most current), a timer in a black box</td></tr>
+        <tr><td>Motors</td><td>Forward, left, right, back, 5&nbsp;s each, at the <em>Speed</em> slider (20&ndash;100&nbsp;%, change it live) &mdash; <strong>lift the robot</strong></td></tr>
+        <tr><td>Buzzer</td><td>Optional 2&nbsp;kHz tone (<em>Max power: buzzer</em>)</td></tr>
+      </table>
+      <p>Start it with <em>Max power test: start</em> (&#10084;&#65039; Health), <em>Demo mode</em> &rarr; <em>Max power</em>, or <code>./launch.sh battery</code>. Neither a bumper hit nor a lost link ends it; <strong>Stop</strong> does, and is recorded as &ldquo;stopped by hand&rdquo;.</p>
+      <h3>How the result survives the power-off</h3>
+      <p>The firmware counts minutes and saves the count to flash every minute (<code>preferences: flash_write_interval: 1min</code>), together with a &ldquo;test running&rdquo; flag. When the battery dies the board simply stops. At the next boot the flag is still set, so the board knows the test ended by a power-off: it beeps and shows <strong>&ldquo;Last max-power run: X h YY min&rdquo;</strong> on the OLED for 30&nbsp;s, and keeps it on the web page (&#10084;&#65039; Health). Precision: about one minute.</p>
+      <p><code>./launch.sh battery</code> adds a PC-side record: it checks the board every 30&nbsp;s and writes time, uptime, saved minutes, Wi-Fi signal and chip temperature to <code>battery_YYYYMMDD_HHMM.csv</code>. When the board stops answering it prints the runtime to within about 30&nbsp;s.</p>
+      <h3>Procedure</h3>
+      <ol>
+        <li>Board <strong>switched off</strong> (U6), charge until the TP4056 LED turns green. With the board on, the load shares the charge current and the &ldquo;full&rdquo; signal comes too early.</li>
+        <li>Unplug USB-C, switch on, wait for the address on the OLED.</li>
+        <li>Lift the robot, set <em>Speed</em>, then run <code>./launch.sh battery</code>. Keep the PC awake.</li>
+        <li>When the board goes off, recharge and switch it on: the OLED shows the runtime.</li>
+      </ol>
+      <div class="ambox"><strong>Know what you measure:</strong> the AP2112K regulator needs about 3.5&nbsp;V in for a steady 3.3&nbsp;V, so the run ends when Wi-Fi bursts start resetting the ESP32, around 3.4&ndash;3.5&nbsp;V on the cell &mdash; not at 0&nbsp;%. The board has <strong>no over-discharge protection</strong>: use a protected cell and do not leave a dead board connected for hours. Do not update the firmware or restart during a test: the board would count it as the battery dying. For capacity in mAh as well, add an INA219 on the I&sup2;C bus (OLED header) in series with the battery; ESPHome supports it directly.</div>
+      <p>A first estimate: runtime &asymp; capacity (mAh) &times; 0.85 &divide; average current (mA). A 2000&nbsp;mAh cell at 250&nbsp;mA gives about 6.8&nbsp;h; the motors can easily double the current.</p>
+
       <h2 id="demos">Demos</h2>
       <p>Pick one in <em>Demo mode</em> (or menu 14). <strong>Stop</strong> ends any demo, the board always starts in <em>Off</em>, and every demo step feeds the drive watchdog: if a demo hangs, the motors stop by themselves. The demos are not remote controlled, so a lost link does not stop them. Keep the wheels off the desk the first time.</p>
       <table class="wikitable">
@@ -244,6 +272,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>&#128248; Photo booth</td><td>3-2-1 on the OLED and the LED bar, flash, the photo stays on the OLED</td><td>First frame after the flash, dithered</td></tr>
         <tr><td>&#128225; Morse</td><td>The switch is a Morse key (letters on the OLED); typed text is sent with the buzzer and the RGB LEDs</td><td>5&ndash;25 wpm</td></tr>
         <tr><td>&#128336; Clock &middot; night light</td><td>Internet time on the OLED; warm RGB glow after 10&nbsp;s of darkness</td><td>SNTP, time zone of the computer that compiles</td></tr>
+        <tr><td>&#9889; Max power</td><td>Battery test: every load on until the battery dies (<a href="#battery">below</a>)</td><td>Run time saved to flash every minute</td></tr>
       </table>
       <p>If the eyes look away from your hand, turn on <em>Eyes mirror</em>; if Follow turns the wrong way, turn on <em>Cam horizontal mirror</em>.</p>
 
