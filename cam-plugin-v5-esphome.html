@@ -76,6 +76,7 @@
           <tr><th>Vid&eacute;o</th><td>MJPEG sur le port 8080, photo sur 8081</td></tr>
           <tr><th>Fichiers</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> : <code>esp32_cam_plugin.yaml</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>drive.js</code></td></tr>
           <tr><th>Fichiers KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ fichiers de production)</td></tr>
+          <tr><th>Entra&icirc;nement</th><td><a href="bench/cam-plugin-v5.html#fr">Banc d'assemblage</a> (dans le navigateur)</td></tr>
           <tr><th>&Eacute;tat</th><td><span class="status-tag pending">tourne sur la carte ; quelques d&eacute;mos &agrave; essayer sur le robot</span></td></tr>
         </table>
       </div>
@@ -96,6 +97,7 @@
         <div class="toc-title">Sommaire</div>
         <ol>
           <li><a href="#overview">Vue d'ensemble</a></li>
+          <li><a href="#bench">S'entraîner d'abord : le banc d'assemblage</a></li>
           <li><a href="#pinout">Brochage, lu sur le PCB</a></li>
           <li><a href="#kicad">Fichiers KiCad et de production</a></li>
           <li><a href="#launch">launch.sh : le menu</a></li>
@@ -117,6 +119,17 @@
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-top.jpg"><img src="cam-plugin-v5-3d-top.jpg" alt="Vue 3D de la carte d'extension ESP32-CAM v5, face avant" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Face avant (vue 3D KiCad) : OLED, ESP32-CAM, les couronnes de LED jaunes et vertes, les drivers moteur U2/U4.</div></div>
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-bottom.jpg"><img src="cam-plugin-v5-3d-bottom.jpg" alt="Vue 3D de la carte d'extension ESP32-CAM v5, face arri&egrave;re" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Face arri&egrave;re, carte retourn&eacute;e sur le c&ocirc;t&eacute;.</div></div>
       </div>
+
+      <h2 id="bench">S'entra&icirc;ner d'abord : le banc d'assemblage</h2>
+      <p>Avant de souder une vraie carte, les enfants peuvent la monter dans le navigateur : <a href="bench/cam-plugin-v5.html#fr"><strong>le banc d'assemblage</strong></a> (aussi en <a href="bench/cam-plugin-v5.html#en">anglais</a> et en <a href="bench/cam-plugin-v5.html#ar">arabe</a>). Il montre la vraie carte v5 nue, dessus et dessous, rendue depuis le fichier KiCad sans ses composants, et un bac &agrave; composants fait &agrave; partir de la BOM.</p>
+      <ul>
+        <li><strong>Placer :</strong> on touche un composant, les places o&ugrave; il rentre s'allument ; on en touche une. Chaque composant polaris&eacute; arrive dans un sens au hasard : l'enfant doit faire correspondre son rep&egrave;re avec la carte. C&ocirc;t&eacute; plat de la LED sur la pastille carr&eacute;e, point de la puce sur la broche 1, coin coup&eacute; du NeoPixel, bande &minus; du gros condensateur, noms GND&middot;VCC&middot;SCL&middot;SDA de l'OLED.</li>
+        <li><strong>Kit atelier</strong> (activ&eacute; par d&eacute;faut) : les petits composants CMS sont d&eacute;j&agrave; soud&eacute;s, il reste les 33 composants que les enfants montent vraiment.</li>
+        <li><strong>V&eacute;rifier ma carte :</strong> combien de composants manquent, sont faux ou mal tourn&eacute;s, avec des indices mais pas les r&eacute;ponses.</li>
+        <li><strong>Mettre sous tension :</strong> ce que ferait exactement cette carte, en suivant le vrai circuit. Les LED s'allument (plus faibles avec la mauvaise r&eacute;sistance), la cha&icirc;ne NeoPixel D3 &rarr; D2 &rarr; D1 &rarr; D4 s'arr&ecirc;te au premier pixel d&eacute;fectueux, l'OLED affiche son IP, les roues tournent, le buzzer bipe. Les erreurs dangereuses fument : C2, OLED ou puce &agrave; l'envers, JP2 ferm&eacute;. <em>Brancher l'USB-C</em> v&eacute;rifie le chargeur (R17, R10/R11, les LED de charge).</li>
+        <li><strong>Enseignant :</strong> <em>Tout placer correctement</em>, et <em>Cacher une panne</em>, qui glisse l'une de douze pannes r&eacute;alistes &agrave; retrouver avec le rapport.</li>
+      </ul>
+      <p>Le banc est g&eacute;n&eacute;r&eacute; depuis les fichiers du projet par les scripts de <code>simulator/tools/</code> du projet de la carte : il suit la carte quand le design change.</p>
 
       <h2 id="pinout">Brochage, lu sur le PCB</h2>
       <p>Chaque broche ci-dessous a &eacute;t&eacute; lue dans les nets de <code>esp32_cam_plugin.kicad_pcb</code>, pastille par pastille.</p>

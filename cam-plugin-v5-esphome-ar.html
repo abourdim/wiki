@@ -76,6 +76,7 @@
           <tr><th>الفيديو</th><td>MJPEG على المنفذ 8080، وصورة ثابتة على 8081</td></tr>
           <tr><th>الملفات</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code>، <code>launch.sh</code>، <code>demo.h</code>، <code>drive.js</code></td></tr>
           <tr><th>ملفات KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ ملفات التصنيع)</td></tr>
+          <tr><th>التدريب</th><td><a href="bench/cam-plugin-v5.html#ar">منصة التجميع</a> (في المتصفح)</td></tr>
           <tr><th>الحالة</th><td><span class="status-tag pending">يعمل على اللوحة؛ بعض العروض لم تُجرَّب على الروبوت بعد</span></td></tr>
         </table>
       </div>
@@ -96,6 +97,7 @@
         <div class="toc-title">المحتويات</div>
         <ol>
           <li><a href="#overview">نظرة عامة</a></li>
+          <li><a href="#bench">تدرّب أولًا: منصة التجميع</a></li>
           <li><a href="#pinout">توزيع الأطراف، من لوحة الدارة</a></li>
           <li><a href="#kicad">ملفات KiCad والتصنيع</a></li>
           <li><a href="#launch">launch.sh: القائمة</a></li>
@@ -117,6 +119,17 @@
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-top.jpg"><img src="cam-plugin-v5-3d-top.jpg" alt="عرض ثلاثي الأبعاد للوحة توسعة ESP32-CAM v5، الوجه الأمامي" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">الوجه الأمامي (عرض KiCad ثلاثي الأبعاد): الشاشة، ESP32-CAM، حلقتا LED الصفراء والخضراء، مشغّلا المحرّكين U2/U4.</div></div>
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-bottom.jpg"><img src="cam-plugin-v5-3d-bottom.jpg" alt="عرض ثلاثي الأبعاد للوحة توسعة ESP32-CAM v5، الوجه الخلفي" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">الوجه الخلفي، واللوحة مقلوبة على جانبها.</div></div>
       </div>
+
+      <h2 id="bench">تدرّب أولًا: منصة التجميع</h2>
+      <p>قبل لحام لوحة حقيقية، يستطيع الأطفال تركيبها في المتصفح: <a href="bench/cam-plugin-v5.html#ar"><strong>منصة التجميع</strong></a> (وأيضًا <a href="bench/cam-plugin-v5.html#fr">بالفرنسية</a> و<a href="bench/cam-plugin-v5.html#en">بالإنجليزية</a>). تُظهر لوحة v5 الحقيقية عارية، بوجهيها العلوي والسفلي، مرسومة من ملف KiCad بلا مكوّنات، وصندوق مكوّنات مأخوذًا من قائمة المكوّنات.</p>
+      <ul>
+        <li><strong>الوضع:</strong> المس مكوّنًا فتضيء الأماكن التي يناسبها، ثم المس أحدها. كل مكوّن له اتجاه يصل باتجاه عشوائي، فيجب على الطفل مطابقة علامته مع اللوحة: الجهة المسطّحة من LED على الوسادة المربعة، ونقطة الشريحة على الطرف 1، والزاوية المقطوعة في NeoPixel، وشريط &minus; في المكثّف الكبير، وأسماء GND&middot;VCC&middot;SCL&middot;SDA في الشاشة.</li>
+        <li><strong>عدّة الورشة</strong> (مفعّلة افتراضيًا): المكوّنات السطحية الصغيرة ملحومة مسبقًا، ويبقى المكوّنات الـ33 التي يركّبها الأطفال فعلًا.</li>
+        <li><strong>افحص لوحتي:</strong> كم مكوّنًا ناقصًا أو خاطئًا أو بالاتجاه الخطأ، مع تلميحات لا مع الأجوبة.</li>
+        <li><strong>شغّل:</strong> ما ستفعله هذه اللوحة بالضبط، باتباع دارتها الحقيقية. تضيء LED (أخفت مع المقاومة الخاطئة)، وتتوقف سلسلة NeoPixel D3 &larr; D2 &larr; D1 &larr; D4 عند أول بكسل معطوب، وتعرض الشاشة عنوان IP، وتدور العجلات، ويصفر الطنّان. الأخطاء الخطيرة تُصدر دخانًا: C2 أو الشاشة أو شريحة مقلوبة، أو JP2 مغلق. و<em>صِل USB-C</em> يفحص الشاحن (R17 وR10/R11 وأضواء الشحن).</li>
+        <li><strong>المعلّم:</strong> <em>املأ بشكل صحيح</em>، و<em>أخفِ عطلًا</em> الذي يضع أحد اثني عشر عطلًا واقعيًا للعثور عليه من تقرير التشغيل.</li>
+      </ul>
+      <p>تُولَّد المنصة من ملفات المشروع بسكربتات <code>simulator/tools/</code> في مشروع اللوحة، فتتبع اللوحة حين يتغيّر تصميمها.</p>
 
       <h2 id="pinout">توزيع الأطراف، من لوحة الدارة</h2>
       <p>كل طرف أدناه قُرئ من شبكات <code>esp32_cam_plugin.kicad_pcb</code>، وسادةً وسادة.</p>

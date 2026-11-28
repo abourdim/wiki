@@ -76,6 +76,7 @@
           <tr><th>Video</th><td>MJPEG on port 8080, snapshot on 8081</td></tr>
           <tr><th>Files</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>drive.js</code></td></tr>
           <tr><th>KiCad files</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ production files)</td></tr>
+          <tr><th>Practice</th><td><a href="bench/cam-plugin-v5.html#en">Assembly bench</a> (in the browser)</td></tr>
           <tr><th>Status</th><td><span class="status-tag pending">runs on the board; some demos still to try on the robot</span></td></tr>
         </table>
       </div>
@@ -96,6 +97,7 @@
         <div class="toc-title">Contents</div>
         <ol>
           <li><a href="#overview">Overview</a></li>
+          <li><a href="#bench">Practise first: the assembly bench</a></li>
           <li><a href="#pinout">Pinout, from the PCB</a></li>
           <li><a href="#kicad">KiCad and production files</a></li>
           <li><a href="#launch">launch.sh: the menu</a></li>
@@ -117,6 +119,17 @@
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-top.jpg"><img src="cam-plugin-v5-3d-top.jpg" alt="3D view of the ESP32-CAM plugin board v5, top side" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Top side (KiCad 3D view): OLED, ESP32-CAM, the yellow and green LED rings, U2/U4 motor drivers.</div></div>
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-bottom.jpg"><img src="cam-plugin-v5-3d-bottom.jpg" alt="3D view of the ESP32-CAM plugin board v5, bottom side" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Bottom side, seen with the board turned over sideways.</div></div>
       </div>
+
+      <h2 id="bench">Practise first: the assembly bench</h2>
+      <p>Before soldering a real board, children can build it in the browser: <a href="bench/cam-plugin-v5.html#en"><strong>the assembly bench</strong></a> (also in <a href="bench/cam-plugin-v5.html#fr">French</a> and <a href="bench/cam-plugin-v5.html#ar">Arabic</a>). It shows the real bare v5 board, top and bottom, rendered from the KiCad file without its components, and a parts tray made from the BOM.</p>
+      <ul>
+        <li><strong>Place:</strong> tap a part, the places where it fits light up; tap one. Every polarised part lands in a random direction, so the child has to match its mark to the board: LED flat side to the square pad, the dot of a chip to pin 1, the cut corner of a NeoPixel, the &minus; stripe of the big capacitor, the GND&middot;VCC&middot;SCL&middot;SDA names of the OLED.</li>
+        <li><strong>Workshop kit</strong> (on by default): the small SMD parts are already soldered, leaving the 33 parts children really fit.</li>
+        <li><strong>Check my board:</strong> how many parts are missing, wrong or turned, with hints but not the answers.</li>
+        <li><strong>Power on:</strong> what this exact board would do, following the real circuit. LEDs glow (dimmer with the wrong resistor), the NeoPixel chain D3 &rarr; D2 &rarr; D1 &rarr; D4 stops at the first bad pixel, the OLED shows its IP, the wheels turn, the buzzer beeps. Dangerous mistakes smoke: reversed C2, OLED or chip, JP2 closed. <em>Plug in USB-C</em> checks the charger (R17, R10/R11, the charge LEDs).</li>
+        <li><strong>Teacher:</strong> <em>Fill correctly</em>, and <em>Break something</em>, which hides one of twelve realistic faults to find from the power-on report.</li>
+      </ul>
+      <p>The bench is generated from the project files by the scripts in <code>simulator/tools/</code> of the board project, so it follows the board when the design changes.</p>
 
       <h2 id="pinout">Pinout, from the PCB</h2>
       <p>Every pin below was read from the nets of <code>esp32_cam_plugin.kicad_pcb</code>, pad by pad.</p>
