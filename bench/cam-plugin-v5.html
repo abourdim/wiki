@@ -433,12 +433,12 @@ fr: {
   },
 },
 ar: {
-  title: "منصة تجميع ESP32-CAM v5", subtitle: "تدرّب على تركيب لوحة التوسعة قبل لحامها",
+  title: "منصة تجميع ESP32-CAM v5", arrow: " ← ", subtitle: "تدرّب على تركيب لوحة التوسعة قبل لحامها",
   st1: "1 · ضع المكوّنات", st2: "2 · افحص", st3: "3 · شغّل",
   sideF: "الوجه العلوي", sideB: "الوجه السفلي", kit: "عدّة الورشة: المكوّنات السطحية الصغيرة ملحومة مسبقًا",
   check: "افحص لوحتي", power: "⚡ شغّل", yourBoard: "لوحتك", tray: "صندوق المكوّنات", teacher: "المعلّم",
   fill: "املأ بشكل صحيح", break: "أخفِ عطلًا", reset: "ابدأ من جديد",
-  footer: "اللوحة ووساداتها ومواضع مكوّناتها مأخوذة من ملفات KiCad الحقيقية للوحة توسعة ESP32-CAM v5. ويتبع اختبار التشغيل دارتها الحقيقية: أي مقاومة تغذي أي LED، وسلسلة NeoPixel D3 → D2 → D1 → D4، وناقل I²C، ومسار التغذية، والشاحن.",
+  footer: "اللوحة ووساداتها ومواضع مكوّناتها مأخوذة من ملفات KiCad الحقيقية للوحة توسعة ESP32-CAM v5. ويتبع اختبار التشغيل دارتها الحقيقية: أي مقاومة تغذي أي LED، وسلسلة NeoPixel D3 ← D2 ← D1 ← D4، وناقل I²C، ومسار التغذية، والشاحن.",
   partsN: (d, t) => `${d} / ${t} مكوّن`,
   hintStart: "اختر مكوّنًا من الصندوق، ثم المس مكانه على اللوحة.",
   infoStart: "المس مكوّنًا أدناه. تضيء الأماكن التي يناسبها على اللوحة.",
@@ -920,7 +920,7 @@ function simulate() {
       if (!stop && okAt(d)) { fx.rgb[d] = true; continue; }
       if (!stop) { stop = d; if (flipped(d)) fx.hot.push(d); bad.push(d); }
     }
-    if (!stop) add("ok", T.neo, M.neoOk(D.circuit.chain.map(R).join(" → ")));
+    if (!stop) add("ok", T.neo, M.neoOk(D.circuit.chain.map(R).join(L.arrow || " → ")));
     else add("fail", T.neo, M.neoStop(stop, !st.placed[stop], D.circuit.chain.slice(D.circuit.chain.indexOf(stop) + 1), SL[stop].side === "B"));
   }
 
