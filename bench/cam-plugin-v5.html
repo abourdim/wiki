@@ -63,7 +63,7 @@ header.top h1 small { font-family: var(--body); font-weight: 500; font-size: .85
 .mat { position: relative; border-radius: 14px; overflow: hidden; background-color: var(--mat);
   background-image: linear-gradient(var(--mat-grid) 1px, transparent 1px), linear-gradient(90deg, var(--mat-grid) 1px, transparent 1px);
   background-size: 24px 24px; touch-action: none; height: min(78vh, 780px); min-height: 380px; }
-.mat svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; }
+.mat svg { width: 100%; height: 100%; display: block; cursor: grab; user-select: none; direction: ltr; }   /* board text stays left-to-right in Arabic */
 .mat svg.panning { cursor: grabbing; }
 .hintbar { position: absolute; left: 12px; right: 12px; bottom: 10px; display: flex; justify-content: center; pointer-events: none; }
 .hintbar span { background: rgba(10, 20, 26, .82); color: #eef4f7; padding: 7px 12px; border-radius: 8px; font-size: .9rem; max-width: 100%; }
