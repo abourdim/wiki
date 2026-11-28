@@ -702,7 +702,10 @@ function drawZones() {
 }
 function drawParts() {
   gParts.innerHTML = ""; gLabels.innerHTML = "";
-  for (const s of visibleSlots()) {
+  // modules sit on headers above other parts (the OLED covers the buzzer): draw them last
+  const TALL = { oled: 2, esp32: 1 };
+  const order = visibleSlots().sort((a, b) => (TALL[a.cls] || 0) - (TALL[b.cls] || 0));
+  for (const s of order) {
     if (s.cls === "jp") {
       const g = el("g", { transform: tf(s), class: "part" });
       g.innerHTML = st.jp[s.ref] ? `<rect x="${s.box[0]}" y="${s.box[1]}" width="${s.box[2] - s.box[0]}" height="${s.box[3] - s.box[1]}" rx=".5" fill="#d9dde1" stroke="#8e959c" stroke-width=".15"/>` : "";
