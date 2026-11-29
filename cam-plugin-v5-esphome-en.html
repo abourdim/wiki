@@ -100,6 +100,7 @@
           <li><a href="#bench">Practise first: the assembly bench</a></li>
           <li><a href="#pinout">Pinout, from the PCB</a></li>
           <li><a href="#kicad">KiCad and production files</a></li>
+          <li><a href="#build">Build your own: parts, laser plate and cost</a></li>
           <li><a href="#launch">launch.sh: the menu</a></li>
           <li><a href="#flash">Install &amp; flash by hand</a></li>
           <li><a href="#page">The web page</a></li>
@@ -163,10 +164,20 @@
         <li><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/3d_values">3d_values/</a> &mdash; 3D models of the 0805 parts with their value printed on top, used by the 3D view.</li>
         <li><a href="files/esp32_cam_plugin_v5/bom/ibom.html">bom/ibom.html</a> &mdash; interactive BOM, handy while soldering.</li>
         <li><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/production">production/</a> &mdash; Gerber zip, BOM, positions, designators and IPC netlist sent to the fab.</li>
+        <li><a href="files/esp32_cam_plugin_v5/README.md">README.md</a> &mdash; what every folder of the project is for.</li>
       </ul>
       <p>The 3D models of the other custom parts (OLED, ESP32-CAM, switches&hellip;) are not included; without them the 3D view shows those parts empty.</p>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-schematic.svg"><img src="cam-plugin-v5-schematic.svg" alt="Schematic of the ESP32-CAM plugin board v5" width="1123" height="794" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#fff"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">The schematic. Click to open it full size.</div></div>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-pcb.svg"><img src="cam-plugin-v5-pcb.svg" alt="PCB layout of the ESP32-CAM plugin board v5" width="600" height="637" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#fff"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">PCB layout: copper, outline and front silkscreen.</div></div>
+
+      <h2 id="build">Build your own: parts, laser plate and cost</h2>
+      <p>Three helpers for building a batch are kept with the board files:</p>
+      <ul>
+        <li><a href="files/esp32_cam_plugin_v5/business/order.html"><strong>Parts order</strong></a>: set the number of boards and it lists what to order from LCSC, raised to LCSC's minimum quantities, with stock and prices as checked on 9 November 2026. <em>Copy part list</em> gives the list for LCSC's BOM tool. The page also lists the common parts and what LCSC does not sell: the ESP32-CAM, the OLED, the casters and the battery.</li>
+        <li><a href="files/esp32_cam_plugin_v5/business/costing.html"><strong>Costing</strong></a>: what a bare board, a solder-it-yourself kit, a ready-made board and a robot kit cost, and the profit at a given price after VAT, payment fees and the builder's time. In a batch of 50, the board's parts come to about &euro;9. Every price, quantity and setting can be edited: the page keeps the changes in the browser and exports a CSV. The same costing as a spreadsheet: <a href="files/esp32_cam_plugin_v5/business/costing_v5.xlsx">costing_v5.xlsx</a>.</li>
+        <li><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/laser"><strong>laser/</strong></a>: <code>cut4.svg</code>, a plate in the shape of the board with its mounting holes and slots (<code>cut.svg</code> to <code>cut3.svg</code> are earlier versions), <code>BallCaster_W420.svg</code>, the caster template, and the LightBurn project.</li>
+      </ul>
+      <div class="ambox"><strong>About the prices:</strong> they come from real orders between 2020 and 2026 (LCSC, AliExpress, JLCPCB). Rows marked <em>Estimate</em> have no order behind them. Put in your own prices before deciding anything.</div>
 
       <h2 id="launch">launch.sh: the menu</h2>
       <p><a href="files/esp32_cam_plugin_v5/firmware/launch.sh">launch.sh</a> wraps every step in a coloured menu and <strong>prints each command</strong> after a yellow &#9654; before running it. Keep the whole <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> folder together: the YAML includes <code>demo.h</code> and <code>drive.js</code>.</p>

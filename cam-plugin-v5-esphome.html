@@ -100,6 +100,7 @@
           <li><a href="#bench">S'entraîner d'abord : le banc d'assemblage</a></li>
           <li><a href="#pinout">Brochage, lu sur le PCB</a></li>
           <li><a href="#kicad">Fichiers KiCad et de production</a></li>
+          <li><a href="#build">Fabriquer la sienne : composants, plaque laser et co&ucirc;t</a></li>
           <li><a href="#launch">launch.sh : le menu</a></li>
           <li><a href="#flash">Installer &amp; flasher &agrave; la main</a></li>
           <li><a href="#page">La page web</a></li>
@@ -163,10 +164,20 @@
         <li><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/3d_values">3d_values/</a> &mdash; mod&egrave;les 3D des composants 0805 avec leur valeur imprim&eacute;e dessus, pour la vue 3D.</li>
         <li><a href="files/esp32_cam_plugin_v5/bom/ibom.html">bom/ibom.html</a> &mdash; BOM interactive, pratique pendant la soudure.</li>
         <li><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/production">production/</a> &mdash; zip Gerber, BOM, positions, rep&egrave;res et netlist IPC envoy&eacute;s au fabricant.</li>
+        <li><a href="files/esp32_cam_plugin_v5/README.md">README.md</a> &mdash; &agrave; quoi sert chaque dossier du projet.</li>
       </ul>
       <p>Les mod&egrave;les 3D des autres composants personnels (OLED, ESP32-CAM, interrupteurs&hellip;) ne sont pas inclus ; sans eux, la vue 3D montre ces pi&egrave;ces vides.</p>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-schematic.svg"><img src="cam-plugin-v5-schematic.svg" alt="Sch&eacute;ma de la carte d'extension ESP32-CAM v5" width="1123" height="794" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#fff"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Le sch&eacute;ma. Cliquez pour l'ouvrir en grand.</div></div>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-pcb.svg"><img src="cam-plugin-v5-pcb.svg" alt="Routage de la carte d'extension ESP32-CAM v5" width="600" height="637" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#fff"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Routage : cuivre, contour et s&eacute;rigraphie avant.</div></div>
+
+      <h2 id="build">Fabriquer la sienne : composants, plaque laser et co&ucirc;t</h2>
+      <p>Trois outils pour fabriquer une s&eacute;rie sont rang&eacute;s avec les fichiers de la carte :</p>
+      <ul>
+        <li><a href="files/esp32_cam_plugin_v5/business/order.html"><strong>Commande des composants</strong></a> : on indique le nombre de cartes et la page donne ce qu'il faut commander chez LCSC, arrondi aux quantit&eacute;s minimales de LCSC, avec le stock et les prix relev&eacute;s le 9 novembre 2026. <em>Copy part list</em> copie la liste pour l'outil BOM de LCSC. La page liste aussi les composants courants et ce que LCSC ne vend pas : l'ESP32-CAM, l'OLED, les roulettes et la batterie.</li>
+        <li><a href="files/esp32_cam_plugin_v5/business/costing.html"><strong>Co&ucirc;t de revient</strong></a> : ce que co&ucirc;tent une carte nue, un kit &agrave; souder, une carte mont&eacute;e et un kit robot, et le b&eacute;n&eacute;fice &agrave; un prix donn&eacute; apr&egrave;s TVA, frais de paiement et temps de fabrication. Sur une s&eacute;rie de 50, les composants de la carte reviennent &agrave; environ 9&nbsp;&euro;. Chaque prix, quantit&eacute; et r&eacute;glage se modifie : la page garde les changements dans le navigateur et exporte un CSV. Le m&ecirc;me calcul en tableur : <a href="files/esp32_cam_plugin_v5/business/costing_v5.xlsx">costing_v5.xlsx</a>.</li>
+        <li><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/laser"><strong>laser/</strong></a> : <code>cut4.svg</code>, une plaque &agrave; la forme de la carte avec ses trous de fixation et ses fentes (<code>cut.svg</code> &agrave; <code>cut3.svg</code> sont des versions pr&eacute;c&eacute;dentes), <code>BallCaster_W420.svg</code>, le gabarit de la roulette, et le projet LightBurn.</li>
+      </ul>
+      <div class="ambox"><strong>&Agrave; propos des prix :</strong> ils viennent de vraies commandes entre 2020 et 2026 (LCSC, AliExpress, JLCPCB). Les lignes marqu&eacute;es <em>Estimate</em> n'ont pas de commande derri&egrave;re elles. Mettez vos propres prix avant de d&eacute;cider quoi que ce soit.</div>
 
       <h2 id="launch">launch.sh : le menu</h2>
       <p><a href="files/esp32_cam_plugin_v5/firmware/launch.sh">launch.sh</a> range chaque &eacute;tape dans un menu color&eacute; et <strong>affiche chaque commande</strong> apr&egrave;s un &#9654; jaune avant de la lancer. Gardez tout le dossier <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> ensemble : le YAML inclut <code>demo.h</code> et <code>drive.js</code>.</p>
