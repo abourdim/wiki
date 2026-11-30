@@ -195,7 +195,183 @@
       clearInterval(timer); cam.src = ""; dp.classList.remove("on");
     });
     dp.querySelector("#dp-stop").addEventListener("click", stop);
-    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); });
+    // Only while the pad is open: Stop also ends a running demo (battery test, Turtle, ...),
+    // so hiding the plain page must not press it.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && dp.classList.contains("on")) stop();
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);
+  else build();
+})();
+
+// ---- ❓ Help: one plain sentence for every option on the page, group by group,
+// with a search box. Same groups and names as the page (esp32_cam_plugin.yaml
+// and packages/*.yaml): when you add or rename an option, add it here too.
+(function () {
+  const HELP = [
+    ["🧪 Lab", [
+      ["Lab mode", "Science and maths on the board. Pick one; Off = the normal pages. Each mode:"],
+      ["· Theremin 🎵", "Light on the camera plays notes: wave your hand over it. Click = sound on/off."],
+      ["· Chameleon 🦎", "The RGB LEDs copy the colour you hold in front of the camera; the OLED names it."],
+      ["· Light logger 📈", "A graph of the light level, like a lab instrument. Try a torch or your hand."],
+      ["· Wi-Fi hunt 📡", "LEDs, colour and beeps show the Wi-Fi signal: drive around to find the router. Click = beeps on/off."],
+      ["· Binary clock ⏰", "Hours on the yellow LEDs, minutes on the green ones, in binary."],
+      ["· Binary quiz 🔢", "The yellow LEDs show a number in binary: click that many times. 3 right = harder."],
+      ["· Game of Life 🧬", "Cells live and die on the OLED, starting from the camera picture. Click = new picture."],
+      ["· QR code 🔳", "Scan it with a phone to open this page (or join the hotspot when there is no Wi-Fi)."],
+    ]],
+    ["🚗 Drive", [
+      ["Forward / Back / Left / Right", "Drive for a moment (the Drive timeout). Press again to keep going."],
+      ["Stop", "Stops the wheels at once, and ends any demo."],
+      ["Dance", "A 3 s wiggle with rainbow lights. ⚠️ The wheels turn."],
+      ["Speed", "How fast the wheels turn, 20 to 100 %. Everything uses it."],
+      ["Speed preset", "Quick choice: Slow, Normal or Turbo."],
+      ["Switch = bumper stop", "On: pressing a switch while driving stops the wheels (a bumper)."],
+      ["Drive X / Drive Y", "Joystick numbers for your own page or Home Assistant: X turns, Y goes forward/back. The 🎮 Drive pad uses them."],
+    ]],
+    ["🎮 Demos", [
+      ["Demo mode", "The robot plays by itself. ⚠️ Most demos move: put it on the floor. Stop ends any demo. Each demo:"],
+      ["· Explorer 🤖", "Drives around; when a switch bumps something, it backs off and turns."],
+      ["· Moth 🦋", "Turns towards the brightest light."],
+      ["· Guard dog 🚨", "Watches the camera: movement = siren, police lights and a lunge."],
+      ["· Follow 👋", "Turns towards what moves in front of the camera (your hand)."],
+      ["· Turtle 🐢", "Runs the Turtle program (see 🐢 Turtle)."],
+      ["· Sumo 🥊", "A 60 s round: searches, then pushes when a switch touches the other robot."],
+      ["· Max power ⚡", "Battery test: everything on until the battery dies. Lift the robot."],
+      ["· Line follower 🛣️", "Follows a tape line on the floor with the camera."],
+      ["Start in", "A demo that starts by itself after you switch the board on, after a 5 s countdown. A click stops the countdown. Off = start still."],
+      ["Line follower: white line", "On: follow a white line on a dark floor. Off: a dark line on a light floor."],
+      ["Guard threshold", "Guard dog: how much movement sets off the alarm. Lower = more sensitive."],
+      ["Guard alarms", "How many times the guard dog barked."],
+      ["Photo booth", "3-2-1 countdown, flash, and the photo stays on the OLED."],
+      ["Photos taken", "How many photos the booth took."],
+    ]],
+    ["👀 Eyes", [
+      ["OLED eyes", "Robot eyes on the OLED: they blink, look around and show a mood."],
+      ["Eyes mood", "Auto picks the mood from what happens; or choose one."],
+      ["Eyes follow motion", "The eyes look at what moves in front of the camera."],
+      ["Eyes mirror", "Turn on if the eyes look away from your hand instead of at it."],
+      ["Peekaboo", "Cover the camera with your hand: the eyes sleep. Take it away: surprise!"],
+    ]],
+    ["🐢 Turtle", [
+      ["Turtle program", "Commands: F30 (forward 30 cm), B10 (back), R90 / L90 (turn, degrees), W500 (wait, ms), BEEP, SPEED 50, REPEAT 4 [ ... ]."],
+      ["Turtle example", "Puts a ready program in the box: square, star, house..."],
+      ["Turtle: run / stop", "Runs the program, or stops it. ⚠️ The wheels turn."],
+      ["Turtle cm per second", "Calibration: time F100 at your Speed and set it so 100 cm is 100 cm."],
+      ["Turtle degrees per second", "Calibration: change it until R360 makes exactly one turn."],
+      ["Turtle status", "Running, done, or the mistake in the program."],
+    ]],
+    ["📡 Morse", [
+      ["Morse key (switch)", "On: the switch is a Morse key. Short press = dot, long = dash. Letters appear on the OLED."],
+      ["Morse text to send", "The text the board sends with beeps and white flashes."],
+      ["Morse: send / clear", "Send the text, or clear what the key received."],
+      ["Morse speed", "Words per minute, for sending and for reading the key."],
+      ["Morse received", "What you keyed with the switch."],
+    ]],
+    ["🕐 Clock", [
+      ["Clock face", "With the eyes on, the time shows every 20 s (internet time)."],
+      ["Night light", "A warm glow on the RGB LEDs when the room is dark."],
+      ["Night light below", "How dark it must be (light level) for the night light."],
+    ]],
+    ["🌈 Lights", [
+      ["Status LEDs auto", "The RGB LEDs show the state: blue = no Wi-Fi, red = link lost, amber = driving, green = ready."],
+      ["LED colour", "One-click colours for the RGB LEDs (turns the status colours off)."],
+      ["RGB LEDs", "Any colour and effect (rainbow, police...) for the 4 RGB LEDs."],
+      ["Headlight", "All 4 RGB LEDs white."],
+    ]],
+    ["💡 LED bar", [
+      ["LED bar mode", "Animation of the 16 LEDs: speed meter, chase, scanner... Manual = use the single LED switches."],
+      ["LED bar step", "Animation speed: smaller = faster."],
+      ["LED bar all on / off", "All 16 LEDs on or off (switches to Manual)."],
+      ["🟡 Y1..Y8 / 🟢 G1..G8", "Each LED alone, in LED bar mode Manual."],
+    ]],
+    ["🧰 Test", [
+      ["Test: ...", "One test per part: LEDs, RGB colours, buzzer, motors (⚠️ the wheels turn), or all."],
+      ["Production test", "Checks every chip, the camera, PSRAM, Wi-Fi and temperature, then shows each part. PASS / FAIL on the OLED. ⚠️ The wheels turn."],
+      ["Production test result", "The last result, and what failed."],
+      ["Switches SW1-SW3", "On while a switch is pressed. Click = beep + the address on the OLED; hold 1-2.5 s = self-test; hold 3-10 s = production test."],
+      ["Switch clicks", "Clicks counted since the board started."],
+    ]],
+    ["📷 Camera", [
+      ["Cam vertical flip / horizontal mirror", "Turn the picture if the camera is mounted upside down."],
+      ["OLED viewfinder", "The camera picture on the OLED, in black and white."],
+      ["Light level", "How bright it is, from the camera: 0 dark .. 100 bright."],
+      ["Motion", "How much the picture changes, in %."],
+      ["Camera: retry init", "Start the camera again if it failed at power-on."],
+    ]],
+    ["⚙️ Settings", [
+      ["Drive timeout", "The wheels stop if no command comes for this long (safety)."],
+      ["Restart", "Restarts the board (the OLED says Restarting...)."],
+    ]],
+    ["❤️ Health", [
+      ["Wi-Fi RSSI / Uptime / ESP32 temperature / IP / ESPHome version", "How the board is doing, and its address."],
+      ["Max power test: start", "Battery test: every load on until the battery dies. Lift the robot. ⚠️ The wheels turn the whole time."],
+      ["Max power: buzzer", "Adds a 2 kHz tone to the battery test (more load)."],
+      ["Last max-power run / Max power test minutes", "The result of the last test, and the minutes of the one running."],
+    ]],
+  ];
+
+  const css = `
+  #hp-btn{position:fixed;left:16px;bottom:16px;z-index:9998;padding:14px 18px;border:0;border-radius:28px;
+    background:#6a1b9a;color:#fff;font:600 16px system-ui;box-shadow:0 4px 14px #0005;cursor:pointer}
+  #hp{position:fixed;inset:0;z-index:10001;background:#000a;display:none;align-items:flex-start;justify-content:center;
+    overflow:auto;padding:16px}
+  #hp.on{display:flex}
+  #hp-box{background:#fff;color:#222;max-width:640px;width:100%;border-radius:14px;padding:14px 16px 20px;
+    font:15px/1.45 system-ui;box-shadow:0 8px 30px #0006}
+  #hp-head{display:flex;gap:8px;align-items:center;position:sticky;top:-14px;background:inherit;padding:6px 0 10px}
+  #hp-head b{font-size:18px;flex:1}
+  #hp-q{flex:2;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:15px system-ui}
+  #hp-x{border:0;border-radius:8px;padding:8px 12px;background:#eee;font:600 15px system-ui;cursor:pointer}
+  #hp h3{margin:14px 0 4px;font-size:16px}
+  #hp dl{margin:0}
+  #hp dt{font-weight:600;margin-top:6px}
+  #hp dd{margin:0 0 0 12px;opacity:.85}
+  #hp-none{opacity:.7;margin-top:12px}
+  @media (prefers-color-scheme: dark){#hp-box{background:#1f2328;color:#e6e6e6}
+    #hp-q{background:#2d333b;color:#e6e6e6;border-color:#444}#hp-x{background:#2d333b;color:#e6e6e6}}`;
+
+  const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  function build() {
+    const st = document.createElement("style");
+    st.textContent = css;
+    document.head.appendChild(st);
+
+    const btn = document.createElement("button");
+    btn.id = "hp-btn";
+    btn.textContent = "❓ Help";
+    document.body.appendChild(btn);
+
+    const hp = document.createElement("div");
+    hp.id = "hp";
+    hp.innerHTML = `<div id="hp-box"><div id="hp-head"><b>❓ What does it do?</b>
+      <input id="hp-q" type="search" placeholder="Search: eyes, turtle, wheels..."><button id="hp-x">✕</button></div>
+      <div id="hp-list"></div><div id="hp-none" hidden>Nothing found.</div></div>`;
+    document.body.appendChild(hp);
+    const list = hp.querySelector("#hp-list"), q = hp.querySelector("#hp-q"), none = hp.querySelector("#hp-none");
+
+    function render(filter) {
+      const f = filter.trim().toLowerCase();
+      let html = "", shown = 0;
+      for (const [group, items] of HELP) {
+        const hit = items.filter(([n, t]) => !f || (group + " " + n + " " + t).toLowerCase().includes(f));
+        if (!hit.length) continue;
+        shown += hit.length;
+        html += `<h3>${esc(group)}</h3><dl>` +
+          hit.map(([n, t]) => `<dt>${esc(n)}</dt><dd>${esc(t)}</dd>`).join("") + "</dl>";
+      }
+      list.innerHTML = html;
+      none.hidden = shown > 0;
+    }
+    render("");
+    q.addEventListener("input", () => render(q.value));
+    btn.addEventListener("click", () => { hp.classList.add("on"); q.value = ""; render(""); });
+    hp.querySelector("#hp-x").addEventListener("click", () => hp.classList.remove("on"));
+    hp.addEventListener("click", (e) => { if (e.target === hp) hp.classList.remove("on"); });   // click outside
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") hp.classList.remove("on"); });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);

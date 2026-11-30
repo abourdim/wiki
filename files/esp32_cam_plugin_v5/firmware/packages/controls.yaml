@@ -1,0 +1,653 @@
+# packages/controls.yaml - Web page controls: buttons, numbers, selects, switches, text boxes.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+# ---------------------------------------------------------------- Controls
+button:
+  - platform: template
+    name: "Max power test: start"
+    web_server: { sorting_group_id: g_health, sorting_weight: 19 }
+    icon: mdi:lightning-bolt
+    on_press:
+      - lambda: |-
+          auto c = id(demo_sel).make_call();
+          c.set_option("Max power ⚡");
+          c.perform();
+  - platform: template
+    name: "Turtle: run"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 3 }
+    icon: mdi:play
+    on_press:
+      - lambda: |-
+          auto c = id(demo_sel).make_call();
+          c.set_option("Off");                 // restart cleanly if it was running
+          c.perform();
+          auto c2 = id(demo_sel).make_call();
+          c2.set_option("Turtle 🐢");
+          c2.perform();
+  - platform: template
+    name: "Turtle: stop"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 4 }
+    icon: mdi:stop
+    on_press:
+      - script.execute: stop_all
+      - lambda: 'id(turtle_status).publish_state("Stopped");'
+  - platform: template
+    name: "Morse: send"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 3 }
+    icon: mdi:send
+    on_press:
+      - script.execute: morse_send
+  - platform: template
+    name: "Morse: clear"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 6 }
+    icon: mdi:eraser
+    on_press:
+      - lambda: |-
+          demo::morse::received.clear();
+          demo::morse::symbol.clear();
+          id(morse_rx).publish_state("");
+          id(morse_dirty) = true;
+  - platform: template
+    name: "Photo booth"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 6 }
+    icon: mdi:camera-iris
+    on_press:
+      - script.execute: photo_booth
+  - platform: template
+    name: "Production test"
+    web_server: { sorting_group_id: g_test, sorting_weight: 7 }
+    icon: mdi:clipboard-check
+    on_press:
+      - script.execute: prod_test
+  - platform: template
+    name: "Forward"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 1 }
+    icon: mdi:arrow-up-bold
+    on_press:
+      - script.execute: { id: drive, x: 0, y: 1 }
+  - platform: template
+    name: "Back"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 2 }
+    icon: mdi:arrow-down-bold
+    on_press:
+      - script.execute: { id: drive, x: 0, y: -1 }
+  - platform: template
+    name: "Left"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 3 }
+    icon: mdi:rotate-left
+    on_press:
+      - script.execute: { id: drive, x: -1, y: 0 }
+  - platform: template
+    name: "Right"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 4 }
+    icon: mdi:rotate-right
+    on_press:
+      - script.execute: { id: drive, x: 1, y: 0 }
+  - platform: template
+    name: "Stop"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 5 }
+    icon: mdi:stop
+    on_press:
+      - script.execute: stop_all
+  - platform: template
+    name: "Dance"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 6 }
+    icon: mdi:human-handsup
+    on_press:
+      - script.execute: dance
+
+  # Board tests (names are used by ./launch.sh test)
+  - platform: template
+    name: "Test: all LEDs chase"
+    web_server: { sorting_group_id: g_test, sorting_weight: 1 }
+    icon: mdi:led-strip-variant
+    on_press: [script.execute: led_chase]
+  - platform: template
+    name: "Test: RGB colours"
+    web_server: { sorting_group_id: g_test, sorting_weight: 2 }
+    icon: mdi:palette
+    on_press: [script.execute: rgb_test]
+  - platform: template
+    name: "Test: buzzer beep"
+    web_server: { sorting_group_id: g_test, sorting_weight: 3 }
+    icon: mdi:bell-ring
+    on_press: [rtttl.play: "beep:d=16,o=6,b=200:c,e,g"]
+  - platform: template
+    name: "Test: buzzer melody"
+    web_server: { sorting_group_id: g_test, sorting_weight: 4 }
+    icon: mdi:music
+    on_press: [rtttl.play: "scale:d=8,o=5,b=180:c,d,e,f,g,a,b,c6"]
+  - platform: template
+    name: "Test: motors sequence"
+    web_server: { sorting_group_id: g_test, sorting_weight: 5 }
+    icon: mdi:engine
+    on_press: [script.execute: motor_test]
+  - platform: template
+    name: "Test: full self-test"
+    web_server: { sorting_group_id: g_test, sorting_weight: 6 }
+    icon: mdi:check-all
+    on_press: [script.execute: selftest]
+
+  - platform: template
+    name: "LED bar all on"
+    web_server: { sorting_group_id: g_leds, sorting_weight: 3 }
+    icon: mdi:lightbulb-group
+    on_press:
+      - script.execute: { id: bar_all, all_on: true }
+  - platform: template
+    name: "LED bar all off"
+    web_server: { sorting_group_id: g_leds, sorting_weight: 4 }
+    icon: mdi:lightbulb-group-off
+    on_press:
+      - script.execute: { id: bar_all, all_on: false }
+
+  # Diagnostics: run the camera driver's init again once the logs are connected
+  # (at boot its messages are lost: UART0 is the I2C bus). Watch ./launch.sh logs.
+  - platform: template
+    name: "Camera: retry init"   # only does something if the camera failed
+    web_server: { sorting_group_id: g_camera, sorting_weight: 9 }
+    icon: mdi:camera-retake
+    on_press:
+      - lambda: |-
+          esp_log_level_set("camera", ESP_LOG_DEBUG);
+          esp_log_level_set("sccb-ng", ESP_LOG_DEBUG);
+          esp_log_level_set("ov2640", ESP_LOG_DEBUG);
+          ESP_LOGW("cam", "Camera %s, PSRAM free %u kB", id(cam).is_failed() ? "FAILED" : "OK",
+                   (unsigned) (heap_caps_get_free_size(MALLOC_CAP_SPIRAM) / 1024));
+      - script.execute: cam_recover
+
+  - platform: restart
+    name: "Restart"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 9 }
+
+number:
+  - platform: template
+    id: turtle_cm_s
+    name: "Turtle cm per second"     # measure: F100 and time it, at your Speed
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 5 }
+    icon: mdi:ruler
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 1
+    max_value: 100
+    step: 1
+    initial_value: 20
+  - platform: template
+    id: turtle_deg_s
+    name: "Turtle degrees per second"   # tune until R360 is one full turn
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 6 }
+    icon: mdi:rotate-360
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 10
+    max_value: 1000
+    step: 5
+    initial_value: 180
+  - platform: template
+    id: morse_wpm
+    name: "Morse speed"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 4 }
+    icon: mdi:speedometer-slow
+    unit_of_measurement: "wpm"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 5
+    max_value: 25
+    step: 1
+    initial_value: 10
+  - platform: template
+    id: night_thr
+    name: "Night light below"
+    web_server: { sorting_group_id: g_clock, sorting_weight: 3 }
+    icon: mdi:weather-night
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: 50
+    step: 1
+    initial_value: 3
+  - platform: template
+    id: guard_sens
+    name: "Guard threshold"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 4 }
+    icon: mdi:motion-sensor
+    unit_of_measurement: "%"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 3
+    max_value: 60
+    step: 1
+    initial_value: 15
+  - platform: template
+    id: bar_speed_ms
+    name: "LED bar step"
+    web_server: { sorting_group_id: g_leds, sorting_weight: 2 }
+    icon: mdi:timer-sand
+    unit_of_measurement: "ms"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 30
+    max_value: 500
+    step: 10
+    initial_value: 80
+  - platform: template
+    id: speed_pct
+    name: "Speed"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 7 }
+    icon: mdi:speedometer
+    unit_of_measurement: "%"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 20
+    max_value: 100
+    step: 5
+    initial_value: 60
+  - platform: template
+    id: drive_timeout_s
+    name: "Drive timeout"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 1 }
+    icon: mdi:timer-stop
+    unit_of_measurement: "s"
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 0.3
+    max_value: 5
+    step: 0.1
+    initial_value: 1
+  - platform: template
+    id: num_drive_x
+    name: "Drive X"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 20 }
+    mode: slider
+    optimistic: true
+    min_value: -100
+    max_value: 100
+    step: 5
+    initial_value: 0
+    set_action:
+      - script.execute:
+          id: drive
+          x: !lambda "return x / 100.0f;"
+          y: !lambda "return id(drive_y);"
+  - platform: template
+    id: num_drive_y
+    name: "Drive Y"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 21 }
+    mode: slider
+    optimistic: true
+    min_value: -100
+    max_value: 100
+    step: 5
+    initial_value: 0
+    set_action:
+      - script.execute:
+          id: drive
+          x: !lambda "return id(drive_x);"
+          y: !lambda "return x / 100.0f;"
+
+select:
+  - platform: template
+    id: turtle_example
+    name: "Turtle example"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 2 }
+    icon: mdi:shape
+    optimistic: true
+    options: ["Pick one...", "Square", "Triangle", "Star", "House", "Spiral", "Zigzag", "Dance"]
+    initial_option: "Pick one..."
+    set_action:
+      - lambda: |-
+          static const struct { const char *name, *prog; } ex[] = {
+            {"Square",   "REPEAT 4 [F30 R90]"},
+            {"Triangle", "REPEAT 3 [F30 R120]"},
+            {"Star",     "REPEAT 5 [F40 R144]"},
+            {"House",    "REPEAT 4 [F30 R90] R30 F30 R120 F30"},
+            {"Spiral",   "F5 R90 F10 R90 F15 R90 F20 R90 F25 R90 F30 R90 F35 R90 F40 R90"},
+            {"Zigzag",   "REPEAT 4 [F20 R60 F20 L60] BEEP"},
+            {"Dance",    "REPEAT 2 [L45 R90 L45] F10 B10 REPEAT 4 [R90 BEEP] W300 BEEP"},
+          };
+          for (auto &e : ex) {
+            if (x != e.name) continue;
+            auto c = id(turtle_prog).make_call();
+            c.set_value(e.prog);
+            c.perform();
+          }
+  - platform: template
+    id: eyes_mood_sel
+    name: "Eyes mood"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 2 }
+    icon: mdi:emoticon-outline
+    optimistic: true
+    restore_value: true
+    options: ["Auto", "Normal", "Happy", "Angry", "Tired", "Surprised", "Love", "Sleepy"]
+    initial_option: "Auto"
+  - platform: template
+    id: demo_sel
+    name: "Demo mode"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 1 }
+    icon: mdi:robot-happy
+    optimistic: true
+    options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Turtle 🐢", "Sumo 🥊", "Max power ⚡",
+              "Line follower 🛣️"]
+    initial_option: "Off"      # never restored: the board starts still
+    on_value:
+      - lambda: |-
+          const int prev = id(demo_mode);
+          id(start_pending) = false;          // a demo picked by hand replaces the "Start in" countdown
+          id(demo_mode) = (int) i;
+          id(demo_state) = 0;
+          // Sumo runs at 100 % and Turtle's SPEED n sets its own speed, through
+          // speed_override (RAM only): the Speed slider is never changed, so a
+          // reset during a demo can't leave it at 100 %. Any mode change clears it.
+          // (Max power follows the Speed slider live, so you set its motor load)
+          id(speed_override) = i == demo::MODE_SUMO ? 100.0f : -1.0f;
+          if (i == demo::MODE_SUMO) {
+            id(sumo_t0) = millis();
+            id(buzzer).play("sumo:d=4,o=5,b=60:c,c,c,2c6");
+          }
+          if (prev == demo::MODE_TURTLE && i != demo::MODE_TURTLE) id(drive).execute(0.0f, 0.0f);
+          // Max power battery test: start / stop
+          demo::want_line = i == demo::MODE_LINE;       // the decoder looks for the line
+          demo::line_light = id(line_white).state;
+          if (i == demo::MODE_MAXPOWER && id(lab_mode) != demo::LAB_OFF) {   // the test owns everything
+            auto lc = id(lab_sel).make_call(); lc.set_option("Off"); lc.perform();
+          }
+          if (i == demo::MODE_MAXPOWER && prev != demo::MODE_MAXPOWER) {
+            id(bt_running) = true;
+            id(bt_minutes) = 0;
+            id(bt_start_ms) = millis();
+            id(bt_now).publish_state(0);
+            id(leds_take).execute();
+            id(bar_paused) = true;
+            global_preferences->sync();                  // the "running" flag must be in flash now
+            ESP_LOGW("battery", "Max power test started: leave it until the board powers off");
+          }
+          if (prev == demo::MODE_MAXPOWER && i != demo::MODE_MAXPOWER) {
+            if (id(bt_running)) {                        // stopped by hand
+              id(bt_last) = id(bt_minutes);
+              id(bt_last_how) = 1;
+              id(bt_running) = false;
+              global_preferences->sync();
+              id(bt_result_publish).execute();
+            }
+            demo::tone(id(buzzer_out), 0);
+            id(bar_mask) = -1;
+            id(bar_paused) = false;
+            id(leds_give_back).execute();
+          }
+          id(demo_t0) = millis();
+          id(demo_span) = 4000;
+          id(demo_dir) = 1;
+          id(bump_pending) = false;
+          id(moth_best) = -1; id(moth_prev) = -1; id(moth_rev) = 0;
+          id(guard_armed_at) = millis() + 5000;        // 5 s to walk away
+          demo::motion_avg = 0;
+          id(drive).execute(0.0f, 0.0f);
+          demo::track_reset = true;
+          static const char *msg[] = {"Ready", "Explorer: go!", "Moth: seeking light", "Guard: arming 5 s",
+                                      "Follow: wave at me", "Turtle: running", "SUMO! 3.. 2.. 1..",
+                                      "Max power test", "Line: show me a line"};
+          id(test_msg) = msg[i < demo::MODE_COUNT ? i : 0];
+          ESP_LOGI("demo", "Demo mode: %s", msg[i < demo::MODE_COUNT ? i : 0]);
+  # Demo to start by itself after a real power-on (switch on, no phone needed).
+  # Saved, unlike "Demo mode". Never after a brown-out, crash, watchdog or update
+  # (no reset loops), never Max power, and a 5 s countdown that a switch press,
+  # Stop or a drive command cancels. Same order as "Demo mode" (index = demo).
+  - platform: template
+    id: start_in_sel
+    name: "Start in"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 2 }
+    icon: mdi:power-cycle
+    optimistic: true
+    restore_value: true
+    options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Turtle 🐢", "Sumo 🥊"]
+    initial_option: "Off"
+  - platform: template
+    id: bar_mode_sel
+    name: "LED bar mode"
+    web_server: { sorting_group_id: g_leds, sorting_weight: 1 }
+    icon: mdi:animation-play
+    optimistic: true
+    restore_value: true
+    options:
+      - "Manual"
+      - "Speed meter"
+      - "Chase"
+      - "Scanner"
+      - "Comet"
+      - "Fill & empty"
+      - "Center out"
+      - "Alternate"
+      - "Ping-pong"
+      - "Twinkle"
+      - "Binary counter"
+      - "Blink all"
+    initial_option: "Speed meter"
+    on_value:
+      - lambda: |-
+          id(bar_mode) = (int) i;
+          id(bar_step) = 0;
+          id(bar_mask) = -1;          // rewrite all 16 LEDs on the next frame
+          if (i == 0) {               // Manual: start from all off
+            for (auto *l : id(bar_y)) { auto c = l->turn_off(); c.perform(); }
+            for (auto *l : id(bar_g)) { auto c = l->turn_off(); c.perform(); }
+          }
+  # Quick speed choice; the Speed slider still allows anything in between
+  - platform: template
+    name: "Speed preset"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 8 }
+    icon: mdi:speedometer-medium
+    optimistic: true
+    options: ["Slow 🐢", "Normal", "Turbo 🚀"]
+    initial_option: "Normal"
+    set_action:
+      - lambda: |-
+          float v = x == "Slow 🐢" ? 35 : x == "Turbo 🚀" ? 100 : 60;
+          auto call = id(speed_pct).make_call();
+          call.set_value(v);
+          call.perform();
+  # One click colours for the RGB LEDs (no colour wheel needed)
+  - platform: template
+    id: led_preset
+    name: "LED colour"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 2 }
+    icon: mdi:palette
+    optimistic: true
+    options: ["Off", "Red", "Orange", "Yellow", "Green", "Cyan", "Blue", "Purple", "Pink", "White"]
+    initial_option: "Off"
+    set_action:
+      - lambda: |-
+          static const struct { const char *n; float r, g, b; } cols[] = {
+            {"Red", 1, 0, 0},    {"Orange", 1, 0.35, 0}, {"Yellow", 1, 0.8, 0},
+            {"Green", 0, 1, 0},  {"Cyan", 0, 1, 1},      {"Blue", 0, 0, 1},
+            {"Purple", 0.6, 0, 1}, {"Pink", 1, 0.2, 0.6}, {"White", 1, 1, 1}};
+          id(status_auto).publish_state(false);   // keep the status colours away
+          if (x == "Off") { auto c = id(rgb_chain).turn_off(); c.perform(); return; }
+          for (auto &c : cols) {
+            if (x != c.n) continue;
+            auto call = id(rgb_chain).turn_on();
+            call.set_effect("None");
+            call.set_rgb(c.r, c.g, c.b);
+            call.set_brightness(0.6);
+            call.perform();
+          }
+
+switch:
+  - platform: template
+    id: mp_buzzer
+    name: "Max power: buzzer"          # 2 kHz tone the whole test
+    web_server: { sorting_group_id: g_health, sorting_weight: 22 }
+    icon: mdi:volume-high
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: morse_key
+    name: "Morse key (switch)"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 1 }
+    icon: mdi:gesture-tap
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: 'id(morse_dirty) = true;'
+  - platform: template
+    id: clock_switch
+    name: "Clock face"
+    web_server: { sorting_group_id: g_clock, sorting_weight: 1 }
+    icon: mdi:clock-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: night_light
+    name: "Night light"
+    web_server: { sorting_group_id: g_clock, sorting_weight: 2 }
+    icon: mdi:lightbulb-night
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: eyes_follow
+    name: "Eyes follow motion"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 3 }
+    icon: mdi:eye-arrow-right
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: eyes_mirror
+    name: "Eyes mirror"     # if the eyes look away from your hand
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 4 }
+    icon: mdi:flip-horizontal
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: peekaboo
+    name: "Peekaboo"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 5 }
+    icon: mdi:hand-back-left
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: eyes_switch
+    name: "OLED eyes"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 1 }
+    icon: mdi:eye
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - switch.turn_off: vf_switch
+      - display.page.show: page_eyes
+      - component.update: oled
+    turn_off_action:
+      - display.page.show: page_network
+      - component.update: oled
+  - platform: template
+    id: vf_switch
+    name: "OLED viewfinder"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 3 }
+    icon: mdi:camera-image
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - switch.turn_off: eyes_switch
+      - display.page.show: page_viewfinder
+      - component.update: oled
+    turn_off_action:
+      - display.page.show: page_network
+      - component.update: oled
+  - platform: template
+    id: status_auto
+    name: "Status LEDs auto"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 1 }
+    icon: mdi:led-on
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - globals.set: { id: status_shown, value: "-1" }
+      # Turned on by hand while a mode holds the LEDs: the person wins. Forget the
+      # holders, so their later "give back" can't turn the status colours off again.
+      - lambda: |-
+          id(leds_owners) = 0;
+          id(leds_were_auto) = true;
+          id(dance_leds) = false; id(guard_leds) = false; id(rgb_leds) = false;
+    turn_off_action:
+      - light.turn_off: rgb_chain
+  # White light on all 4 RGB LEDs (the module flash LED shares the line)
+  - platform: template
+    id: headlight
+    name: "Headlight"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 10 }
+    icon: mdi:car-light-high
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - lambda: "id(status_auto).publish_state(false);"
+      - light.turn_on: { id: rgb_chain, effect: "None", red: 100%, green: 100%, blue: 100%, brightness: 100% }
+    turn_off_action:
+      - light.turn_off: rgb_chain
+  # Line follower: the tape colour (off = a dark line on a light floor)
+  - platform: template
+    id: line_white
+    name: "Line follower: white line"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 3 }
+    icon: mdi:road-variant
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - lambda: "demo::line_light = true;"
+    turn_off_action:
+      - lambda: "demo::line_light = false;"
+  # Micro switches as bumpers: a hit while driving stops the motors
+  - platform: template
+    id: sw_bumper
+    name: "Switch = bumper stop"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 9 }
+    icon: mdi:car-brake-alert
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  # Camera orientation, depending on how the module is mounted
+  - platform: template
+    name: "Cam vertical flip"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 1 }
+    optimistic: true
+    restore_mode: ALWAYS_OFF          # must match vertical_flip below
+    turn_on_action:
+      - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_vflip(s, 1);'
+    turn_off_action:
+      - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_vflip(s, 0);'
+  - platform: template
+    name: "Cam horizontal mirror"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 2 }
+    optimistic: true
+    restore_mode: ALWAYS_OFF          # must match horizontal_mirror below
+    turn_on_action:
+      - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_hmirror(s, 1);'
+    turn_off_action:
+      - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_hmirror(s, 0);'
+
+text:
+  - platform: template
+    id: turtle_prog
+    name: "Turtle program"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 1 }
+    icon: mdi:code-braces
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: true
+    initial_value: "REPEAT 4 [F30 R90]"
+  - platform: template
+    id: morse_tx
+    name: "Morse text to send"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 2 }
+    icon: mdi:message-text
+    mode: text
+    max_length: 60
+    optimistic: true
+    restore_value: true
+    initial_value: "SOS HELLO"

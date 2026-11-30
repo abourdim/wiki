@@ -1,0 +1,199 @@
+# packages/sensors.yaml - Switches SW1-SW3, health and demo sensors, text sensors.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+# ---------------------------------------------------------------- Switches
+# SW1 / SW2 / SW3 on GPIO0 (shared with the camera clock, see the header).
+binary_sensor:
+  - platform: template
+    id: sw_any
+    name: "Switches SW1-SW3"
+    web_server: { sorting_group_id: g_test, sorting_weight: 10 }
+    icon: mdi:gesture-tap-button
+    lambda: |-
+      // Force read: turn on the pad's input buffer (does not touch the camera
+      // clock routed to it), then sample. A pulled-up or clocked pin reads 1
+      // at least once; a closed switch holds it at 0 the whole time.
+      // If the camera failed to start, nothing drives GPIO0: make it a plain
+      // input with pull-up (R4 is there too) so the switches still work.
+      static bool plain = false;
+      if (!plain && id(cam_retry_done) && id(cam).is_failed()) {
+        gpio_reset_pin(GPIO_NUM_0);
+        gpio_set_direction(GPIO_NUM_0, GPIO_MODE_INPUT);
+        gpio_pullup_en(GPIO_NUM_0);
+        plain = true;
+        ESP_LOGW("switch", "Camera failed: GPIO0 is now a plain input for SW1-SW3");
+      }
+      gpio_input_enable(GPIO_NUM_0);
+      for (int i = 0; i < 200; i++) {
+        if (gpio_get_level(GPIO_NUM_0)) return false;
+        for (volatile int j = 0; j < (i % 5); j++) {}   // jitter: no aliasing with the 20 MHz clock
+      }
+      return true;
+    filters:
+      - delayed_on: 30ms     # debounce
+      - delayed_off: 30ms
+    on_press:
+      - script.execute: start_in_cancel     # any switch press cancels the "Start in" countdown
+      - globals.set: { id: last_bump_ms, value: !lambda "return millis();" }
+      # Morse key: tone while pressed
+      - lambda: |-
+          if (!id(morse_key).state) return;
+          demo::morse::key_down(millis());
+          demo::tone(id(buzzer_out), 750);
+      # Explorer: a hit means "back up and turn"; Sumo: contact, push!
+      - if:
+          condition:
+            lambda: "return id(demo_mode) == demo::MODE_EXPLORER || id(demo_mode) == demo::MODE_SUMO;"
+          then:
+            - globals.set: { id: bump_pending, value: "true" }
+            - if:
+                condition:
+                  lambda: "return id(demo_mode) == demo::MODE_EXPLORER;"
+                then:
+                  - rtttl.play: "bump:d=16,o=5,b=200:c,c"
+      # Bumper: a micro switch hit while driving stops the motors at once
+      - if:
+          condition:
+            lambda: "return id(demo_mode) != demo::MODE_EXPLORER && id(demo_mode) != demo::MODE_SUMO && id(demo_mode) != demo::MODE_MAXPOWER && id(sw_bumper).state && (id(cur_l) != 0 || id(cur_r) != 0);"
+          then:
+            - logger.log: { level: WARN, format: "Switch hit while driving: stop" }
+            - script.execute: stop_all
+            - rtttl.play: "bump:d=16,o=5,b=200:c,c"
+    on_release:
+      - lambda: |-
+          if (!id(morse_key).state) return;
+          demo::morse::key_up(millis(), 1200 / (uint32_t) std::max(5.0f, id(morse_wpm).state));
+          demo::tone(id(buzzer_out), 0);
+          id(morse_dirty) = true;
+    on_click:
+      - min_length: 30ms
+        max_length: 800ms
+        then:
+          - if:
+              condition:
+                lambda: "return id(morse_key).state;"
+              then:
+                - logger.log: { level: DEBUG, format: "Morse key" }
+              else:
+                - script.execute: sw_click_action
+      # Long press (1-2.5 s): run the board self-test
+      - min_length: 1s
+        max_length: 2500ms
+        then:
+          - if:
+              condition:
+                lambda: "return !id(morse_key).state;"
+              then:
+                - globals.set: { id: test_msg, value: '"Long press: self-test"' }
+                - rtttl.play: "long:d=16,o=6,b=200:g,c7"
+                - script.execute: selftest
+      # Very long press (3-10 s): production test
+      - min_length: 3s
+        max_length: 10s
+        then:
+          - if:
+              condition:
+                lambda: "return !id(morse_key).state;"
+              then:
+                - rtttl.play: "long:d=16,o=6,b=200:g,c7,g"
+                - script.execute: prod_test
+
+# ---------------------------------------------------------------- Health
+sensor:
+  - platform: template
+    id: bt_now
+    name: "Max power test minutes"
+    web_server: { sorting_group_id: g_health, sorting_weight: 23 }
+    icon: mdi:timer-outline
+    unit_of_measurement: "min"
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: light_lvl
+    name: "Light level"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 4 }
+    icon: mdi:brightness-6
+    accuracy_decimals: 0
+    update_interval: 2s
+    lambda: |-
+      float l = demo::light_level();
+      return l < 0 ? NAN : l;
+  - platform: template
+    id: motion_pct
+    name: "Motion"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 5 }
+    icon: mdi:run-fast
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 1s
+    lambda: "return demo::motion_score;"
+  - platform: template
+    id: photos_taken
+    name: "Photos taken"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 7 }
+    icon: mdi:image-multiple
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: guard_alarms
+    name: "Guard alarms"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 5 }
+    icon: mdi:alarm-light
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: template
+    id: sw_clicks
+    name: "Switch clicks"
+    web_server: { sorting_group_id: g_test, sorting_weight: 11 }
+    icon: mdi:counter
+    accuracy_decimals: 0
+    update_interval: never
+  - platform: wifi_signal
+    id: rssi
+    name: "Wi-Fi RSSI"
+    web_server: { sorting_group_id: g_health, sorting_weight: 1 }
+    update_interval: 10s
+  - platform: uptime
+    id: up
+    name: "Uptime"            # drops to 0 after a brownout reset
+    web_server: { sorting_group_id: g_health, sorting_weight: 2 }
+    update_interval: 10s
+  - platform: internal_temperature
+    id: chip_temp
+    name: "ESP32 temperature"
+    web_server: { sorting_group_id: g_health, sorting_weight: 3 }
+
+text_sensor:
+  - platform: template
+    id: bt_result
+    name: "Last max-power run"
+    web_server: { sorting_group_id: g_health, sorting_weight: 20 }
+    icon: mdi:battery-clock
+    update_interval: never
+  - platform: template
+    id: turtle_status
+    name: "Turtle status"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 7 }
+    icon: mdi:information-outline
+    update_interval: never
+  - platform: template
+    id: morse_rx
+    name: "Morse received"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 5 }
+    icon: mdi:message-reply-text
+    update_interval: never
+  - platform: template
+    id: pt_result
+    name: "Production test result"
+    web_server: { sorting_group_id: g_test, sorting_weight: 8 }
+    icon: mdi:clipboard-text
+    update_interval: never
+  - platform: wifi_info
+    ip_address:
+      id: ip
+      name: "IP"
+      web_server: { sorting_group_id: g_health, sorting_weight: 4 }
+  - platform: version
+    name: "ESPHome version"
+    web_server: { sorting_group_id: g_health, sorting_weight: 5 }

@@ -1,0 +1,59 @@
+# packages/camera.yaml - OV2640 camera and its video / snapshot servers.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+# ---------------------------------------------------------------- Camera
+esp32_camera:
+  id: cam
+  name: "Camera"
+  external_clock:
+    pin: GPIO0
+    frequency: 20MHz
+  i2c_id: cam_i2c
+  data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  resolution: ${cam_resolution}
+  jpeg_quality: 12          # 10 = best ... 63 = smallest/fastest
+  vertical_flip: false
+  horizontal_mirror: false
+  max_framerate: ${cam_fps}
+  idle_framerate: 0.1 fps
+  # Every frame (stream, snapshot or the demos' requests) passes here
+  on_image:
+    - lambda: |-
+        id(cam_frames)++;
+        id(last_frame_ms) = millis();
+        demo::motion_update(image.length);
+        const uint32_t now = millis();
+        // Photo booth: the first frame after the flash is the photo
+        // (decoded by the background task; it sets demo::photo_done)
+        if (id(photo_pending)) {
+          if (demo::submit(image.data, image.length, demo::JOB_PHOTO, false)) id(photo_pending) = false;
+          return;
+        }
+        // Viewfinder (~4 fps) and motion tracking (~3 fps) share one decode
+        const bool max_power = id(demo_mode) == demo::MODE_MAXPOWER;            // decode every frame, full size
+        const bool line = id(demo_mode) == demo::MODE_LINE;
+        const bool want_vf = id(vf_switch).state || max_power || id(lab_mode) == demo::LAB_LIFE;   // Life starts from it
+        const bool want_track = id(demo_mode) == demo::MODE_FOLLOW || line || id(lab_mode) == demo::LAB_CHAMELEON ||
+                                (id(eyes_switch).state && id(eyes_follow).state);
+        static uint32_t last_dec = 0;
+        if (!want_vf && !want_track) return;
+        // the line follower steers from each decode: as often as the decoder keeps up
+        if (!max_power && now - last_dec < (line ? 120u : want_vf ? 250u : 300u)) return;
+        last_dec = now;
+        const bool still = id(cur_l) == 0 && id(cur_r) == 0 && !id(peek_covered);
+        if (!demo::submit(image.data, image.length, want_vf ? demo::JOB_VIEWFINDER : demo::JOB_TRACK, still)) return;
+        static uint32_t n = 0;
+        if (++n % 50 == 0) ESP_LOGD("camera", "%s decode (background): %u ms", want_vf ? "1/2" : "1/4", (unsigned) demo::decode_ms);
+
+esp32_camera_web_server:
+  - id: cam_stream
+    port: 8080
+    mode: stream            # http://<ip>:8080
+  - id: cam_snap
+    port: 8081
+    mode: snapshot          # http://<ip>:8081

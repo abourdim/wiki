@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware review and fixes, 30 Nov 2026 · ESP32-CAM plugin v5</title>
+<style>
+  :root {
+    --bg: #fafaf7; --fg: #1d1f21; --muted: #5f6368; --line: #e2e2dc; --card: #ffffff;
+    --accent: #1565c0; --ok: #2e7d32; --warn: #b26a00; --bad: #c62828; --code: #f1f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181b; --fg: #e6e6e3; --muted: #9aa0a6; --line: #2c3036; --card: #1d2024;
+            --accent: #64a8f0; --ok: #66bb6a; --warn: #f0a640; --bad: #ef6b6b; --code: #24282d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 1.7rem; line-height: 1.25; margin: 0 0 6px; }
+  h2 { font-size: 1.2rem; margin: 44px 0 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.02rem; margin: 0 0 6px; }
+  p { margin: 8px 0; }
+  .sub { color: var(--muted); margin: 0 0 24px; }
+  code { font: 0.88em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+         background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 20px 0; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .stat b { display: block; font-size: 1.4rem; }
+  .stat span { color: var(--muted); font-size: 0.9rem; }
+  .note { border-left: 4px solid var(--warn); background: var(--card); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .fix { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+  .fix header { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin-bottom: 6px; }
+  .n { font-weight: 700; color: var(--accent); min-width: 1.6em; }
+  .tag { font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; }
+  .tag.imp { color: var(--bad); } .tag.nit { color: var(--muted); }
+  .where { color: var(--muted); font-size: 0.88rem; }
+  dl { display: grid; grid-template-columns: 6.5em 1fr; gap: 4px 12px; margin: 8px 0 0; }
+  dt { color: var(--muted); font-size: 0.9rem; }
+  dd { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  ol.steps li, ul li { margin: 4px 0; }
+  .todo li::marker { content: "☐  "; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Firmware review and fixes</h1>
+  <p class="sub">ESP32-CAM plugin board v5 · <code>firmware/</code> · 30 November 2026 · base commit <code>1fc8784</code></p>
+
+  <div class="status">
+    <div class="stat"><b>10</b><span>problems found in the review</span></div>
+    <div class="stat"><b>10</b><span>fixed in the source</span></div>
+    <div class="stat"><b>4</b><span>files changed (yaml, demo.h, drive.js, launch.sh)</span></div>
+    <div class="stat"><b style="color:var(--ok)">Flashed</b><span>0 warnings · RAM 37.2 % · flash 78.3 % (1.44 MB), all of the below</span></div>
+  </div>
+
+  <div class="note">
+    <b>Compiled and flashed over Wi-Fi, not yet tested by hand on the board.</b> The board runs the
+    build of 30 Nov 23:30 and is now <code>esp32-cam-plugin-86384c.local</code> (192.168.1.19).
+    Commits <code>1907e89</code> (fixes) and <code>7fa913f</code> ("Start in") are on GitHub. The IP display
+    (<code>d716ad5</code>) and the improvements below are local commits. Built with ESPHome 2026.7.3 in <code>~/esphome-venv</code>
+    (Python 3.12, which this release requires; the PC's own python3 is 3.10). PlatformIO was pointed at
+    <code>PLATFORMIO_CORE_DIR=~/.platformio-esphome</code>, so the shared <code>~/.platformio</code> was not touched.
+    The first build took about 15 minutes. Flash it and work through the test list at the end before you trust these changes.
+  </div>
+
+  <h2>What was done</h2>
+  <ol class="steps">
+    <li>I read the whole firmware: <code>esp32_cam_plugin.yaml</code> (2581 lines), <code>demo.h</code>, <code>drive.js</code> and <code>launch.sh</code>, together with the project wiki.</li>
+    <li>I checked each part against the others: pins, scripts, globals, the web page's REST calls and the launcher's texts. There is no CLAUDE.md in the project, so there were no project rules to check.</li>
+    <li>I listed 10 problems, most serious first. Each one describes a way a child or a teacher could actually hit it.</li>
+    <li>I fixed all 10 with small, local changes and comments in the code that explain why.</li>
+  </ol>
+
+  <h2>The fixes</h2>
+
+  <section class="fix">
+    <header><span class="n">1</span><h3>Hiding the browser tab pressed Stop and ended demos</h3><span class="tag imp">important</span></header>
+    <div class="where">drive.js · visibilitychange listener</div>
+    <dl>
+      <dt>Problem</dt><dd>Switching tabs or locking the phone pressed Stop on the board, even when the Drive pad was closed. Stop sets Demo mode to Off, so a battery test was saved as "stopped by hand". Turtle, Sumo, Explorer and Guard dog were cut off the same way.</dd>
+      <dt>Fix</dt><dd>Stop is now sent on tab-hide only while the Drive pad is open, which is the case it was meant for.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">2</span><h3>A 3–5 s hold ran the production test, which drives the wheels</h3><span class="tag imp">important</span></header>
+    <div class="where">esp32_cam_plugin.yaml header · launch.sh do_test</div>
+    <dl>
+      <dt>Problem</dt><dd>The docs said "hold 1-5 s = self-test", but a 3–10 s hold runs the production test, and that spins each wheel.</dd>
+      <dt>Fix</dt><dd>Both texts now say: 1–2.5 s = self-test (LEDs), 3–10 s = production test, and the wheels turn. The firmware's behaviour is unchanged.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">3</span><h3>Stop did not cancel the Guard dog lunge</h3><span class="tag imp">important</span></header>
+    <div class="where">esp32_cam_plugin.yaml · script stop_all</div>
+    <dl>
+      <dt>Problem</dt><dd>stop_all stopped <code>dance</code> and <code>motor_test</code> but not <code>guard_alarm</code>, so the forward/back lunge and the Police lights carried on after Stop.</dd>
+      <dt>Fix</dt><dd>stop_all now also runs <code>script.stop: guard_alarm</code> and gives its LEDs back.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">4</span><h3>The drive watchdog stopped the motor test</h3><span class="tag imp">important</span></header>
+    <div class="where">esp32_cam_plugin.yaml · 40 ms drive loop</div>
+    <dl>
+      <dt>Problem</dt><dd><code>motor_test</code> sends a drive command once a second (and <code>prod_test</code> every 0.6 s). With a Drive timeout of 1 s or less, the watchdog fired between steps and stopped the test.</dd>
+      <dt>Fix</dt><dd>The watchdog now skips its check while <code>motor_test</code> or <code>prod_test</code> is running. Neither is remote controlled, and Stop still ends them.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">5</span><h3>Overlapping LED owners lost the status colours</h3><span class="tag imp">important</span></header>
+    <div class="where">esp32_cam_plugin.yaml · scripts leds_take / leds_give_back, morse_send, rgb_test</div>
+    <dl>
+      <dt>Problem</dt><dd>Only one "was Status LEDs auto on?" value was kept. A second owner (for example an alarm or a Morse send during the night light) overwrote it, so the status colours never came back.</dd>
+      <dt>Fix</dt><dd>A counter (<code>leds_owners</code>): only the first take saves the setting, and only the last give back restores it. If the night light is still on underneath when another owner finishes, its warm glow is drawn again. Pressing "Morse: send" during a send, or restarting the RGB test, no longer takes the LEDs a second time.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">6</span><h3>Stop during Dance left the rainbow on</h3><span class="tag imp">important</span></header>
+    <div class="where">esp32_cam_plugin.yaml · dance, guard_alarm, rgb_test, stop_all</div>
+    <dl>
+      <dt>Problem</dt><dd>A dance cut short by Stop never reached its own "give back", so the Rainbow effect stayed on and Status LEDs auto stayed off.</dd>
+      <dt>Fix</dt><dd>Flags (<code>dance_leds</code>, <code>guard_leds</code>, <code>rgb_leds</code>) record who holds the LEDs. stop_all gives them back exactly once, and the dance now ends through stop_all.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">7</span><h3>A larger camera resolution would overflow the decode buffer</h3><span class="tag imp">important</span></header>
+    <div class="where">demo.h · decode_gray</div>
+    <dl>
+      <dt>Problem</dt><dd>The RGB buffer was always sized for 320x240, and <code>jpg2rgb565</code> takes no buffer size. With <code>cam_resolution: 640x480</code> it would write 153,600 bytes into a 38,400-byte buffer and corrupt PSRAM.</dd>
+      <dt>Fix</dt><dd>The new <code>jpeg_size()</code> reads the width and height from the JPEG header. The buffer grows to fit, the picture is sampled at its real size, and frames above 800x600 are skipped.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">8</span><h3>Turtle SPEED changed the saved slider and broke distances</h3><span class="tag imp">important</span></header>
+    <div class="where">esp32_cam_plugin.yaml · Turtle state machine, drive loop</div>
+    <dl>
+      <dt>Problem</dt><dd><code>SPEED n</code> wrote the Speed slider, which is saved in flash and was never restored afterwards. Step times still used the cm/s measured at the old speed, so distances and angles came out wrong.</dd>
+      <dt>Fix</dt><dd>The new RAM-only <code>speed_override</code> is used for the rest of the run. Moves are stretched by slider ÷ run speed, so F30 is still about 30 cm. The override is cleared on every mode change, and the OLED shows the speed actually in use.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">9</span><h3>A reset during Sumo left Speed saved at 100 %</h3><span class="tag imp">important</span></header>
+    <div class="where">esp32_cam_plugin.yaml · Demo mode on_value</div>
+    <dl>
+      <dt>Problem</dt><dd>Sumo wrote 100 to the saved slider and kept the old value only in RAM. A brown-out during a push (likely at full power) left the robot at 100 % from then on.</dd>
+      <dt>Fix</dt><dd>Sumo uses <code>speed_override = 100</code> and never writes the slider. <code>sumo_saved_speed</code> was removed.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">10</span><h3>REPEAT with a huge count could freeze the board</h3><span class="tag nit">minor</span></header>
+    <div class="where">demo.h · turtle::parse</div>
+    <dl>
+      <dt>Problem</dt><dd><code>REPEAT 999999999 [ ]</code> looped up to n times in the main loop, which could trip the watchdog.</dd>
+      <dt>Fix</dt><dd>n must now be 1 to 400 (any more could never fit in the 400-step limit), and an empty block is skipped.</dd>
+    </dl>
+  </section>
+
+  <h2>Added after the fixes: "Start in"</h2>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>Start a demo by itself after power-on</h3><span class="tag nit">feature</span></header>
+    <div class="where">esp32_cam_plugin.yaml · select start_in_sel, scripts start_in_countdown / start_in_cancel, on_boot · commit <code>7fa913f</code></div>
+    <dl>
+      <dt>Why</dt><dd>In a workshop, a robot should be able to run without a phone. The question was whether to make the modes persistent. The answer: <b>Demo mode stays unsaved</b>, so the board always starts still. A separate, saved setting chooses what starts on its own.</dd>
+      <dt>What</dt><dd>A <b>"Start in"</b> menu in the 🎮 Demo group, just below Demo mode, <b>Off by default</b>. Choices: Explorer, Moth, Guard dog, Follow, Turtle, Sumo. Max power is not offered, because the battery test is always started by hand.</dd>
+      <dt>How</dt><dd>After switching on: the boot tune and self-test, then after 2 s a <b>5 s countdown</b> on the OLED (for example "Explorer in 5 s") with a beep each second, then the demo starts.</dd>
+      <dt>Cancel</dt><dd>Press any switch, press Stop on the web page, send any drive command, or pick a demo by hand. A short "cancelled" tune plays.</dd>
+      <dt>Never</dt><dd>It does not start after a brown-out, crash, watchdog reset or OTA update: only a real power-on (<code>ESP_RST_POWERON</code>) starts it, so the robot can't get stuck resetting and restarting. It also does not start on a boot that shows a battery test result. Note: switching the board on with USB plugged in also counts as a power-on.</dd>
+    </dl>
+  </section>
+
+  <h2>Added after the fixes: the IP address in any mode</h2>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>Show the IP address whatever the OLED shows</h3><span class="tag nit">feature</span></header>
+    <div class="where">sw_click_action, wifi on_connect, page_morse · commit <code>d716ad5</code></div>
+    <dl>
+      <dt>Click</dt><dd>A switch click shows the network page (IP) for 5 s over eyes, viewfinder, clock, Max power or a running demo. Not during the photo booth. The click still beeps and counts on the web page, but no longer shows "Switch click #n" on the OLED.</dd>
+      <dt>Wi-Fi</dt><dd>When Wi-Fi connects, the IP shows for 10 s, unless another page is being held.</dd>
+      <dt>Morse</dt><dd>In Morse key mode the switch is the key, so the Morse page's last line alternates speed and IP every 4 s.</dd>
+    </dl>
+  </section>
+
+  <h2>Improvements (second round)</h2>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>Classroom: one name per board, keys, offline page</h3><span class="tag imp">classroom</span></header>
+    <div class="where">esp32_cam_plugin.yaml · esphome, wifi, api, ota, web_server, page_network · launch.sh ensure_keys, ask_board</div>
+    <dl>
+      <dt>Names</dt><dd><code>name_add_mac_suffix</code>: each board is <code>esp32-cam-plugin-xxxxxx.local</code> (end of its MAC, shown on the OLED). This board is <code>esp32-cam-plugin-86384c.local</code>; <code>esp32-cam-plugin.local</code> no longer answers. <code>launch.sh</code> always asks for the address.</dd>
+      <dt>Keys</dt><dd>OTA password, API encryption key and fallback hotspot password, all in <code>secrets.yaml</code>. <code>launch.sh</code> makes them once, keeps them when the Wi-Fi is changed, and warns to keep the file: <b>boards only accept updates with that OTA password</b> (otherwise a USB flash).</dd>
+      <dt>Offline</dt><dd><code>web_server: local: true</code>: the web page is stored on the board and works on a router with no internet.</dd>
+      <dt>Hotspot</dt><dd>With no Wi-Fi, the network page shows "No WiFi: hotspot", 192.168.4.1, the hotspot name and its password.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>launch.sh: Python 3.12 and its own PlatformIO folder</h3><span class="tag imp">tooling</span></header>
+    <div class="where">launch.sh · Python detection, do_install, do_check, pctest step</div>
+    <dl>
+      <dt>Python</dt><dd>ESPHome 2026.7 needs Python 3.12+. The script takes the newest installed one, or uses <code>uv</code> to fetch 3.12 for the ESPHome folder only.</dd>
+      <dt>PlatformIO</dt><dd><code>PLATFORMIO_CORE_DIR</code> defaults to <code>~/.platformio-esphome</code>, so ESPHome can no longer delete packages in the shared <code>~/.platformio</code>.</dd>
+      <dt>Tests</dt><dd>New step <code>./launch.sh pctest</code> runs the PC tests.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>Robustness</h3><span class="tag imp">robustness</span></header>
+    <div class="where">drive loop, on_boot battery check, rtttl on_finished_playback, demo.h viewfinder</div>
+    <dl>
+      <dt>Watchdog</dt><dd>When a demo stops sending commands (a stalled loop), only the wheels stop; the demo (Turtle, Sumo, a battery test) carries on. Remote driving still stops everything as before.</dd>
+      <dt>Battery</dt><dd>A brown-out in the first 5 minutes of a battery test is saved as "brown-out (motor surge)", not as "battery died".</dd>
+      <dt>Buzzer</dt><dd><code>demo::tone()</code> remembers the Morse / Max power tone, and the rtttl "finished" trigger puts it back after a click beep or other tune.</dd>
+      <dt>OLED</dt><dd>The viewfinder picture is double-buffered: no more half-drawn frames.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>Maintainability: split YAML, named modes, PC tests</h3><span class="tag nit">structure</span></header>
+    <div class="where">packages/*.yaml · demo_logic.h · tests/</div>
+    <dl>
+      <dt>Split</dt><dd><code>esp32_cam_plugin.yaml</code> keeps the board set-up (328 lines). The rest is in <code>packages/</code>: state, display, outputs, loops, scripts, controls, lights, sensors, camera. The validated config is the same as before the split.</dd>
+      <dt>Modes</dt><dd><code>demo::MODE_OFF</code> … <code>demo::MODE_MAXPOWER</code> instead of numbers like <code>demo_mode == 7</code>.</dd>
+      <dt>Tests</dt><dd>The Turtle parser, Morse code and <code>jpeg_size()</code> moved to <code>demo_logic.h</code> (no ESP32 code). <code>tests/run.sh</code> builds and runs 85 checks with g++ in seconds; all pass.</dd>
+    </dl>
+  </section>
+
+  <h2>Passwords turned off (for now)</h2>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>No OTA password, open fallback hotspot</h3><span class="tag nit">choice</span></header>
+    <div class="where">secrets.yaml (not in git) · packages/display.yaml · commit <code>5f8550a</code></div>
+    <dl>
+      <dt>What</dt><dd><code>ota_password: ""</code> and <code>ap_password: ""</code>: Wi-Fi updates need no password, and the fallback hotspot is open. The OLED then shows "open, no password". The API encryption key stays.</dd>
+      <dt>How</dt><dd>The board still had the old OTA password, so the new build was sent once with it; after that, a plain upload with no password worked.</dd>
+      <dt>Note</dt><dd>Anyone on the Wi-Fi can now update any board, and anyone nearby can join an open hotspot. Worth turning back on before a real workshop: set a value, or delete the line and <code>launch.sh</code> makes a new one.</dd>
+    </dl>
+  </section>
+
+  <h2>Improvements (third round)</h2>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>One fallback hotspot name per board</h3><span class="tag imp">classroom</span></header>
+    <div class="where">esp32_cam_plugin.yaml · on_boot, priority 300 (before Wi-Fi starts)</div>
+    <dl>
+      <dt>What</dt><dd>The hotspot is named after the board, <code>esp32-cam-plugin-xxxxxx fallback</code> (32 characters, the most a Wi-Fi name can have), instead of one fixed name for every board.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>launch.sh finds the boards</h3><span class="tag imp">tooling</span></header>
+    <div class="where">launch.sh · find_boards, ask_board, do_boards (menu 16), ensure_keys</div>
+    <dl>
+      <dt>Finder</dt><dd><code>./launch.sh boards</code> lists every <code>esp32-cam-plugin-*</code> on the network with its IP (mDNS). The ESP32 often misses the first question, so each board is asked up to 4 times.</dd>
+      <dt>Last board</dt><dd>The address used last is kept in <code>.last_board</code> (not in git) and offered next time; with none, the script searches the network and offers what it finds.</dd>
+      <dt>Texts</dt><dd>The "keep secrets.yaml" warning only shows when an OTA password is set; an empty value is explained as "password off".</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>Small leftovers from the first review</h3><span class="tag nit">fixes</span></header>
+    <div class="where">packages/controls.yaml, scripts.yaml, display.yaml, state.yaml · demo_logic.h</div>
+    <dl>
+      <dt>Status LEDs</dt><dd>Turning "Status LEDs auto" on by hand while a mode holds the LEDs now wins: the holders are forgotten, so they can't turn the status colours off later.</dd>
+      <dt>Prod. test</dt><dd>Stop also ends the production test cleanly (LED bar back, result "stopped"), without the test stopping itself at its start.</dd>
+      <dt>LED chase</dt><dd>Always starts at the first LED, even after a restart mid-way.</dd>
+      <dt>Morse</dt><dd>A word gap is 7 units in all (it was 3 + 7 = 10).</dd>
+      <dt>Clock</dt><dd>The seconds bar is full at :59 (it divided by 59).</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>More PC tests, and GitHub Actions</h3><span class="tag nit">structure</span></header>
+    <div class="where">demo_logic.h · tests/test_demo_logic.cpp · .github/workflows/firmware.yml</div>
+    <dl>
+      <dt>Moved</dt><dd>The drive mix, the ramp and the Turtle step timing moved to <code>demo_logic.h</code>; the firmware calls them from there.</dd>
+      <dt>Tests</dt><dd>104 checks (from 85), all pass: driving, ramp, Turtle timing with a SPEED step, no divide-by-zero, the Morse word gap.</dd>
+      <dt>CI</dt><dd>On every push that touches <code>firmware/</code>: the PC tests, then <code>esphome config</code> with dummy secrets. Rehearsed on a clean copy; GitHub runs it once pushed.</dd>
+    </dl>
+  </section>
+
+  <section class="fix">
+    <header><span class="n">+</span><h3>Update screen: percentage, bar, LED bar, "Restarting…"</h3><span class="tag imp">feature</span></header>
+    <div class="where">ota: on_begin / on_progress / on_end / on_error / on_abort · esphome on_shutdown · page_ota · scripts ota_leds, ota_failed</div>
+    <dl>
+      <dt>During</dt><dd>Wheels and demos stop, then the OLED shows "Updating firmware", a big percentage and a progress bar, and the 16 LEDs fill up as the update arrives (about once a second, as ESPHome reports it). The upload runs inside the main loop, so the screen and LEDs are written directly from the hooks.</dd>
+      <dt>End</dt><dd>"Update OK, Restarting…" with a full bar. On failure: "Update FAILED, old firmware kept", a low beep, and the normal pages come back after 6 s.</dd>
+      <dt>Restart</dt><dd>"Restarting…" before any planned restart (the Restart button too). Not after a crash, brown-out or power cut.</dd>
+      <dt>After</dt><dd>The first boot after an update shows "Updated, built 2026-11-30 23:30" for 5 s.</dd>
+      <dt>Checked</dt><dd>Seen on the board on 30 Nov: flashed twice, the second time with the screen in place.</dd>
+    </dl>
+  </section>
+
+  <h2>Files changed</h2>
+  <table>
+    <tr><th>File</th><th>Changes</th></tr>
+    <tr><td><code>esp32_cam_plugin.yaml</code></td><td>Fixes 2–6, 8 and 9: globals, stop_all, LED take/give back, watchdog, Turtle timing, Demo mode on_value, header text. Then "Start in": the setting, countdown and cancel scripts, and hooks in on_boot, stop_all, drive, the switches and Demo mode</td></tr>
+    <tr><td><code>demo.h</code></td><td>Fixes 7 and 10: <code>jpeg_size()</code>, a decode buffer sized from the frame, REPEAT limits</td></tr>
+    <tr><td><code>drive.js</code></td><td>Fix 1: tab-hide Stop only while the pad is open</td></tr>
+    <tr><td><code>launch.sh</code></td><td>Fix 2: switch hold times. Then: Python 3.12 / uv, own PlatformIO folder, board keys, board address, pctest step</td></tr>
+    <tr><td><code>packages/*.yaml</code></td><td>New: the YAML sections moved out of the main file</td></tr>
+    <tr><td><code>demo_logic.h</code>, <code>tests/</code></td><td>New: ESP32-free demo code and its PC tests</td></tr>
+    <tr><td><code>secrets.yaml.example</code></td><td>Explains the board keys that launch.sh adds, and that "" turns a password off</td></tr>
+    <tr><td><code>.github/workflows/firmware.yml</code></td><td>New: PC tests and <code>esphome config</code> on every push to <code>firmware/</code></td></tr>
+    <tr><td><code>../README.md</code></td><td>The firmware folder, packages, tests, board names, keys, <code>boards</code> and <code>pctest</code></td></tr>
+  </table>
+  <p class="where">Committed and pushed to GitHub's <code>master</code>: <code>1907e89</code> (the fixes and this page) and <code>7fa913f</code> ("Start in").</p>
+
+  <h2>Still to do</h2>
+  <ul class="todo">
+    <li>Compiled on 30 Nov 2026 with ESPHome 2026.7.3, no errors and no warnings. Note: <code>./launch.sh install</code> uses the PC's python3 (3.10), which can't install 2026.7.3, and it doesn't keep PlatformIO away from <code>~/.platformio</code>.</li>
+    <li>Flashed over Wi-Fi on 30 Nov; still to run the production test (<code>./launch.sh prodtest</code>, wheels off the desk).</li>
+    <li>"Start in": set it to Explorer, lift the robot, switch it off and on. Expect "Explorer in 5 s" and five beeps, then Explorer. Do it again and press a switch during the countdown: it cancels.</li>
+    <li>"Start in": restart from the web page or update over Wi-Fi: no countdown, the robot stays still.</li>
+    <li>Start Max power from a phone, lock the phone: the test must keep running.</li>
+    <li>Guard dog: trigger an alarm, press Stop: no lunge, and the status colours return.</li>
+    <li>Dance, then Stop after 1 s: the rainbow ends and the status colours return.</li>
+    <li>Night light on (cover the camera for 10 s), then Morse send: after the send the warm glow comes back; uncover the camera and the status colours return.</li>
+    <li>Set Drive timeout to 0.5 s and run "Test: motors sequence": all six steps run.</li>
+    <li>Turtle: <code>SPEED 40 REPEAT 4 [F30 R90]</code> draws a square; afterwards the Speed slider is unchanged.</li>
+    <li>Sumo: the OLED shows 100 %, and after Off or a restart the slider still shows its old value.</li>
+    <li>Turtle: <code>REPEAT 999999999 [ ]</code> shows an error instead of freezing.</li>
+    <li>Click a switch in eyes / viewfinder / clock mode: the IP page shows for 5 s.</li>
+    <li>Turn the router off: after the fallback hotspot starts, a click shows its name, 192.168.4.1 and password.</li>
+    <li>Morse key on, send a word, click the Test buzzer beep during it: the tone comes back after the beep.</li>
+    <li>Back up <code>firmware/secrets.yaml</code> (Wi-Fi settings, API key; the OTA and hotspot passwords are empty for now).</li>
+    <li>Turn the router off: the hotspot is named <code>esp32-cam-plugin-86384c fallback</code> and is open.</li>
+    <li>Press Stop during the production test: the wheels stop, the LED bar comes back, the result says "stopped".</li>
+    <li>Check the GitHub Actions run after the next push.</li>
+    <li>Update the wiki page: switch hold times, Turtle REPEAT 1–400, "Start in", IP on click, the board's new name, the keys, the <code>packages/</code> files.</li>
+  </ul>
+</main>
+</body>
+</html>

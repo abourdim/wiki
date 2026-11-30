@@ -71,10 +71,10 @@
           <tr><th>Moteurs</th><td>2 &times; L9110 (U2 &rarr; J1, U4 &rarr; J2)</td></tr>
           <tr><th>Lumi&egrave;res</th><td>4 &times; RGB TX1812, 16 LED sur 2 &times; PCF8574A (8 jaunes, 8 vertes)</td></tr>
           <tr><th>Aussi</th><td>OLED SSD1306 0,96&Prime;, buzzer, bouton SW1 + 2 micro-interrupteurs, chargeur TP4056</td></tr>
-          <tr><th>Firmware</th><td>ESPHome <strong>2026.7.3</strong>, framework Arduino, cha&icirc;ne <strong>PlatformIO</strong>, Windows (Git Bash) ou Linux</td></tr>
-          <tr><th>Page web</th><td>Port 80 : conduite, d&eacute;mos, tests, LED, vue 3D de la carte, Drive pad</td></tr>
+          <tr><th>Firmware</th><td>ESPHome <strong>2026.7.3</strong> (demande Python 3.12+), framework Arduino, cha&icirc;ne <strong>PlatformIO</strong>, Windows (Git Bash) ou Linux</td></tr>
+          <tr><th>Page web</th><td>Port 80, marche sans internet : conduite, d&eacute;mos, 🧪 Lab, tests, LED, vue 3D de la carte, Drive pad, ❓ Aide</td></tr>
           <tr><th>Vid&eacute;o</th><td>MJPEG sur le port 8080, photo sur 8081</td></tr>
-          <tr><th>Fichiers</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> : <code>esp32_cam_plugin.yaml</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>drive.js</code></td></tr>
+          <tr><th>Fichiers</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> : <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>demo_logic.h</code>, <code>drive.js</code>, <code>tests/</code></td></tr>
           <tr><th>Fichiers KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ fichiers de production)</td></tr>
           <tr><th>Entra&icirc;nement</th><td><a href="bench/cam-plugin-v5.html#fr">Banc d'assemblage</a> (dans le navigateur)</td></tr>
           <tr><th>&Eacute;tat</th><td><span class="status-tag pending">tourne sur la carte ; quelques d&eacute;mos &agrave; essayer sur le robot</span></td></tr>
@@ -91,7 +91,8 @@
       </div>
 
       <p class="hatnote">La carte v5 succ&egrave;de &agrave; celle de <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome</a> (rev v4). Elle ajoute deux extenseurs I&sup2;C avec 16 LED, quatre LED RGB, un buzzer, trois interrupteurs et un chargeur de batterie : elle a donc son propre firmware.</p>
-      <div class="ambox ambox-notice"><strong>&Eacute;tat :</strong> flash&eacute; et en fonctionnement sur la carte (1,32&nbsp;Mo, 37&nbsp;% de RAM, 70&nbsp;% de flash). V&eacute;rifi&eacute; sur la carte : OLED, les deux extenseurs, LED RGB, buzzer, les deux moteurs et leur sens, la cam&eacute;ra, le photomaton, les contr&ocirc;les de production. Reste &agrave; essayer sur le robot : la conduite en Tortue, Sumo et Suivre, Coucou, la cl&eacute; Morse, la veilleuse et le pilotage par inclinaison.</div>
+      <div class="ambox ambox-notice"><strong>&Eacute;tat :</strong> flash&eacute; et en fonctionnement sur la carte (1,46&nbsp;Mo, 39&nbsp;% de RAM, 80&nbsp;% de flash). V&eacute;rifi&eacute; sur la carte : OLED, les deux extenseurs, LED RGB, buzzer, les deux moteurs et leur sens, la cam&eacute;ra, le photomaton, les contr&ocirc;les de production, l'&eacute;cran de mise &agrave; jour. Reste &agrave; essayer sur le robot : Tortue, Sumo, Suivre et le suiveur de ligne, Coucou, la cl&eacute; Morse, la veilleuse, le pilotage par inclinaison et les modes 🧪 Lab.</div>
+      <div class="ambox"><strong>Nouveau (30 nov. &ndash; 1er d&eacute;c. 2026) :</strong> un <a href="#lab">🧪 Lab</a> de modes sciences et maths (th&eacute;r&eacute;mine, cam&eacute;l&eacute;on, enregistreur de lumi&egrave;re, chasse au Wi-Fi, horloge et quiz binaires, Jeu de la vie, QR code) ; un <a href="#demos">suiveur de ligne</a> et <em>Start in</em> (une d&eacute;mo qui d&eacute;marre seule &agrave; l'allumage) ; un panneau <a href="#page">❓ Aide</a> et des groupes plus clairs sur la page web, qui marche maintenant sans internet ; l'adresse sur l'OLED d'un clic ; un <a href="#oled">&eacute;cran de mise &agrave; jour</a> ; un nom par carte (<code>esp32-cam-plugin-xxxxxx.local</code>) ; <code>./launch.sh boards</code> ; des tests sur PC et des contr&ocirc;les GitHub ; et dix corrections issues d'une relecture du code (Stop, LED, vitesse, tampon cam&eacute;ra). D&eacute;tails dans <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">le journal des corrections</a> (en anglais).</div>
 
       <div class="toc">
         <div class="toc-title">Sommaire</div>
@@ -107,6 +108,7 @@
           <li><a href="#tests">Test de la carte et test de production</a></li>
           <li><a href="#battery">Test d'autonomie de la batterie (pleine charge)</a></li>
           <li><a href="#demos">D&eacute;mos</a></li>
+          <li><a href="#lab">🧪 Lab : modes sciences et maths</a></li>
           <li><a href="#turtle">Tortue : un petit langage de conduite</a></li>
           <li><a href="#oled">OLED : pages, yeux, viseur, horloge</a></li>
           <li><a href="#traps">Pi&egrave;ges rencontr&eacute;s</a></li>
@@ -115,7 +117,7 @@
       </div>
 
       <h2 id="overview">Vue d'ensemble</h2>
-      <p>Un seul fichier ESPHome pilote toute la carte. Une fois flash&eacute;e, la carte rejoint le Wi-Fi, affiche son adresse sur l'OLED et sert une page avec des groupes de commandes : conduite, d&eacute;mos, Tortue, Morse, horloge, lumi&egrave;res, barre de LED, tests, cam&eacute;ra, r&eacute;glages et sant&eacute;. Un petit ajout, <code>drive.js</code>, place une vue 3D de la carte en haut de la page et un bouton <em>Drive pad</em> (joystick, inclinaison du t&eacute;l&eacute;phone, cam&eacute;ra) dans le coin.</p>
+      <p>Une seule configuration ESPHome pilote toute la carte : <code>esp32_cam_plugin.yaml</code> contient la base de la carte, le reste est d&eacute;coup&eacute; dans <code>packages/</code> (&eacute;tat, &eacute;cran, sorties, boucles, scripts, commandes, lumi&egrave;res, capteurs, cam&eacute;ra, lab). Une fois flash&eacute;e, la carte rejoint le Wi-Fi, affiche son adresse sur l'OLED et sert une page avec des groupes de commandes : conduite, d&eacute;mos, yeux, 🧪 Lab, Tortue, Morse, horloge, lumi&egrave;res, barre de LED, tests, cam&eacute;ra, r&eacute;glages et sant&eacute;. Un petit ajout, <code>drive.js</code>, place une vue 3D de la carte en haut de la page, un bouton <em>Drive pad</em> (joystick, inclinaison du t&eacute;l&eacute;phone, cam&eacute;ra) dans un coin et un bouton <em>❓ Help</em> dans l'autre.</p>
       <div class="diagram" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;text-align:center">
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-top.jpg"><img src="cam-plugin-v5-3d-top.jpg" alt="Vue 3D de la carte d'extension ESP32-CAM v5, face avant" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Face avant (vue 3D KiCad) : OLED, ESP32-CAM, les couronnes de LED jaunes et vertes, les drivers moteur U2/U4.</div></div>
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-bottom.jpg"><img src="cam-plugin-v5-3d-bottom.jpg" alt="Vue 3D de la carte d'extension ESP32-CAM v5, face arri&egrave;re" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Face arri&egrave;re, carte retourn&eacute;e sur le c&ocirc;t&eacute;.</div></div>
@@ -180,60 +182,72 @@
       <div class="ambox"><strong>&Agrave; propos des prix :</strong> ils viennent de vraies commandes entre 2020 et 2026 (LCSC, AliExpress, JLCPCB). Les lignes marqu&eacute;es <em>Estimate</em> n'ont pas de commande derri&egrave;re elles. Mettez vos propres prix avant de d&eacute;cider quoi que ce soit.</div>
 
       <h2 id="launch">launch.sh : le menu</h2>
-      <p><a href="files/esp32_cam_plugin_v5/firmware/launch.sh">launch.sh</a> range chaque &eacute;tape dans un menu color&eacute; et <strong>affiche chaque commande</strong> apr&egrave;s un &#9654; jaune avant de la lancer. Gardez tout le dossier <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> ensemble : le YAML inclut <code>demo.h</code> et <code>drive.js</code>.</p>
+      <p><a href="files/esp32_cam_plugin_v5/firmware/launch.sh">launch.sh</a> range chaque &eacute;tape dans un menu color&eacute; et <strong>affiche chaque commande</strong> apr&egrave;s un &#9654; jaune avant de la lancer. Gardez tout le dossier <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> ensemble : le YAML inclut <code>packages/</code>, <code>demo.h</code>, <code>demo_logic.h</code> et <code>drive.js</code>.</p>
       <pre dir="ltr"><code>chmod +x launch.sh
 ./launch.sh              # le menu
 ./launch.sh compile      # ou une &eacute;tape directement
-BOARD_IP=192.168.1.42 ./launch.sh ota</code></pre>
+BOARD_IP=192.168.1.42 ./launch.sh ota
+./launch.sh boards       # liste les cartes sur le r&eacute;seau
+./launch.sh pctest       # tests sur PC du code des d&eacute;mos (sans carte)</code></pre>
       <table class="wikitable">
         <tr><th>#</th><th>Option</th><th>Ce qu'elle fait</th></tr>
-        <tr><td>1</td><td>&#128269; Check install</td><td>Python, le venv, ESPHome 2026.7.3, PlatformIO, ports USB, r&eacute;glages Wi-Fi, firmware &agrave; jour</td></tr>
-        <tr><td>2</td><td>&#128230; Install</td><td>Cr&eacute;e <code>~/esphome-venv</code> et installe <code>esphome==2026.7.3</code> et <code>platformio</code></td></tr>
-        <tr><td>3</td><td>&#128246; Set Wi-Fi</td><td>Demande le r&eacute;seau et le mot de passe (masqu&eacute;), &eacute;crit <code>secrets.yaml</code></td></tr>
+        <tr><td>1</td><td>&#128269; Check install</td><td>Python 3.12+ (ou <code>uv</code>), le venv, ESPHome 2026.7.3, PlatformIO et son dossier, ports USB, r&eacute;glages Wi-Fi, firmware &agrave; jour</td></tr>
+        <tr><td>2</td><td>&#128230; Install</td><td>Cr&eacute;e <code>~/esphome-venv</code> avec Python 3.12 ou plus r&eacute;cent (<code>uv</code> en t&eacute;l&eacute;charge un s'il le faut) et installe <code>esphome==2026.7.3</code> et <code>platformio</code></td></tr>
+        <tr><td>3</td><td>&#128246; Set Wi-Fi</td><td>Demande le r&eacute;seau et le mot de passe (masqu&eacute;), &eacute;crit <code>secrets.yaml</code> et ajoute une fois les cl&eacute;s de la carte (<code>api_key</code>, <code>ota_password</code>, <code>ap_password</code>)</td></tr>
         <tr><td>4</td><td>&#129514; Check config</td><td><code>esphome config</code>, n'affiche que la partie en erreur</td></tr>
         <tr><td>5</td><td>&#128736; Compile</td><td><code>esphome compile</code>, puis v&eacute;rifie que le fichier firmware existe vraiment</td></tr>
         <tr><td>6</td><td>&#128268; Flash over USB</td><td>Liste de contr&ocirc;le, ne retient que les adaptateurs USB (ignore Bluetooth et Intel AMT), t&eacute;l&eacute;verse</td></tr>
-        <tr><td>7</td><td>&#128225; Update over Wi-Fi</td><td>Recompile si une source a chang&eacute;, t&eacute;l&eacute;verse vers l'adresse de l'OLED</td></tr>
+        <tr><td>7</td><td>&#128225; Update over Wi-Fi</td><td>Recompile si une source a chang&eacute;, t&eacute;l&eacute;verse vers la carte indiqu&eacute;e (il retient la derni&egrave;re, ou la trouve sur le r&eacute;seau)</td></tr>
         <tr><td>8</td><td>&#128220; Watch logs</td><td>Logs en direct par Wi-Fi (le scan I&sup2;C montre 0x38, 0x39, 0x3C)</td></tr>
         <tr><td>9</td><td>&#127760; Open board page</td><td>Page de commande et vid&eacute;o</td></tr>
         <tr><td>10</td><td>&#129520; Test the board</td><td>Liste de contr&ocirc;le par &eacute;l&eacute;ment, puis appuie sur les boutons de test pour vous</td></tr>
         <tr><td>11</td><td>&#129529; Clean</td><td>Efface les fichiers de compilation</td></tr>
         <tr><td>12</td><td>&#128640; All</td><td>Install &rarr; Wi-Fi &rarr; compile &rarr; flash USB &rarr; logs</td></tr>
         <tr><td>13</td><td>&#127981; Production test</td><td>Lance le test de production et affiche PASS / FAIL</td></tr>
-        <tr><td>14</td><td>&#127918; Demo mode</td><td>Lance une d&eacute;mo : Explorer, Moth, Guard dog, Follow, Turtle, Sumo</td></tr>
+        <tr><td>14</td><td>&#127918; Demo mode</td><td>Lance une d&eacute;mo : Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Line follower</td></tr>
         <tr><td>15</td><td>&#128267; Battery test</td><td>Lance <em>Max power</em>, note l'&eacute;tat de la carte toutes les 30&nbsp;s dans <code>battery_*.csv</code>, affiche l'autonomie quand elle ne r&eacute;pond plus</td></tr>
+        <tr><td>16</td><td>&#128270; Find boards</td><td>Liste chaque <code>esp32-cam-plugin-xxxxxx</code> du r&eacute;seau avec son IP (mDNS, jusqu'&agrave; 4 essais : l'ESP32 rate souvent la premi&egrave;re question)</td></tr>
       </table>
+      <p>PlatformIO range ses outils dans <code>~/.platformio-esphome</code>, pas dans le <code>~/.platformio</code> partag&eacute; (voir <a href="#traps">Pi&egrave;ges</a>).</p>
       <p>Sous Windows, lancez-le depuis Git Bash. Il cherche un vrai Python Windows (python.org, pas le raccourci du Store) et d&eacute;marre esphome sans la variable <code>MSYSTEM</code>, qui sinon fait que la compilation ne produit rien sans le dire.</p>
 
       <h2 id="flash">Installer &amp; flasher &agrave; la main</h2>
       <ol>
-        <li>Installez ESPHome et PlatformIO dans leur propre environnement virtuel :
-          <pre dir="ltr"><code>python3 -m venv ~/esphome-venv
+        <li>Installez ESPHome et PlatformIO dans leur propre environnement virtuel, avec <strong>Python 3.12 ou plus r&eacute;cent</strong> (ESPHome 2026.7 l'exige ; <code>uv venv --python 3.12</code> en t&eacute;l&eacute;charge un), et donnez &agrave; PlatformIO son propre dossier :
+          <pre dir="ltr"><code>python3.12 -m venv ~/esphome-venv
 source ~/esphome-venv/bin/activate
-pip install esphome==2026.7.3 platformio</code></pre></li>
+pip install esphome==2026.7.3 platformio
+export PLATFORMIO_CORE_DIR=~/.platformio-esphome</code></pre></li>
         <li>T&eacute;l&eacute;chargez le dossier <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>. &Agrave; c&ocirc;t&eacute; du YAML, cr&eacute;ez <code>secrets.yaml</code> pour un r&eacute;seau <strong>2,4&nbsp;GHz</strong> :
           <pre dir="ltr"><code>wifi_ssid: "VotreWiFi"
-wifi_password: "VotreMotDePasse"</code></pre></li>
+wifi_password: "VotreMotDePasse"
+api_key: "&lt;32 octets au hasard, base64&gt;"   # Home Assistant
+ota_password: ""                           # "" = mises &agrave; jour sans mot de passe
+ap_password: ""                            # "" = point d'acc&egrave;s de secours ouvert</code></pre>
+          <code>launch.sh</code> &eacute;crit ces cl&eacute;s pour vous. Gardez le fichier : une carte flash&eacute;e avec un mot de passe OTA n'accepte les mises &agrave; jour qu'avec ce mot de passe.</li>
         <li>V&eacute;rifiez et compilez. La premi&egrave;re compilation t&eacute;l&eacute;charge les outils : 5 &agrave; 15 minutes.
           <pre dir="ltr"><code>esphome config esp32_cam_plugin.yaml
 esphome compile esp32_cam_plugin.yaml</code></pre></li>
         <li><strong>Premier flash par USB</strong>, module sur son adaptateur ESP32-CAM-MB (ou un adaptateur USB-s&eacute;rie 3,3&nbsp;V, en tenant SW1 pendant un appui sur reset) :
           <pre dir="ltr"><code>esphome upload esp32_cam_plugin.yaml --device COM5     # /dev/ttyUSB0 sous Linux</code></pre></li>
         <li><strong>Les mises &agrave; jour suivantes passent par le Wi-Fi</strong>, vers l'adresse affich&eacute;e sur l'OLED :
-          <pre dir="ltr"><code>esphome upload esp32_cam_plugin.yaml --device 192.168.1.42</code></pre></li>
+          <pre dir="ltr"><code>esphome upload esp32_cam_plugin.yaml --device 192.168.1.42
+esphome upload esp32_cam_plugin.yaml --device esp32-cam-plugin-86384c.local</code></pre>
+          Chaque carte a son propre nom, <code>esp32-cam-plugin-</code> + la fin de son adresse MAC : un clic sur un interrupteur et l'OLED l'affiche.</li>
       </ol>
       <p>Le YAML fixe <code>esp32: toolchain: platformio</code>. Sans cela, ESPHome 2026 compile avec sa cha&icirc;ne ESP-IDF native ; lisez les <a href="#traps">Pi&egrave;ges</a> avant de passer de l'une &agrave; l'autre.</p>
 
       <h2 id="page">La page web</h2>
-      <p>Ouvrez <code>http://&lt;IP&gt;</code>. La page vient de <code>oi.esphome.io</code> : le t&eacute;l&eacute;phone ou le PC a besoin d'internet ; la vue 3D et le Drive pad sont stock&eacute;s dans la carte.</p>
+      <p>Ouvrez <code>http://&lt;IP&gt;</code> ou <code>http://esp32-cam-plugin-xxxxxx.local</code>. Toute la page est stock&eacute;e dans la carte (<code>web_server: local: true</code>) : elle marche sur le routeur d'une classe sans internet. <strong>❓ Help</strong> (en bas &agrave; gauche) explique chaque option en une phrase, groupe par groupe, avec une recherche et un ⚠️ l&agrave; o&ugrave; les roues tournent (en anglais).</p>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-webpage.jpg"><img src="cam-plugin-v5-webpage.jpg" alt="Haut de la page web de la carte avec la vue 3D" width="800" height="600" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Le haut de la page : la vue 3D (Top / Bottom retourne la carte, clic pour agrandir), le titre et le bouton Drive pad.</div></div>
       <table class="wikitable">
         <tr><th>Groupe</th><th>Contenu</th></tr>
         <tr><td>&#128663; Drive</td><td>Forward / Back / Left / Right (chacun roule pendant <em>Drive timeout</em>, 1&nbsp;s), Stop, Dance, Speed, vitesses pr&eacute;r&eacute;gl&eacute;es, Drive X / Drive Y, arr&ecirc;t pare-chocs</td></tr>
-        <tr><td>&#127918; Demo</td><td>Demo mode, seuil et alarmes du chien de garde, mouvement et lumi&egrave;re, yeux / viseur OLED, Peekaboo, Photo booth, Production test</td></tr>
+        <tr><td>🧪 Lab</td><td>Lab mode : <a href="#lab">les modes sciences et maths</a></td></tr>
+        <tr><td>&#127918; Demos &middot; 👀 Eyes</td><td>Demo mode, Start in, couleur de la ligne, seuil et alarmes du chien de garde, Photo booth ; yeux OLED, humeur, suivi du mouvement, miroir, Peekaboo</td></tr>
         <tr><td>&#128034; Turtle &middot; &#128225; Morse &middot; &#128336; Clock</td><td>Zone de programme et exemples ; cl&eacute;, texte &agrave; envoyer et vitesse ; horloge et veilleuse</td></tr>
         <tr><td>&#127752; Lights &middot; &#128161; LED bar</td><td>Couleurs d'&eacute;tat, couleurs pr&eacute;d&eacute;finies, 8 effets, phare ; mode de la barre de LED (12 animations), pas, tout allumer / &eacute;teindre</td></tr>
-        <tr><td>&#129520; Test &middot; &#128247; Camera &middot; &#9881;&#65039; Settings &middot; &#10084;&#65039; Health</td><td>Un bouton par &eacute;l&eacute;ment ; retournement / miroir / relance ; d&eacute;lai de conduite ; RSSI, uptime, temp&eacute;rature, IP</td></tr>
+        <tr><td>&#129520; Test &middot; &#128247; Camera &middot; &#9881;&#65039; Settings &middot; &#10084;&#65039; Health</td><td>Un bouton par &eacute;l&eacute;ment et le test de production ; retournement / miroir / relance, viseur OLED, lumi&egrave;re, mouvement ; d&eacute;lai de conduite ; RSSI, uptime, temp&eacute;rature, IP</td></tr>
         <tr><td>&#128294; Single LEDs</td><td>Les 16 LED une par une (mode <em>Manual</em> de la barre)</td></tr>
       </table>
       <p>Les m&ecirc;mes commandes r&eacute;pondent en REST. ESPHome 2026 les adresse par leur <strong>nom</strong>, encod&eacute; pour l'URL, et veut un corps vide en POST :</p>
@@ -244,6 +258,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
 
       <h2 id="tests">Test de la carte et test de production</h2>
       <p>Au d&eacute;marrage, la carte bipe, montre rouge / vert / bleu / blanc sur les LED RGB et fait d&eacute;filer les 16 LED. <code>./launch.sh test</code> parcourt ensuite une liste de contr&ocirc;le et appuie sur les boutons &#129520; Test : chenillard, couleurs RGB, bip et m&eacute;lodie, s&eacute;quence moteurs (chaque roue seule, puis les deux).</p>
+      <p><strong>L'interrupteur :</strong> un clic bipe, compte et affiche l'adresse de la carte sur l'OLED pendant 5&nbsp;s ; tenu 1 &agrave; 2,5&nbsp;s, il lance l'autotest (LED) ; tenu 3 &agrave; 10&nbsp;s, le test de production, <strong>et les roues tournent</strong>.</p>
       <p>Le <strong>test de production</strong> (bouton, menu 13, ou un interrupteur tenu 3 &agrave; 10&nbsp;s) sert &agrave; une s&eacute;rie de cartes fra&icirc;chement mont&eacute;es. Il fait huit contr&ocirc;les automatiques puis une &eacute;tape visible par &eacute;l&eacute;ment, et affiche le r&eacute;sultat sur l'OLED et dans <em>Production test result</em> :</p>
       <table class="wikitable">
         <tr><th>Contr&ocirc;le</th><th>R&eacute;ussi si</th></tr>
@@ -254,6 +269,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>Wi-Fi, temp&eacute;rature</td><td>connect&eacute; et au-dessus de &minus;80&nbsp;dBm ; puce sous 75&nbsp;&deg;C</td></tr>
         <tr><td>Visible</td><td>barre de LED allum&eacute;e, couleurs RGB, bip, roue gauche, roue droite</td></tr>
       </table>
+      <p><strong>Stop</strong> arr&ecirc;te tout de suite le test de production ; le r&eacute;sultat indique alors &laquo;&nbsp;stopped&nbsp;&raquo;.</p>
 
       <h2 id="battery">Test d'autonomie de la batterie (pleine charge)</h2>
       <p>Combien de temps la carte tient-elle de la pleine charge &agrave; l'extinction, sous sa charge la plus lourde ? La carte ne peut pas mesurer la batterie : aucune broche de l'ESP32 ne lit sa tension (tous les GPIO sont pris) et les LED de charge du TP4056 ne lui sont pas reli&eacute;es. Le firmware mesure donc la seule chose possible &mdash; <strong>combien de temps il reste en vie</strong> &mdash; sous une charge que vous choisissez.</p>
@@ -278,11 +294,11 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <li>Soulevez le robot, r&eacute;glez <em>Speed</em>, puis lancez <code>./launch.sh battery</code>. Gardez le PC &eacute;veill&eacute;.</li>
         <li>Quand la carte s'&eacute;teint, rechargez et rallumez : l'OLED affiche l'autonomie.</li>
       </ol>
-      <div class="ambox"><strong>Savoir ce que l'on mesure :</strong> le r&eacute;gulateur AP2112K a besoin d'environ 3,5&nbsp;V en entr&eacute;e pour sortir 3,3&nbsp;V stables : le test s'arr&ecirc;te quand les pointes du Wi-Fi commencent &agrave; red&eacute;marrer l'ESP32, vers 3,4&ndash;3,5&nbsp;V sur l'accu &mdash; pas &agrave; 0&nbsp;%. La carte n'a <strong>aucune protection contre la d&eacute;charge profonde</strong> : utilisez un accu prot&eacute;g&eacute; et ne laissez pas une carte &eacute;teinte branch&eacute;e des heures. Un red&eacute;marrage, une mise &agrave; jour ou un plantage pendant un test est reconnu gr&acirc;ce &agrave; la cause de reset de l'ESP32 et affich&eacute; comme &laquo;&nbsp;interrompu&nbsp;&raquo;, pas comme un r&eacute;sultat de batterie. Les red&eacute;marrages automatiques d'ESPHome (apr&egrave;s 15&nbsp;min sans client Home Assistant ou sans Wi-Fi) sont d&eacute;sactiv&eacute;s pour cette raison. Pour avoir aussi la capacit&eacute; en mAh, ajoutez un INA219 sur le bus I&sup2;C (connecteur de l'OLED) en s&eacute;rie avec la batterie ; ESPHome le g&egrave;re directement.</div>
+      <div class="ambox"><strong>Savoir ce que l'on mesure :</strong> le r&eacute;gulateur AP2112K a besoin d'environ 3,5&nbsp;V en entr&eacute;e pour sortir 3,3&nbsp;V stables : le test s'arr&ecirc;te quand les pointes du Wi-Fi commencent &agrave; red&eacute;marrer l'ESP32, vers 3,4&ndash;3,5&nbsp;V sur l'accu &mdash; pas &agrave; 0&nbsp;%. La carte n'a <strong>aucune protection contre la d&eacute;charge profonde</strong> : utilisez un accu prot&eacute;g&eacute; et ne laissez pas une carte &eacute;teinte branch&eacute;e des heures. Un red&eacute;marrage, une mise &agrave; jour ou un plantage pendant un test est reconnu gr&acirc;ce &agrave; la cause de reset de l'ESP32 et affich&eacute; comme &laquo;&nbsp;interrompu&nbsp;&raquo;, pas comme un r&eacute;sultat de batterie. Un brown-out dans les 5 premi&egrave;res minutes vient de l'appel de courant des moteurs au d&eacute;marrage, pas d'une batterie vide : il s'affiche &laquo;&nbsp;brown-out (motors?)&nbsp;&raquo;. Les red&eacute;marrages automatiques d'ESPHome (apr&egrave;s 15&nbsp;min sans client Home Assistant ou sans Wi-Fi) sont d&eacute;sactiv&eacute;s pour cette raison. Pour avoir aussi la capacit&eacute; en mAh, ajoutez un INA219 sur le bus I&sup2;C (connecteur de l'OLED) en s&eacute;rie avec la batterie ; ESPHome le g&egrave;re directement.</div>
       <p>Premi&egrave;re estimation : autonomie &asymp; capacit&eacute; (mAh) &times; 0,85 &divide; courant moyen (mA). Un accu de 2000&nbsp;mAh &agrave; 250&nbsp;mA donne environ 6,8&nbsp;h ; les moteurs peuvent facilement doubler le courant.</p>
 
       <h2 id="demos">D&eacute;mos</h2>
-      <p>Choisissez-en une dans <em>Demo mode</em> (ou menu 14). <strong>Stop</strong> arr&ecirc;te toute d&eacute;mo, la carte d&eacute;marre toujours sur <em>Off</em>, et chaque pas de d&eacute;mo nourrit le chien de garde de la conduite : si une d&eacute;mo se bloque, les moteurs s'arr&ecirc;tent d'eux-m&ecirc;mes. Les d&eacute;mos ne sont pas t&eacute;l&eacute;command&eacute;es : une perte de liaison ne les arr&ecirc;te pas. La premi&egrave;re fois, gardez les roues en l'air.</p>
+      <p>Choisissez-en une dans <em>Demo mode</em> (ou menu 14). <strong>Stop</strong> arr&ecirc;te toute d&eacute;mo, et <em>Demo mode</em> n'est jamais sauvegard&eacute; : la carte d&eacute;marre toujours immobile. Chaque pas de d&eacute;mo nourrit le chien de garde de la conduite : si une d&eacute;mo se bloque, les moteurs s'arr&ecirc;tent d'eux-m&ecirc;mes (la d&eacute;mo continue : un court blocage ne peut pas finir un programme Tortue ou un test de batterie). Les d&eacute;mos ne sont pas t&eacute;l&eacute;command&eacute;es : une perte de liaison ne les arr&ecirc;te pas. La premi&egrave;re fois, gardez les roues en l'air.</p>
       <table class="wikitable">
         <tr><th>D&eacute;mo</th><th>Ce qu'elle fait</th><th>Comment</th></tr>
         <tr><td>&#129302; Explorer</td><td>Roule seule, tourne de temps en temps ; un micro-interrupteur touch&eacute; &rarr; recule, tourne, repart</td><td>Machine &agrave; &eacute;tats toutes les 100&nbsp;ms</td></tr>
@@ -290,7 +306,8 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>&#128680; Guard dog</td><td>Attend 5&nbsp;s, puis surveille ; un mouvement &rarr; sir&egrave;ne, gyrophare, &laquo;&nbsp;INTRUDER!&nbsp;&raquo;, un bond</td><td>Sauts de taille des images JPEG = mouvement</td></tr>
         <tr><td>&#128075; Follow</td><td>Se tourne vers une main qui bouge devant la cam&eacute;ra</td><td>Diff&eacute;rences d'images sur une grille 32&times;16</td></tr>
         <tr><td>&#128034; Turtle</td><td>Roule le programme tap&eacute; sur la page</td><td><a href="#turtle">voir plus bas</a></td></tr>
-        <tr><td>&#129354; Sumo</td><td>Compte &agrave; rebours de 3 bips, manche de 60&nbsp;s : tourne et fonce, pousse &agrave; 100&nbsp;% tant qu'un micro-interrupteur touche l'autre robot</td><td>La vitesse est remise apr&egrave;s la manche</td></tr>
+        <tr><td>&#129354; Sumo</td><td>Compte &agrave; rebours de 3 bips, manche de 60&nbsp;s : tourne et fonce, pousse &agrave; 100&nbsp;% tant qu'un micro-interrupteur touche l'autre robot</td><td>Les 100&nbsp;% ne sont jamais sauvegard&eacute;s : un reset ne peut pas y laisser le curseur Speed</td></tr>
+        <tr><td>🛣️ Line follower</td><td>Suit une ligne de ruban adh&eacute;sif au sol, plus lentement dans les virages ; perdue &rarr; s'arr&ecirc;te, puis tourne du c&ocirc;t&eacute; o&ugrave; il l'a vue en dernier. <em>Line follower: white line</em> pour un ruban blanc sur un sol sombre</td><td>Les lignes du bas de l'image (le sol juste devant) : les colonnes les plus sombres (ou claires), environ 8 fois par seconde</td></tr>
         <tr><td>&#128064; Yeux</td><td>Des yeux de robot sur l'OLED (<a href="#oled">plus bas</a>), qui regardent votre main ou l&agrave; o&ugrave; vont les roues</td><td>Dessin&eacute;s toutes les 160&nbsp;ms</td></tr>
         <tr><td>&#128584; Peekaboo (coucou)</td><td>Cachez la cam&eacute;ra : les yeux se ferment ; d&eacute;couvrez-la : surprise, petit rire, yeux contents</td><td>Niveau de lumi&egrave;re compar&eacute; &agrave; une moyenne lente</td></tr>
         <tr><td>&#128248; Photo booth</td><td>3-2-1 sur l'OLED et la barre de LED, flash, la photo reste sur l'OLED</td><td>Premi&egrave;re image apr&egrave;s le flash, tram&eacute;e</td></tr>
@@ -299,6 +316,22 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>&#9889; Max power</td><td>Test de batterie : toutes les charges allum&eacute;es jusqu'&agrave; ce que la batterie l&acirc;che (<a href="#battery">plus bas</a>)</td><td>Dur&eacute;e sauv&eacute;e en flash chaque minute</td></tr>
       </table>
       <p>Si les yeux regardent &agrave; l'oppos&eacute; de votre main, activez <em>Eyes mirror</em> ; si Follow tourne du mauvais c&ocirc;t&eacute;, activez <em>Cam horizontal mirror</em>.</p>
+      <p><strong>Start in</strong> (sauvegard&eacute;) choisit une d&eacute;mo qui d&eacute;marre seule quand on allume la carte : un robot d'atelier roule sans t&eacute;l&eacute;phone. Un compte &agrave; rebours de 5&nbsp;s avec des bips sur l'OLED, qu'un clic sur l'interrupteur, Stop ou une commande de conduite annule. Seulement apr&egrave;s une vraie mise sous tension, jamais apr&egrave;s un brown-out, un plantage ou une mise &agrave; jour (pas de boucle de resets), et jamais Max power.</p>
+
+      <h2 id="lab">🧪 Lab : modes sciences et maths</h2>
+      <p>Choisissez-en un dans <em>Lab mode</em> (groupe 🧪 Lab). Ils ne font pas bouger le robot : ils marchent sur une table, et pendant qu'on conduit. Le Lab prend l'OLED (apr&egrave;s Max power et Morse), la barre de LED et, pour trois d'entre eux, les LED RGB. Dans certains modes, le clic sur l'interrupteur fait partie du jeu.</p>
+      <table class="wikitable">
+        <tr><th>Mode</th><th>Ce qu'il fait</th><th>L'id&eacute;e derri&egrave;re</th></tr>
+        <tr><td>🎵 Theremin</td><td>Passez la main au-dessus de la cam&eacute;ra et le buzzer joue : plus clair = plus aigu. L'OLED montre la note et sa fr&eacute;quence, la barre de LED et la couleur RGB la suivent. Clic = son on/off</td><td>La cam&eacute;ra comme capteur de lumi&egrave;re ; une gamme pentatonique sur 3 octaves, qui sonne toujours juste</td></tr>
+        <tr><td>🦎 Chameleon</td><td>Les LED RGB copient la couleur montr&eacute;e &agrave; la cam&eacute;ra ; l'OLED la nomme et affiche R, V, B</td><td>Couleur moyenne du centre de l'image</td></tr>
+        <tr><td>📈 Light logger</td><td>Un graphique de la lumi&egrave;re qui d&eacute;file sur l'OLED, avec son min et son max</td><td>Un enregistreur de donn&eacute;es : essayez une lampe, une main, un lever de soleil</td></tr>
+        <tr><td>📡 Wi-Fi hunt</td><td>Le signal Wi-Fi sur la barre de LED, du rouge (froid) au vert (chaud), avec des bips de compteur Geiger : roulez pour trouver la box. Clic = bips on/off</td><td>Puissance du signal radio en dBm</td></tr>
+        <tr><td>⏰ Binary clock</td><td>Les heures sur les LED jaunes, les minutes sur les vertes ; l'OLED explique (<code>h 01101 = 13</code>)</td><td>Lire le binaire</td></tr>
+        <tr><td>🔢 Binary quiz</td><td>Les LED jaunes montrent un nombre en binaire : cliquez autant de fois. Trois bonnes r&eacute;ponses de suite ajoutent un bit, jusqu'&agrave; 8</td><td>Compter en binaire</td></tr>
+        <tr><td>🧬 Game of Life</td><td>Le Jeu de la vie de Conway sur l'OLED 128&times;64, parti de l'image de la cam&eacute;ra. Il repart quand tout meurt ou se fige. Clic = nouvelle image</td><td>Des r&egrave;gles simples, une vie complexe</td></tr>
+        <tr><td>🔳 QR code</td><td>&Agrave; scanner avec un t&eacute;l&eacute;phone pour ouvrir la page de la carte &mdash; ou, sans Wi-Fi, pour rejoindre son point d'acc&egrave;s</td><td>Dessin&eacute; fonc&eacute; sur clair, comme les t&eacute;l&eacute;phones l'attendent</td></tr>
+      </table>
+      <p>Les outils derri&egrave;re (binaire, pas du Jeu de la vie, d&eacute;tecteur de ligne, notes, barre Wi-Fi) sont dans <code>demo_logic.h</code>, sans code ESP32, et v&eacute;rifi&eacute;s sur PC : <code>./launch.sh pctest</code> lance 149 tests en quelques secondes. GitHub les lance, ainsi que <code>esphome config</code>, &agrave; chaque push.</p>
 
       <h2 id="turtle">Tortue : un petit langage de conduite</h2>
       <p>Tapez un programme dans <em>Turtle program</em> et appuyez sur <em>Turtle: run</em>. Les commandes sont s&eacute;par&eacute;es par des espaces, des virgules ou des retours &agrave; la ligne ; le nombre peut &ecirc;tre coll&eacute; &agrave; la commande (<code>F50</code>) ou non (<code>F 50</code>).</p>
@@ -307,8 +340,8 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td><code>F n</code> / <code>B n</code></td><td>avancer / reculer de <em>n</em> cm</td></tr>
         <tr><td><code>L n</code> / <code>R n</code></td><td>tourner &agrave; gauche / &agrave; droite de <em>n</em> degr&eacute;s</td></tr>
         <tr><td><code>W n</code></td><td>attendre <em>n</em> ms</td></tr>
-        <tr><td><code>BEEP</code>, <code>SPEED n</code></td><td>bip court ; r&eacute;gler la vitesse (20 &agrave; 100&nbsp;%)</td></tr>
-        <tr><td><code>REPEAT n [ &hellip; ]</code></td><td>r&eacute;p&eacute;ter un bloc, les blocs peuvent s'imbriquer (400 pas au plus)</td></tr>
+        <tr><td><code>BEEP</code>, <code>SPEED n</code></td><td>bip court ; rouler &agrave; <em>n</em>&nbsp;% (20 &agrave; 100) pour la suite du programme &mdash; le curseur Speed sauvegard&eacute; n'est pas touch&eacute;, et les mouvements sont allong&eacute;s pour garder les bonnes distances</td></tr>
+        <tr><td><code>REPEAT n [ &hellip; ]</code></td><td>r&eacute;p&eacute;ter un bloc <em>n</em> fois (1 &agrave; 400), les blocs peuvent s'imbriquer (400 pas au plus)</td></tr>
       </table>
       <pre dir="ltr"><code>REPEAT 4 [F30 R90]                     carr&eacute;
 REPEAT 5 [F40 R144]                    &eacute;toile
@@ -320,8 +353,11 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    maison</code></pre>
       <ul>
         <li><strong>OLED eyes</strong> : deux yeux qui clignent (parfois deux fois, parfois un clin d'&oelig;il), regardent autour d'eux, l&agrave; o&ugrave; vont les roues ou ce qui bouge, avec sept humeurs. <em>Eyes mood</em> = Auto choisit : en col&egrave;re sur une alarme ou en Sumo, amoureux pour le papillon, contents en exploration, surpris sur un choc, endormis apr&egrave;s 90&nbsp;s sans jeu. Avec l'horloge, 5&nbsp;s d'horloge toutes les 20&nbsp;s.</li>
         <li><strong>OLED viewfinder</strong> : l'image de la cam&eacute;ra &agrave; environ 4 images par seconde, contraste automatique et tramage Floyd&ndash;Steinberg.</li>
-        <li><strong>Morse</strong> : les lettres tap&eacute;es ou envoy&eacute;es.</li>
+        <li><strong>Morse</strong> : les lettres tap&eacute;es ou envoy&eacute;es ; la derni&egrave;re ligne montre l'IP une fois sur deux, toutes les 4&nbsp;s.</li>
+        <li><strong>🧪 Lab</strong> : la page du mode Lab.</li>
       </ul>
+      <p>Quoi qu'il y ait &agrave; l'&eacute;cran, <strong>un clic sur l'interrupteur affiche l'adresse pendant 5&nbsp;s</strong> (et elle s'affiche 10&nbsp;s &agrave; chaque connexion Wi-Fi). Sans Wi-Fi, la page montre &agrave; la place le point d'acc&egrave;s de la carte : <code>esp32-cam-plugin-xxxxxx fallback</code>, 192.168.4.1 et son mot de passe (ou &laquo;&nbsp;open&nbsp;&raquo;).</p>
+      <p><strong>&Eacute;cran de mise &agrave; jour :</strong> pendant une mise &agrave; jour par Wi-Fi, roues et d&eacute;mos s'arr&ecirc;tent, l'OLED affiche &laquo;&nbsp;Updating firmware&nbsp;&raquo;, un pourcentage et une barre de progression, et la barre de LED se remplit ; puis &laquo;&nbsp;Update OK, Restarting&hellip;&nbsp;&raquo; (ou &laquo;&nbsp;Update FAILED, old firmware kept&nbsp;&raquo;), et apr&egrave;s le red&eacute;marrage &laquo;&nbsp;Updated, built &lt;date heure&gt;&nbsp;&raquo; pendant 5&nbsp;s. Le bouton Restart affiche aussi &laquo;&nbsp;Restarting&hellip;&nbsp;&raquo;.</p>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-eyes.png"><img src="cam-plugin-v5-eyes.png" alt="Les sept humeurs des yeux" width="1216" height="712" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">Les humeurs des yeux, dessin&eacute;es avec les m&ecirc;mes formes que le firmware (aper&ccedil;u fait sur PC).</div></div>
 
       <h2 id="traps">Pi&egrave;ges rencontr&eacute;s</h2>
@@ -345,10 +381,15 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    maison</code></pre>
         <li><code>light.turn_on</code> refuse <code>effect</code> et <code>transition_length</code> ensemble.</li>
         <li><code>millis()</code> est une macro dans le code g&eacute;n&eacute;r&eacute; : dans un en-t&ecirc;te inclus, &eacute;crivez <code>millis()</code>, pas <code>esphome::millis()</code>.</li>
         <li>L'&eacute;tat sauvegard&eacute; des interrupteurs survit &agrave; un red&eacute;marrage, pas &agrave; une mise &agrave; jour du firmware.</li>
+        <li>Dans un lambda, <code>id(x).f()</code> devient <code>x-&gt;f()</code>, mais <code>id(x)</code> seul est d&eacute;j&agrave; un pointeur : &eacute;crivez <code>id(qr)</code>, pas <code>&amp;id(qr)</code>.</li>
+        <li>Les crochets OTA (<code>on_begin</code>, <code>on_progress</code>&hellip;) tournent dans la boucle principale, qui ne fait rien d'autre pendant le t&eacute;l&eacute;versement : dessinez l'OLED et &eacute;crivez les LED directement depuis eux.</li>
       </ul>
 
       <h3>Changer de cha&icirc;ne de compilation vide PlatformIO</h3>
-      <p>Passer de la cha&icirc;ne ESP-IDF native &agrave; <code>toolchain: platformio</code> a fait effacer par ESPHome <code>~/.platformio/packages</code>, <code>platforms</code> et <code>.cache</code>, pour tous les autres projets PlatformIO de l'ordinateur aussi. Ils se ret&eacute;l&eacute;chargent &agrave; leur prochaine compilation.</p>
+      <p>Passer de la cha&icirc;ne ESP-IDF native &agrave; <code>toolchain: platformio</code> a fait effacer par ESPHome <code>~/.platformio/packages</code>, <code>platforms</code> et <code>.cache</code>, pour tous les autres projets PlatformIO de l'ordinateur aussi. Ils se ret&eacute;l&eacute;chargent &agrave; leur prochaine compilation. <code>launch.sh</code> fixe maintenant <code>PLATFORMIO_CORE_DIR=~/.platformio-esphome</code> : ESPHome a son propre dossier.</p>
+
+      <h3>ESPHome 2026.7 demande Python 3.12</h3>
+      <p>Avec Python 3.10 ou 3.11, <code>pip install esphome==2026.7.3</code> r&eacute;pond &laquo;&nbsp;no matching distribution&nbsp;&raquo; : les versions r&eacute;centes sont simplement cach&eacute;es. Utilisez Python 3.12+, ou <code>uv venv --python 3.12</code>, qui en t&eacute;l&eacute;charge un pour ce dossier seulement.</p>
 
       <h3>Le moteur A tournait &agrave; l'envers</h3>
       <p>Forward tournait &agrave; gauche, Left avan&ccedil;ait : le moteur A (J1) &eacute;tait c&acirc;bl&eacute; &agrave; l'envers. <code>invert_left: "true"</code> en haut du YAML corrige sans toucher aux fils.</p>
@@ -361,7 +402,9 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    maison</code></pre>
       <h3>Avertissements &laquo;&nbsp;took a long time for an operation&nbsp;&raquo;</h3>
       <p>Surtout l'OLED : une image compl&egrave;te prend environ 100&nbsp;ms sur le bus &agrave; 100&nbsp;kHz. Sans gravit&eacute; ; ESPHome ne pr&eacute;vient que quand la dur&eacute;e bat un record.</p>
       <h3>Le t&eacute;l&eacute;versement expire</h3>
-      <p>La carte est &eacute;teinte, red&eacute;marre ou a une nouvelle adresse : lisez-la sur la premi&egrave;re page de l'OLED. Son point d'acc&egrave;s de secours <code>esp32-cam-plugin fallback</code> veut dire que le mot de passe Wi-Fi est faux ou que le r&eacute;seau est en 5&nbsp;GHz seulement.</p>
+      <p>La carte est &eacute;teinte, red&eacute;marre ou a une nouvelle adresse : cliquez sur un interrupteur et lisez-la sur l'OLED, ou lancez <code>./launch.sh boards</code>. Son point d'acc&egrave;s de secours <code>esp32-cam-plugin-xxxxxx fallback</code> veut dire que le mot de passe Wi-Fi est faux ou que le r&eacute;seau est en 5&nbsp;GHz seulement. Une mise &agrave; jour refus&eacute;e pour son mot de passe : utilisez le <code>secrets.yaml</code> avec lequel la carte a &eacute;t&eacute; flash&eacute;e.</p>
+      <h3><code>esp32-cam-plugin.local</code> ne r&eacute;pond plus</h3>
+      <p>Depuis le 30 nov. 2026, chaque carte s'appelle <code>esp32-cam-plugin-xxxxxx.local</code>, pour qu'une salle de robots ne partage pas un seul nom. L'OLED affiche le nom complet. Le mDNS de l'ESP32 rate parfois une question : r&eacute;essayez, ou utilisez l'IP.</p>
 
       <hr>
       <p class="hatnote">Articles connexes : <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome (v4)</a> &middot; <a href="cam-robot-esphome.html">Robot ESP32-CAM v2 &mdash; firmware ESPHome</a> &middot; <a href="cam-robot.html">Robot ESP32-CAM</a></p>

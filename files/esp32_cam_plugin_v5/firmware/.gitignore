@@ -1,3 +1,4 @@
 secrets.yaml
 .esphome/
 battery_*.csv
+.last_board

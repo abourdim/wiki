@@ -1,0 +1,89 @@
+# packages/lights.yaml - RGB chain and the 16 single LEDs.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+# ---------------------------------------------------------------- LEDs
+light:
+  # D3 > D2 > D1 > D4. Shows the status colour while "Status LEDs auto" is on.
+  # Any colour, effect or on/off chosen by hand turns "Status LEDs auto" off
+  # (see on_state); turn it back on to get the status colours again.
+  - platform: esp32_rmt_led_strip
+    id: rgb_chain
+    name: "RGB LEDs"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 3 }
+    pin: ${pin_rgb}
+    num_leds: ${rgb_count}
+    chipset: ${led_chipset}
+    rgb_order: ${led_rgb_order}
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    effects:
+      - addressable_rainbow:
+          name: "Rainbow"
+          width: 8
+      - addressable_color_wipe:
+          name: "Colour wipe"
+          add_led_interval: 120ms
+      - addressable_scan:
+          name: "Scanner"
+          move_interval: 120ms
+      - addressable_twinkle:
+          name: "Twinkle"
+      - addressable_fireworks:
+          name: "Fireworks"
+      - addressable_lambda:
+          name: "Police"
+          update_interval: 150ms
+          lambda: |-
+            static bool flip = false;
+            flip = !flip;
+            for (int i = 0; i < it.size(); i++) {
+              bool left = i < it.size() / 2;
+              it[i] = (left == flip) ? Color(255, 0, 0) : Color(0, 0, 255);
+            }
+      - strobe:
+          name: "Strobe"
+          colors:
+            - state: true
+              brightness: 100%
+              duration: 80ms
+            - state: false
+              duration: 120ms
+      - pulse:
+          name: "Pulse"
+          transition_length: 1s
+          update_interval: 1s
+    # The status loop writes exactly status_rgb at status_brightness with no
+    # effect. Anything else came from a person: let them keep it.
+    on_state:
+      - lambda: |-
+          if (!id(boot_done) || !id(status_auto).state || id(status_shown) < 0) return;
+          auto &v = id(rgb_chain).remote_values;
+          auto near = [](float a, float b) { return fabsf(a - b) < 0.02f; };
+          bool ours = v.is_on() && id(rgb_chain).get_current_effect_index() == 0 &&
+                      near(v.get_brightness(), ${status_brightness}) &&
+                      near(v.get_red(), id(status_rgb)[0]) &&
+                      near(v.get_green(), id(status_rgb)[1]) &&
+                      near(v.get_blue(), id(status_rgb)[2]);
+          if (!ours) {
+            ESP_LOGI("leds", "LEDs set by hand: Status LEDs auto off");
+            id(status_auto).publish_state(false);
+          }
+
+  # The 16 expander LEDs, one switch each (turn the speed meter off first)
+  - { platform: binary, id: l_y1, name: "🟡 Y1 · D5", icon: mdi:led-on, output: out_y1, web_server: { sorting_group_id: g_leds_single, sorting_weight: 11 } }
+  - { platform: binary, id: l_y2, name: "🟡 Y2 · D6", icon: mdi:led-on, output: out_y2, web_server: { sorting_group_id: g_leds_single, sorting_weight: 12 } }
+  - { platform: binary, id: l_y3, name: "🟡 Y3 · D7", icon: mdi:led-on, output: out_y3, web_server: { sorting_group_id: g_leds_single, sorting_weight: 13 } }
+  - { platform: binary, id: l_y4, name: "🟡 Y4 · D8", icon: mdi:led-on, output: out_y4, web_server: { sorting_group_id: g_leds_single, sorting_weight: 14 } }
+  - { platform: binary, id: l_y5, name: "🟡 Y5 · D9", icon: mdi:led-on, output: out_y5, web_server: { sorting_group_id: g_leds_single, sorting_weight: 15 } }
+  - { platform: binary, id: l_y6, name: "🟡 Y6 · D10", icon: mdi:led-on, output: out_y6, web_server: { sorting_group_id: g_leds_single, sorting_weight: 16 } }
+  - { platform: binary, id: l_y7, name: "🟡 Y7 · D11", icon: mdi:led-on, output: out_y7, web_server: { sorting_group_id: g_leds_single, sorting_weight: 17 } }
+  - { platform: binary, id: l_y8, name: "🟡 Y8 · D12", icon: mdi:led-on, output: out_y8, web_server: { sorting_group_id: g_leds_single, sorting_weight: 18 } }
+  - { platform: binary, id: l_g1, name: "🟢 G1 · D14", icon: mdi:led-on, output: out_g1, web_server: { sorting_group_id: g_leds_single, sorting_weight: 21 } }
+  - { platform: binary, id: l_g2, name: "🟢 G2 · D16", icon: mdi:led-on, output: out_g2, web_server: { sorting_group_id: g_leds_single, sorting_weight: 22 } }
+  - { platform: binary, id: l_g3, name: "🟢 G3 · D17", icon: mdi:led-on, output: out_g3, web_server: { sorting_group_id: g_leds_single, sorting_weight: 23 } }
+  - { platform: binary, id: l_g4, name: "🟢 G4 · D18", icon: mdi:led-on, output: out_g4, web_server: { sorting_group_id: g_leds_single, sorting_weight: 24 } }
+  - { platform: binary, id: l_g5, name: "🟢 G5 · D19", icon: mdi:led-on, output: out_g5, web_server: { sorting_group_id: g_leds_single, sorting_weight: 25 } }
+  - { platform: binary, id: l_g6, name: "🟢 G6 · D20", icon: mdi:led-on, output: out_g6, web_server: { sorting_group_id: g_leds_single, sorting_weight: 26 } }
+  - { platform: binary, id: l_g7, name: "🟢 G7 · D21", icon: mdi:led-on, output: out_g7, web_server: { sorting_group_id: g_leds_single, sorting_weight: 27 } }
+  - { platform: binary, id: l_g8, name: "🟢 G8 · D22", icon: mdi:led-on, output: out_g8, web_server: { sorting_group_id: g_leds_single, sorting_weight: 28 } }

@@ -1,0 +1,535 @@
+# packages/loops.yaml - Timed loops: drive, status LEDs, LED bar, OLED, peekaboo, Morse, battery minutes, night light, eyes, demos.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+interval:
+  # Drive loop: watchdog, joystick mix, speed scaling, ramp, write motors
+  - interval: 40ms
+    then:
+      - lambda: |-
+          if (!id(boot_done)) return;
+          float x = id(drive_x), y = id(drive_y);
+          // The board's own test scripts hold each step for up to 1 s, longer than a
+          // short Drive timeout: they are not remote controlled, so they are exempt
+          // (Stop still ends them).
+          const bool self_driven = id(motor_test).is_running() || id(prod_test).is_running();
+          if ((x != 0 || y != 0) && !self_driven &&
+              millis() - id(last_cmd) > (uint32_t) (id(drive_timeout_s).state * 1000)) {
+            if (id(demo_mode) != demo::MODE_OFF) {
+              // A demo drives itself every 100 ms: no command means the loop stalled
+              // (Wi-Fi, flash write), not a lost remote. Stop the wheels, but don't end
+              // the demo (Turtle, Sumo, a battery test): its next tick drives again.
+              ESP_LOGW("drive", "Demo gave no command for %.1f s: wheels stopped", id(drive_timeout_s).state);
+              id(drive_x) = 0; id(drive_y) = 0;
+              x = 0; y = 0;
+            } else {
+              ESP_LOGI("drive", "No command for %.1f s: stop", id(drive_timeout_s).state);
+              id(stop_all).execute();
+              return;
+            }
+          }
+          // Differential mix scaled by the Speed slider (or a demo's speed), then
+          // ramp up only (demo_logic.h: mix, ramp, tested on a PC)
+          const float k = (id(speed_override) >= 0 ? id(speed_override) : id(speed_pct).state) / 100.0f;
+          float l, r;
+          demo::mix(x, y, k, l, r);
+          const float step = ${ramp_step};
+          auto ramp = [step](float cur, float tgt) { return demo::ramp(cur, tgt, step); };
+          id(cur_l) = ramp(id(cur_l), l);
+          id(cur_r) = ramp(id(cur_r), r);
+          // Write a motor only when its speed or direction changed
+          auto apply = [](fan::Fan *mot, float v) {
+            int sp = (int) roundf(fabsf(v) * 100);
+            if (sp == 0) {
+              if (mot->state) { auto c = mot->turn_off(); c.perform(); }
+              return;
+            }
+            auto dir = v > 0 ? fan::FanDirection::FORWARD : fan::FanDirection::REVERSE;
+            if (mot->state && mot->speed == sp && mot->direction == dir) return;
+            auto c = mot->turn_on();
+            c.set_speed(sp);
+            c.set_direction(dir);
+            c.perform();
+          };
+          apply(id(${left_motor}),  ${invert_left}  ? -id(cur_l) : id(cur_l));
+          apply(id(${right_motor}), ${invert_right} ? -id(cur_r) : id(cur_r));
+
+  # Status colour on the RGB chain (only written when it changes)
+  - interval: 250ms
+    then:
+      - lambda: |-
+          if (!id(boot_done) || !id(status_auto).state) return;
+          int s;
+          if (!wifi::global_wifi_component->is_connected()) s = 0;   // blue
+          else if (id(link_lost))                         s = 1;   // red
+          else if (id(cur_l) != 0 || id(cur_r) != 0)      s = 2;   // amber
+          else                                            s = 3;   // green
+          if (s == id(status_shown)) return;
+          id(status_shown) = s;
+          static const float col[4][3] = {{0, 0, 1}, {1, 0, 0}, {1, 0.45, 0}, {0, 1, 0}};
+          id(status_rgb) = {col[s][0], col[s][1], col[s][2]};
+          auto call = id(rgb_chain).turn_on();
+          call.set_effect("None");
+          call.set_rgb(col[s][0], col[s][1], col[s][2]);
+          call.set_brightness(${status_brightness});
+          call.set_transition_length(0);
+          call.perform();
+
+  # LED bar animations. Bits 0..7 = yellow D5..D12, bits 8..15 = green
+  # D14, D16..D22. Only LEDs that change are written (one I2C write each).
+  - interval: 20ms
+    then:
+      - lambda: |-
+          if (!id(boot_done)) return;
+          if (id(bar_paused)) return;                  // LED test running
+          if (id(lab_bar) >= 0) {                      // a Lab mode draws on the bar
+            const uint32_t lm = (uint32_t) id(lab_bar) & 0xFFFF;
+            if ((int) lm == id(bar_mask)) return;
+            const uint32_t ch = id(bar_mask) < 0 ? 0xFFFF : (lm ^ (uint32_t) id(bar_mask));
+            for (int i = 0; i < 16; i++) {
+              if (!(ch & (1u << i))) continue;
+              auto *l = i < 8 ? id(bar_y)[i] : id(bar_g)[i - 8];
+              auto c = (lm & (1u << i)) ? l->turn_on() : l->turn_off();
+              c.perform();
+            }
+            id(bar_mask) = (int) lm;
+            return;
+          }
+          const int mode = id(bar_mode);
+          if (mode == 0) return;                       // Manual: single LED switches
+          static uint32_t last = 0;
+          uint32_t period = (uint32_t) id(bar_speed_ms).state;
+          if (mode == 1) period = 50;                  // speed meter follows the wheels
+          if (millis() - last < period) return;
+          last = millis();
+          const uint32_t t = id(bar_step)++;
+          uint32_t m = 0;
+          switch (mode) {
+            case 1: {   // Speed meter: yellow = left wheel, green = right wheel
+              int nl = (int) roundf(fabsf(id(cur_l)) * 8), nr = (int) roundf(fabsf(id(cur_r)) * 8);
+              m = ((1u << nl) - 1) | (((1u << nr) - 1) << 8);
+              break;
+            }
+            case 2: m = 1u << (t % 16); break;                       // Chase
+            case 3: { int p = t % 30; m = 1u << (p < 16 ? p : 30 - p); break; }   // Scanner (bounce)
+            case 4: { int p = t % 30; int h = p < 16 ? p : 30 - p;               // Comet: head + fading tail
+                      int d = p < 16 ? -1 : 1;
+                      for (int k = 0; k < 4; k++) { int i = h + d * k; if (i >= 0 && i < 16) m |= 1u << i; }
+                      break; }
+            case 5: { int p = t % 34; m = p <= 16 ? (1u << p) - 1 : (0xFFFFu << (p - 17)) & 0xFFFF; break; }  // Fill & empty
+            case 6: { int p = t % 16; int w = p < 8 ? p : 15 - p;            // Center out (breathing bar)
+                      for (int k = 0; k <= w; k++) m |= (1u << (7 - k)) | (1u << (8 + k));
+                      break; }
+            case 7: m = (t & 1) ? 0x5555 : 0xAAAA; break;            // Alternate
+            case 8: m = ((t / 2) & 1) ? 0x00FF : 0xFF00; break;      // Ping-pong yellow / green
+            case 9: m = esp_random() & esp_random() & 0xFFFF; break; // Twinkle
+            case 10: m = t & 0xFFFF; break;                          // Binary counter
+            case 11: m = ((t / 2) & 1) ? 0xFFFF : 0; break;          // Blink all
+          }
+          if ((int) m == id(bar_mask)) return;
+          uint32_t changed = id(bar_mask) < 0 ? 0xFFFF : (m ^ (uint32_t) id(bar_mask));
+          for (int i = 0; i < 16; i++) {
+            if (!(changed & (1u << i))) continue;
+            auto *l = i < 8 ? id(bar_y)[i] : id(bar_g)[i - 8];
+            auto c = (m & (1u << i)) ? l->turn_on() : l->turn_off();
+            c.perform();
+          }
+          id(bar_mask) = (int) m;
+
+  # Alternate OLED pages (not while the viewfinder or a held page is shown;
+  # the viewfinder and test pages are skipped in the rotation)
+  - interval: 4s
+    then:
+      - lambda: |-
+          if (millis() < id(oled_hold_until) || id(oled_owned)) return;
+          const bool clock_ok = id(clock_switch).state && id(sntp_time).now().is_valid();
+          for (int guard = 0; guard < 12; guard++) {
+            id(oled).show_next_page();
+            auto *p = id(oled).get_active_page();
+            if (p == id(page_viewfinder) || p == id(page_test) || p == id(page_photo) ||
+                p == id(page_eyes) || p == id(page_morse) || p == id(page_power)) continue;
+            if (p == id(page_battery) && id(bt_last) < 0) continue;
+            if (p == id(page_clock) && !clock_ok) continue;
+            break;
+          }
+          id(oled).update();
+
+  # Peekaboo: a hand over the camera makes the auto-exposure jump to the dark
+  # end. Compared with a slow average of the normal light level.
+  - interval: 200ms
+    then:
+      - lambda: |-
+          if (!id(boot_done) || !id(peekaboo).state || id(photo_phase) >= -1) return;
+          const float l = demo::light_level();
+          if (l < 0) return;
+          static float base = -1;
+          static uint32_t covered_at = 0;
+          const uint32_t now = millis();
+          if (!id(peek_covered)) base = base < 0 ? l : base * 0.95f + l * 0.05f;
+          const bool dark = l < base * 0.45f && base - l > 4;
+          if (!id(peek_covered) && dark) {
+            id(peek_covered) = true;
+            covered_at = now;
+            demo::track_reset = true;
+            ESP_LOGI("peekaboo", "Covered (%.0f, normal %.0f)", l, base);
+          } else if (id(peek_covered) && l > base * 0.7f) {
+            id(peek_covered) = false;
+            demo::track_reset = true;
+            if (now - covered_at > 700) {                 // a real peekaboo, not a shadow
+              id(peek_ms) = now;
+              id(buzzer).play("giggle:d=32,o=6,b=200:e,g,e,g,c7,p,e,g,c7");
+              ESP_LOGI("peekaboo", "Peekaboo!");
+            }
+          }
+
+  # Morse: close letters / words from the key, play the text being sent
+  - interval: 20ms
+    then:
+      - lambda: |-
+          namespace m = demo::morse;
+          const uint32_t now = millis();
+          const uint32_t unit = 1200 / (uint32_t) std::max(5.0f, id(morse_wpm).state);
+          if (id(morse_key).state && m::tick(now, unit, id(sw_any).state)) {
+            id(morse_rx).publish_state(m::received);
+            id(morse_dirty) = true;
+          }
+          if (m::sending_index < 0 || (int32_t) (now - m::beat_end) < 0) return;
+          if (m::beat >= m::beats.size()) {                        // done
+            demo::tone(id(buzzer_out), 0);
+            m::sending_index = -1;
+            id(morse_dirty) = true;
+            id(leds_give_back).execute();
+            return;
+          }
+          const m::Beat &b = m::beats[m::beat++];
+          m::beat_end = now + b.units * unit;
+          if (m::sending_index != b.char_index) id(morse_dirty) = true;
+          m::sending_index = b.char_index;
+          if (b.on) {
+            demo::tone(id(buzzer_out), 750);
+            auto c = id(rgb_chain).turn_on();
+            c.set_effect("None"); c.set_rgb(1, 1, 1); c.set_brightness(1.0); c.set_transition_length(0);
+            c.perform();
+          } else {
+            demo::tone(id(buzzer_out), 0);
+            auto c = id(rgb_chain).turn_off();
+            c.set_transition_length(0);
+            c.perform();
+          }
+
+  # Max power test: count minutes (saved to flash at flash_write_interval)
+  - interval: 1min
+    then:
+      - lambda: |-
+          if (id(demo_mode) != demo::MODE_MAXPOWER || !id(bt_running)) return;
+          id(bt_minutes) += 1;
+          id(bt_now).publish_state(id(bt_minutes));
+          ESP_LOGI("battery", "Max power test: %d min", id(bt_minutes));
+
+  # Night light: warm glow on the RGB LEDs after 10 s of darkness
+  - interval: 2s
+    then:
+      - lambda: |-
+          const uint32_t now = millis();
+          static uint32_t dark_since = 0, bright_since = 0;
+          if (!id(boot_done)) return;
+          if (!id(night_light).state) {
+            if (id(night_on)) { id(night_on) = false; id(leds_give_back).execute(); }
+            return;
+          }
+          const float l = demo::light_level();
+          if (l < 0) return;
+          const float thr = id(night_thr).state;
+          if (!id(night_on)) {
+            if (l > thr || id(peek_covered)) { dark_since = 0; return; }
+            if (dark_since == 0) dark_since = now;
+            if (now - dark_since < 10000) return;
+            if (id(demo_mode) == demo::MODE_MAXPOWER || id(dance).is_running() || id(guard_alarm).is_running() || id(photo_booth_run).is_running() ||
+                demo::morse::sending_index >= 0 || id(lab_leds)) return;
+            id(night_on) = true;
+            bright_since = 0;
+            id(leds_take).execute();
+            auto c = id(rgb_chain).turn_on();
+            c.set_effect("None"); c.set_rgb(1.0, 0.55, 0.2); c.set_brightness(0.15); c.set_transition_length(2000);
+            c.perform();
+            ESP_LOGI("night", "Dark (%.0f): night light on", l);
+          } else {
+            if (l <= thr + 3) { bright_since = 0; return; }
+            if (bright_since == 0) bright_since = now;
+            if (now - bright_since < 3000) return;
+            id(night_on) = false;
+            dark_since = 0;
+            id(leds_give_back).execute();
+            ESP_LOGI("night", "Light again (%.0f): night light off", l);
+          }
+
+  # Eyes animation: ~6 frames/s (one full OLED frame takes ~100 ms on the
+  # 100 kHz I2C bus that the PCF8574s need)
+  - interval: 160ms
+    then:
+      - lambda: |-
+          // Which mode owns the screen: Morse > eyes (+ clock 5 s of every 20) > viewfinder
+          const uint32_t now = millis();
+          const bool morse_on = id(morse_key).state || demo::morse::sending_index >= 0;
+          display::DisplayPage *want = nullptr;
+          if (id(demo_mode) == demo::MODE_MAXPOWER) want = id(page_power);
+          else if (morse_on) want = id(page_morse);
+          else if (id(lab_mode) != demo::LAB_OFF) want = id(page_lab);
+          else if (id(eyes_switch).state)
+            want = (id(clock_switch).state && id(sntp_time).now().is_valid() && (now / 1000) % 20 >= 15)
+                       ? id(page_clock) : id(page_eyes);
+          else if (id(vf_switch).state) want = id(page_viewfinder);
+          id(oled_owned) = want != nullptr;
+          if (want != nullptr && now >= id(oled_hold_until) && id(oled).get_active_page() != want) {
+            id(oled).show_page(want);
+            id(oled).update();
+            return;
+          }
+          // max power: redraw the timer once a second
+          static uint32_t last_pw = 0;
+          if (id(oled).get_active_page() == id(page_power)) {
+            if (now - last_pw >= 1000) { last_pw = now; id(oled).update(); }
+            return;
+          }
+          // clock: redraw once a second
+          static int last_sec = -1;
+          if (id(oled).get_active_page() == id(page_clock) && now >= id(oled_hold_until)) {
+            const int sec = id(sntp_time).now().second;
+            if (sec != last_sec) { last_sec = sec; id(oled).update(); }
+            return;
+          }
+          if (id(morse_dirty) && id(oled).get_active_page() == id(page_morse)) {
+            id(morse_dirty) = false;
+            id(oled).update();
+            return;
+          }
+          if (demo::vf_new && id(vf_switch).state && id(oled).get_active_page() == id(page_viewfinder) &&
+              millis() >= id(oled_hold_until)) {
+            demo::vf_new = false;
+            id(oled).update();                      // new viewfinder picture from the decoder
+            return;
+          }
+          if (id(photo_phase) > 0 && id(oled).get_active_page() == id(page_photo)) {
+            id(oled).update();                      // photo booth countdown ring
+            return;
+          }
+          if (id(eyes_switch).state && millis() >= id(oled_hold_until) &&
+              id(oled).get_active_page() == id(page_eyes))
+            id(oled).update();
+
+  # Demo modes: one state machine tick every 100 ms. Each drive command also
+  # feeds the drive watchdog, so a crashed demo stops the motors by itself.
+  - interval: 100ms
+    then:
+      - lambda: |-
+          if (!id(boot_done)) return;
+          const uint32_t now = millis();
+          const int mode = id(demo_mode);
+          // camera frames for the viewfinder, the guard dog and the production test
+          const int labm = id(lab_mode);
+          if (id(vf_switch).state || mode == demo::MODE_GUARD || mode == demo::MODE_FOLLOW || mode == demo::MODE_MAXPOWER ||
+              mode == demo::MODE_LINE || id(pt_running) || id(photo_pending) ||
+              (id(eyes_switch).state && id(eyes_follow).state) ||
+              labm == demo::LAB_THEREMIN || labm == demo::LAB_CHAMELEON || labm == demo::LAB_LOGGER || labm == demo::LAB_LIFE)
+            id(cam).request_image(camera::WEB_REQUESTER);
+          if (mode == demo::MODE_OFF) return;
+          auto go = [](float x, float y) { id(drive).execute(x, y); };
+          uint32_t dt = now - id(demo_t0);
+          auto next = [&](int st, uint32_t span) {
+            id(demo_state) = st; id(demo_t0) = now; id(demo_span) = span; dt = 0;
+          };
+          auto rnd = [](uint32_t lo, uint32_t hi) { return lo + esp_random() % (hi - lo); };
+
+          if (mode == demo::MODE_EXPLORER) {                                  // ---- Explorer
+            if (id(bump_pending)) { id(bump_pending) = false; next(1, 600); }
+            switch (id(demo_state)) {
+              case 0:                                       // forward, turn now and then
+                go(0, 1);
+                if (dt > id(demo_span)) { id(demo_dir) = (esp_random() & 1) ? 1 : -1; next(2, rnd(250, 700)); }
+                break;
+              case 1:                                       // bumped: back up
+                go(0, -1);
+                if (dt > id(demo_span)) { id(demo_dir) = (esp_random() & 1) ? 1 : -1; next(2, rnd(400, 1200)); }
+                break;
+              case 2:                                       // turn on the spot
+                go(id(demo_dir), 0);
+                if (dt > id(demo_span)) next(0, rnd(3000, 8000));
+                break;
+            }
+          } else if (mode == demo::MODE_MOTH) {                           // ---- Moth
+            switch (id(demo_state)) {
+              case 0:                                       // short turn
+                go(0.6f * id(demo_dir), 0);
+                if (dt > 250) next(1, 500);
+                break;
+              case 1: {                                     // stop, let the exposure settle, measure
+                go(0, 0);
+                if (dt < id(demo_span)) break;
+                float l = demo::light_level();
+                if (l >= 0) {
+                  if (l > id(moth_best)) id(moth_best) = l;
+                  if (id(moth_prev) >= 0 && l < id(moth_prev) - 1.0f) {   // darker: turned past the light
+                    id(demo_dir) = -id(demo_dir);
+                    id(moth_rev)++;
+                  }
+                  id(moth_prev) = l;
+                }
+                if (id(moth_rev) >= 2 && l >= id(moth_best) - 2.0f) {   // swinging around the peak: go
+                  id(moth_rev) = 0;
+                  next(2, 700);
+                } else {
+                  next(0, 250);
+                }
+                break;
+              }
+              case 2:                                       // step towards the light
+                go(0, 1);
+                if (dt > id(demo_span)) { id(moth_best) = id(moth_prev); next(0, 250); }
+                break;
+            }
+          } else if (mode == demo::MODE_FOLLOW) {                           // ---- Follow
+            switch (id(demo_state)) {
+              case 0: {                                     // stand still and watch
+                go(0, 0);
+                if (dt < 700) break;                        // let the picture settle first
+                const bool fresh = now - demo::track_ms < 300 && demo::track_ms > id(demo_t0) + 700;
+                if (!fresh) break;
+                const float x = demo::track_x;              // image right = robot's right
+                if (fabsf(x) > 0.25f) {
+                  id(demo_dir) = x > 0 ? 1 : -1;
+                  next(1, 120 + (uint32_t) (fabsf(x) * 300));  // turn more for things further out
+                } else if (demo::track_strength > 0.04f) {
+                  next(2, 350);                             // right in front: come closer
+                }
+                break;
+              }
+              case 1:                                       // turn towards it
+                go(0.7f * id(demo_dir), 0);
+                if (dt > id(demo_span)) { demo::track_reset = true; next(0, 0); }
+                break;
+              case 2:                                       // small step forward
+                go(0, 0.7f);
+                if (dt > id(demo_span)) { demo::track_reset = true; next(0, 0); }
+                break;
+            }
+          } else if (mode == demo::MODE_TURTLE) {                           // ---- Turtle
+            namespace t = demo::turtle;
+            auto end = []() { auto c = id(demo_sel).make_call(); c.set_option("Off"); c.perform(); };
+            switch (id(demo_state)) {
+              case 0:                                       // compile the program
+                go(0, 0);
+                if (!t::compile(id(turtle_prog).state)) {
+                  id(turtle_status).publish_state("Error: " + t::error);
+                  id(buzzer).play("err:d=4,o=4,b=120:g,c");
+                  end();
+                  break;
+                }
+                id(turtle_status).publish_state("Running: " + to_string(t::steps.size()) + " steps");
+                next(1, 0);
+                break;
+              case 1: {                                     // start the next step
+                go(0, 0);
+                if (t::pc >= t::steps.size()) {
+                  id(turtle_status).publish_state("Done: " + to_string(t::steps.size()) + " steps");
+                  id(buzzer).play("done:d=16,o=6,b=180:c,e,g,c7");
+                  end();
+                  break;
+                }
+                const t::Step &st = t::steps[t::pc];
+                id(test_msg) = to_string(t::pc + 1) + "/" + to_string(t::steps.size()) + " " + t::describe(st);
+                // cm/s and deg/s are measured at the Speed slider; a SPEED step runs
+                // slower or faster, so its moves take longer or shorter (t::step_ms)
+                const float slider = id(speed_pct).state;
+                const float run_speed = id(speed_override) >= 0 ? id(speed_override) : slider;
+                uint32_t ms = t::step_ms(st, id(turtle_cm_s).state, id(turtle_deg_s).state, slider, run_speed);
+                if (st.op == t::BEEP) { id(buzzer).play("tb:d=16,o=6,b=200:c"); ms = 250; }
+                if (st.op == t::SPEED)   // only for this run: the slider (saved in flash) is left alone
+                  id(speed_override) = std::max(20.0f, std::min(100.0f, st.value));
+                next(2, ms);
+                break;
+              }
+              case 2: {                                     // drive the step
+                const t::Op op = t::steps[t::pc].op;
+                if (op == t::FWD) go(0, 1);
+                else if (op == t::BACK) go(0, -1);
+                else if (op == t::LEFT) go(-1, 0);
+                else if (op == t::RIGHT) go(1, 0);
+                else go(0, 0);
+                if (dt >= id(demo_span)) { go(0, 0); next(3, 250); }   // stop and settle
+                break;
+              }
+              case 3:
+                go(0, 0);
+                if (dt > id(demo_span)) { t::pc++; next(1, 0); }
+                break;
+            }
+          } else if (mode == demo::MODE_SUMO) {                           // ---- Sumo
+            if (now - id(sumo_t0) > 63000) {                // 3 s countdown + 60 s round
+              id(buzzer).play("win:d=8,o=6,b=180:c,e,g,c7,p,g,c7");
+              auto c = id(demo_sel).make_call(); c.set_option("Off"); c.perform();
+              return;
+            }
+            const bool bumped = id(bump_pending);
+            id(bump_pending) = false;
+            switch (id(demo_state)) {
+              case 0:                                       // countdown (the tune plays)
+                go(0, 0);
+                if (dt > 3000) next(1, rnd(800, 1600));
+                break;
+              case 1:                                       // search: spin on the spot
+                go(0.55f * id(demo_dir), 0);
+                if (bumped) { id(buzzer).play("hit:d=16,o=5,b=200:c,g"); next(2, 800); }
+                else if (dt > id(demo_span)) next(3, rnd(300, 700));
+                break;
+              case 3:                                       // dash forward
+                go(0, 0.8f);
+                if (bumped) { id(buzzer).play("hit:d=16,o=5,b=200:c,g"); next(2, 800); }
+                else if (dt > id(demo_span)) { id(demo_dir) = (esp_random() & 1) ? 1 : -1; next(1, rnd(800, 1800)); }
+                break;
+              case 2:                                       // contact: push!
+                go(0, 1);
+                if (id(sw_any).state) id(demo_t0) = now;    // keep pushing while touching
+                if (now - id(demo_t0) > id(demo_span)) next(1, rnd(600, 1200));
+                break;
+            }
+          } else if (mode == demo::MODE_MAXPOWER) {                           // ---- Max power (battery test)
+            // Wheels at the Speed slider (live), cycling forward > left > right > back, 5 s each:
+            // every change of direction adds the start-up surge of a reversing motor.
+            static const float dirs[4][2] = {{0, 1}, {-1, 0}, {1, 0}, {0, -1}};
+            const int step = (int) (((now - id(bt_start_ms)) / 5000) % 4);
+            go(dirs[step][0], dirs[step][1]);              // also feeds the drive watchdog
+            static uint32_t last_load = 0;
+            if (now - last_load > 5000) {                   // re-assert the loads every 5 s
+              last_load = now;
+              auto c = id(rgb_chain).turn_on();
+              c.set_effect("None"); c.set_rgb(1, 1, 1); c.set_brightness(1.0); c.set_transition_length(0);
+              c.perform();
+              for (auto *l : id(bar_y)) if (!l->remote_values.is_on()) { auto d = l->turn_on(); d.perform(); }
+              for (auto *l : id(bar_g)) if (!l->remote_values.is_on()) { auto d = l->turn_on(); d.perform(); }
+              if (id(mp_buzzer).state) demo::tone(id(buzzer_out), 2000);
+              else demo::tone(id(buzzer_out), 0);
+            }
+          } else if (mode == demo::MODE_LINE) {             // ---- Line follower
+            // The decoder looks at the bottom of the picture (the floor ahead) for a
+            // tape line (demo::lab::line_find). Steer towards it; lost = stop, then
+            // turn slowly towards the side it was last seen on.
+            static uint32_t seen_ms = 0;
+            const bool fresh = now - demo::line_ms < 500;
+            if (fresh && demo::line_ok) {
+              const float x = demo::line_x;
+              seen_ms = now;
+              id(demo_dir) = x > 0 ? 1 : -1;
+              go(0.8f * x, 0.45f * (1.0f - 0.5f * fabsf(x)));   // slower in the bends
+            } else if (now - seen_ms < 1200) {
+              go(0, 0);                                     // lost: stop and look again
+            } else {
+              go(0.35f * id(demo_dir), 0);                  // search on the spot
+            }
+          } else if (mode == demo::MODE_GUARD) {                           // ---- Guard dog
+            if (now < id(guard_armed_at) || id(guard_alarm).is_running()) return;
+            if (demo::motion_score > id(guard_sens).state) {
+              ESP_LOGW("guard", "Motion %.0f %% > %.0f %%: alarm", demo::motion_score, id(guard_sens).state);
+              id(guard_alarm).execute();
+              id(guard_armed_at) = now + 8000;              // 8 s before the next alarm
+            }
+          }

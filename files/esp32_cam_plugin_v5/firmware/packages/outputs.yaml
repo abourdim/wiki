@@ -1,0 +1,81 @@
+# packages/outputs.yaml - PWM outputs: motors (L9110), buzzer, the 16 expander LEDs; rtttl; the motor fans.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+# ---------------------------------------------------------------- PWM outputs
+# Channels 2-6 keep the LEDC away from channel/timer 0 used by the camera XCLK.
+output:
+  - platform: ledc
+    id: motor_a_in1
+    pin: ${pin_motor_a_in1}
+    channel: 2
+    frequency: ${motor_pwm_freq}
+  - platform: ledc
+    id: motor_a_in2
+    pin:
+      number: ${pin_motor_a_in2}
+      ignore_strapping_warning: true
+    channel: 3
+    frequency: ${motor_pwm_freq}
+  - platform: ledc
+    id: motor_b_in1
+    pin:
+      number: ${pin_motor_b_in1}
+      ignore_strapping_warning: true
+    channel: 4
+    frequency: ${motor_pwm_freq}
+  - platform: ledc
+    id: motor_b_in2
+    pin: ${pin_motor_b_in2}
+    channel: 5
+    frequency: ${motor_pwm_freq}
+  - platform: ledc
+    id: buzzer_out
+    pin:
+      number: ${pin_buzzer}
+      ignore_strapping_warning: true
+    channel: 6             # own timer (6/7): rtttl changes its frequency
+
+  # 16 expander LEDs (cathode to the PCF8574, so active LOW)
+  - { platform: gpio, id: out_y1, pin: { pcf8574: pcf_yellow, number: 0, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_y2, pin: { pcf8574: pcf_yellow, number: 1, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_y3, pin: { pcf8574: pcf_yellow, number: 2, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_y4, pin: { pcf8574: pcf_yellow, number: 3, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_y5, pin: { pcf8574: pcf_yellow, number: 4, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_y6, pin: { pcf8574: pcf_yellow, number: 5, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_y7, pin: { pcf8574: pcf_yellow, number: 6, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_y8, pin: { pcf8574: pcf_yellow, number: 7, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g1, pin: { pcf8574: pcf_green, number: 0, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g2, pin: { pcf8574: pcf_green, number: 1, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g3, pin: { pcf8574: pcf_green, number: 2, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g4, pin: { pcf8574: pcf_green, number: 3, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g5, pin: { pcf8574: pcf_green, number: 4, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g6, pin: { pcf8574: pcf_green, number: 5, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g7, pin: { pcf8574: pcf_green, number: 6, mode: OUTPUT, inverted: true } }
+  - { platform: gpio, id: out_g8, pin: { pcf8574: pcf_green, number: 7, mode: OUTPUT, inverted: true } }
+
+rtttl:
+  id: buzzer
+  output: buzzer_out
+  # A tune (click, beep) turns the buzzer off when it ends: put back the tone
+  # Morse or Max power had on (demo::tone remembers it)
+  on_finished_playback:
+    - lambda: "if (demo::tone_hz > 0) demo::tone(id(buzzer_out), demo::tone_hz);"
+
+# ---------------------------------------------------------------- Motors
+# Internal: the drive loop below owns the motors and would undo manual changes.
+fan:
+  - platform: hbridge
+    id: motor_a
+    internal: true
+    pin_a: motor_a_in1
+    pin_b: motor_a_in2
+    decay_mode: slow
+    restore_mode: ALWAYS_OFF
+  - platform: hbridge
+    id: motor_b
+    internal: true
+    pin_a: motor_b_in1
+    pin_b: motor_b_in2
+    decay_mode: slow
+    restore_mode: ALWAYS_OFF

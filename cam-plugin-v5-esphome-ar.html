@@ -71,10 +71,10 @@
           <tr><th>المحرّكات</th><td>2 &times; L9110 (U2 &larr; J1، U4 &larr; J2)</td></tr>
           <tr><th>الأضواء</th><td>4 &times; TX1812 RGB، و16 LED على 2 &times; PCF8574A (8 صفراء، 8 خضراء)</td></tr>
           <tr><th>أيضًا</th><td>شاشة OLED SSD1306 مقاس 0.96&Prime;، طنّان، زر SW1 + مفتاحان صغيران، شاحن TP4056</td></tr>
-          <tr><th>البرنامج الثابت</th><td>ESPHome <strong>2026.7.3</strong>، إطار Arduino، سلسلة أدوات <strong>PlatformIO</strong>، على Windows (Git Bash) أو Linux</td></tr>
-          <tr><th>صفحة الويب</th><td>المنفذ 80: القيادة، العروض، الاختبارات، الأضواء، عرض ثلاثي الأبعاد للوحة، Drive pad</td></tr>
+          <tr><th>البرنامج الثابت</th><td>ESPHome <strong>2026.7.3</strong> (يحتاج Python 3.12 أو أحدث)، إطار Arduino، سلسلة أدوات <strong>PlatformIO</strong>، على Windows (Git Bash) أو Linux</td></tr>
+          <tr><th>صفحة الويب</th><td>المنفذ 80، تعمل دون إنترنت: القيادة، العروض، 🧪 المختبر، الاختبارات، الأضواء، عرض ثلاثي الأبعاد للوحة، Drive pad، ❓ مساعدة</td></tr>
           <tr><th>الفيديو</th><td>MJPEG على المنفذ 8080، وصورة ثابتة على 8081</td></tr>
-          <tr><th>الملفات</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code>، <code>launch.sh</code>، <code>demo.h</code>، <code>drive.js</code></td></tr>
+          <tr><th>الملفات</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>، <code>launch.sh</code>، <code>demo.h</code>، <code>demo_logic.h</code>، <code>drive.js</code>، <code>tests/</code></td></tr>
           <tr><th>ملفات KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ ملفات التصنيع)</td></tr>
           <tr><th>التدريب</th><td><a href="bench/cam-plugin-v5.html#ar">منصة التجميع</a> (في المتصفح)</td></tr>
           <tr><th>الحالة</th><td><span class="status-tag pending">يعمل على اللوحة؛ بعض العروض لم تُجرَّب على الروبوت بعد</span></td></tr>
@@ -91,7 +91,8 @@
       </div>
 
       <p class="hatnote">لوحة v5 تخلف اللوحة الموصوفة في <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome</a> (الإصدار v4). تضيف موسّعَي I&sup2;C مع 16 LED، وأربع LED بألوان RGB، وطنّانًا، وثلاثة مفاتيح، وشاحن بطارية؛ لذلك لها برنامجها الثابت الخاص.</p>
-      <div class="ambox ambox-notice"><strong>الحالة:</strong> حُمِّل البرنامج ويعمل على اللوحة (1.32&nbsp;ميغابايت، 37&nbsp;% من الذاكرة RAM، 70&nbsp;% من الذاكرة الوميضية). فُحص على اللوحة: الشاشة OLED، والموسّعان، وأضواء RGB، والطنّان، والمحرّكان واتجاههما، والكاميرا، وكشك الصور، وفحوص الإنتاج. يبقى تجريبه على الروبوت: قيادة السلحفاة والسومو والتتبّع، ولعبة الاختباء، ومفتاح مورس، وضوء الليل، والقيادة بإمالة الهاتف.</div>
+      <div class="ambox ambox-notice"><strong>الحالة:</strong> حُمِّل البرنامج ويعمل على اللوحة (1.46&nbsp;ميغابايت، 39&nbsp;% من الذاكرة RAM، 80&nbsp;% من الذاكرة الوميضية). فُحص على اللوحة: الشاشة OLED، والموسّعان، وأضواء RGB، والطنّان، والمحرّكان واتجاههما، والكاميرا، وكشك الصور، وفحوص الإنتاج، وشاشة التحديث. يبقى تجريبه على الروبوت: السلحفاة والسومو والتتبّع وتتبّع الخط، ولعبة الاختباء، ومفتاح مورس، وضوء الليل، والقيادة بإمالة الهاتف، وأوضاع 🧪 المختبر.</div>
+      <div class="ambox"><strong>الجديد (30 نوفمبر &ndash; 1 ديسمبر 2026):</strong> <a href="#lab">🧪 مختبر</a> بأوضاع علوم ورياضيات (الثيرمين، الحرباء، مسجّل الضوء، البحث عن Wi-Fi، الساعة والاختبار الثنائيان، لعبة الحياة، رمز QR)؛ <a href="#demos">تتبّع الخط</a> و<em>Start in</em> (عرض يبدأ وحده عند التشغيل)؛ لوحة <a href="#page">❓ مساعدة</a> ومجموعات أوضح في صفحة الويب التي تعمل الآن دون إنترنت؛ العنوان على الشاشة بنقرة؛ <a href="#oled">شاشة تحديث</a>؛ اسم لكل لوحة (<code>esp32-cam-plugin-xxxxxx.local</code>)؛ <code>./launch.sh boards</code>؛ اختبارات على الحاسوب وفحوص GitHub؛ وعشرة إصلاحات من مراجعة للشيفرة (Stop، الأضواء، السرعة، ذاكرة الكاميرا). التفاصيل في <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">سجل الإصلاحات</a> (بالإنجليزية).</div>
 
       <div class="toc">
         <div class="toc-title">المحتويات</div>
@@ -107,6 +108,7 @@
           <li><a href="#tests">اختبار اللوحة واختبار الإنتاج</a></li>
           <li><a href="#battery">اختبار مدة البطارية (الحمل الأقصى)</a></li>
           <li><a href="#demos">العروض التوضيحية</a></li>
+          <li><a href="#lab">🧪 المختبر: أوضاع العلوم والرياضيات</a></li>
           <li><a href="#turtle">السلحفاة: لغة قيادة صغيرة</a></li>
           <li><a href="#oled">الشاشة OLED: الصفحات والعيون والمعاينة والساعة</a></li>
           <li><a href="#traps">فخاخ صادفناها</a></li>
@@ -115,7 +117,7 @@
       </div>
 
       <h2 id="overview">نظرة عامة</h2>
-      <p>ملف ESPHome واحد يدير كل أجزاء اللوحة. بعد التحميل تتصل اللوحة بشبكة Wi-Fi، وتعرض عنوانها على الشاشة OLED، وتقدّم صفحة فيها مجموعات من الأوامر: القيادة، العروض، السلحفاة، مورس، الساعة، الأضواء، شريط LED، الاختبارات، الكاميرا، الإعدادات والصحة. وإضافة صغيرة، <code>drive.js</code>، تضع عرضًا ثلاثي الأبعاد للوحة أعلى الصفحة، وزر <em>Drive pad</em> (عصا تحكّم، إمالة الهاتف، الكاميرا) في الزاوية.</p>
+      <p>إعداد ESPHome واحد يدير كل أجزاء اللوحة: <code>esp32_cam_plugin.yaml</code> فيه أساس اللوحة، والباقي مقسّم في <code>packages/</code> (الحالة، الشاشة، المخارج، الحلقات، السكربتات، الأوامر، الأضواء، الحساسات، الكاميرا، المختبر). بعد التحميل تتصل اللوحة بشبكة Wi-Fi، وتعرض عنوانها على الشاشة OLED، وتقدّم صفحة فيها مجموعات من الأوامر: القيادة، العروض، العيون، 🧪 المختبر، السلحفاة، مورس، الساعة، الأضواء، شريط LED، الاختبارات، الكاميرا، الإعدادات والصحة. وإضافة صغيرة، <code>drive.js</code>، تضع عرضًا ثلاثي الأبعاد للوحة أعلى الصفحة، وزر <em>Drive pad</em> (عصا تحكّم، إمالة الهاتف، الكاميرا) في زاوية، وزر <em>❓ Help</em> في الزاوية الأخرى.</p>
       <div class="diagram" style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;text-align:center">
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-top.jpg"><img src="cam-plugin-v5-3d-top.jpg" alt="عرض ثلاثي الأبعاد للوحة توسعة ESP32-CAM v5، الوجه الأمامي" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">الوجه الأمامي (عرض KiCad ثلاثي الأبعاد): الشاشة، ESP32-CAM، حلقتا LED الصفراء والخضراء، مشغّلا المحرّكين U2/U4.</div></div>
         <div style="flex:1 1 260px;max-width:420px"><a href="cam-plugin-v5-3d-bottom.jpg"><img src="cam-plugin-v5-3d-bottom.jpg" alt="عرض ثلاثي الأبعاد للوحة توسعة ESP32-CAM v5، الوجه الخلفي" width="1000" height="1079" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">الوجه الخلفي، واللوحة مقلوبة على جانبها.</div></div>
@@ -180,60 +182,72 @@
       <div class="ambox"><strong>عن الأسعار:</strong> مأخوذة من طلبات حقيقية بين 2020 و2026 (LCSC وAliExpress وJLCPCB). الأسطر المعلَّمة <em>Estimate</em> تقديرات بلا طلب وراءها. ضع أسعارك قبل أن تقرّر أي شيء.</div>
 
       <h2 id="launch">launch.sh: القائمة</h2>
-      <p><a href="files/esp32_cam_plugin_v5/firmware/launch.sh">launch.sh</a> يضع كل خطوة في قائمة ملوّنة و<strong>يعرض كل أمر</strong> بعد علامة &#9654; صفراء قبل تشغيله. أبقِ مجلد <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> كاملًا معًا: ملف YAML يتضمّن <code>demo.h</code> و<code>drive.js</code>.</p>
+      <p><a href="files/esp32_cam_plugin_v5/firmware/launch.sh">launch.sh</a> يضع كل خطوة في قائمة ملوّنة و<strong>يعرض كل أمر</strong> بعد علامة &#9654; صفراء قبل تشغيله. أبقِ مجلد <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> كاملًا معًا: ملف YAML يتضمّن <code>packages/</code> و<code>demo.h</code> و<code>demo_logic.h</code> و<code>drive.js</code>.</p>
       <pre dir="ltr"><code>chmod +x launch.sh
 ./launch.sh              # the menu
 ./launch.sh compile      # or one step directly
-BOARD_IP=192.168.1.42 ./launch.sh ota</code></pre>
+BOARD_IP=192.168.1.42 ./launch.sh ota
+./launch.sh boards       # list the boards on the network
+./launch.sh pctest       # PC tests of the demo code</code></pre>
       <table class="wikitable">
         <tr><th>#</th><th>الخيار</th><th>ما يفعله</th></tr>
-        <tr><td>1</td><td>&#128269; Check install</td><td>Python، البيئة الافتراضية، ESPHome 2026.7.3، PlatformIO، منافذ USB، إعدادات Wi-Fi، برنامج حديث</td></tr>
-        <tr><td>2</td><td>&#128230; Install</td><td>ينشئ <code>~/esphome-venv</code> ويثبّت <code>esphome==2026.7.3</code> و<code>platformio</code></td></tr>
-        <tr><td>3</td><td>&#128246; Set Wi-Fi</td><td>يسأل عن الشبكة وكلمة المرور (مخفية)، ويكتب <code>secrets.yaml</code></td></tr>
+        <tr><td>1</td><td>&#128269; Check install</td><td>Python 3.12 أو أحدث (أو <code>uv</code>)، البيئة الافتراضية، ESPHome 2026.7.3، PlatformIO ومجلده، منافذ USB، إعدادات Wi-Fi، برنامج حديث</td></tr>
+        <tr><td>2</td><td>&#128230; Install</td><td>ينشئ <code>~/esphome-venv</code> بـ Python 3.12 أو أحدث (ينزّله <code>uv</code> عند الحاجة) ويثبّت <code>esphome==2026.7.3</code> و<code>platformio</code></td></tr>
+        <tr><td>3</td><td>&#128246; Set Wi-Fi</td><td>يسأل عن الشبكة وكلمة المرور (مخفية)، ويكتب <code>secrets.yaml</code> ويضيف مفاتيح اللوحة مرة واحدة (<code>api_key</code>، <code>ota_password</code>، <code>ap_password</code>)</td></tr>
         <tr><td>4</td><td>&#129514; Check config</td><td><code>esphome config</code>، يعرض الجزء الخاطئ فقط</td></tr>
         <tr><td>5</td><td>&#128736; Compile</td><td><code>esphome compile</code>، ثم يتحقق من وجود ملف البرنامج فعلًا</td></tr>
         <tr><td>6</td><td>&#128268; Flash over USB</td><td>قائمة تحقّق، يختار محوّلات USB فقط (يتجاهل Bluetooth وIntel AMT)، ويحمّل</td></tr>
-        <tr><td>7</td><td>&#128225; Update over Wi-Fi</td><td>يعيد البناء إذا تغيّر أي مصدر، ويحمّل إلى العنوان الظاهر على الشاشة</td></tr>
+        <tr><td>7</td><td>&#128225; Update over Wi-Fi</td><td>يعيد البناء إذا تغيّر أي مصدر، ويحمّل إلى اللوحة التي تسمّيها (يتذكّر آخر لوحة، أو يجدها على الشبكة)</td></tr>
         <tr><td>8</td><td>&#128220; Watch logs</td><td>سجلّات مباشرة عبر Wi-Fi (مسح I&sup2;C يُظهر 0x38، 0x39، 0x3C)</td></tr>
         <tr><td>9</td><td>&#127760; Open board page</td><td>صفحة التحكم والفيديو</td></tr>
         <tr><td>10</td><td>&#129520; Test the board</td><td>قائمة تحقّق لكل جزء، ثم يضغط أزرار الاختبار عنك</td></tr>
         <tr><td>11</td><td>&#129529; Clean</td><td>يحذف ملفات البناء</td></tr>
         <tr><td>12</td><td>&#128640; All</td><td>تثبيت &larr; Wi-Fi &larr; بناء &larr; تحميل USB &larr; سجلّات</td></tr>
         <tr><td>13</td><td>&#127981; Production test</td><td>يشغّل اختبار الإنتاج ويعرض PASS / FAIL</td></tr>
-        <tr><td>14</td><td>&#127918; Demo mode</td><td>يبدأ عرضًا: Explorer، Moth، Guard dog، Follow، Turtle، Sumo</td></tr>
+        <tr><td>14</td><td>&#127918; Demo mode</td><td>يبدأ عرضًا: Explorer، Moth، Guard dog، Follow، Turtle، Sumo، Line follower</td></tr>
         <tr><td>15</td><td>&#128267; Battery test</td><td>يبدأ <em>Max power</em>، ويسجّل حالة اللوحة كل 30&nbsp;ثانية في <code>battery_*.csv</code>، ويعرض المدة حين تتوقف عن الرد</td></tr>
+        <tr><td>16</td><td>&#128270; Find boards</td><td>يسرد كل <code>esp32-cam-plugin-xxxxxx</code> على الشبكة مع عنوانه (mDNS، حتى 4 محاولات: كثيرًا ما يفوّت ESP32 السؤال الأول)</td></tr>
       </table>
+      <p>يحفظ PlatformIO أدواته في <code>~/.platformio-esphome</code>، لا في <code>~/.platformio</code> المشترك (انظر <a href="#traps">الفخاخ</a>).</p>
       <p>على Windows شغّله من Git Bash. يبحث عن Python حقيقي لـWindows (من python.org، لا اختصار المتجر)، ويشغّل esphome من دون المتغيّر <code>MSYSTEM</code> الذي يجعل البناء لا يُنتج شيئًا دون أن يقول ذلك.</p>
 
       <h2 id="flash">التثبيت والتحميل يدويًا</h2>
       <ol>
-        <li>ثبّت ESPHome وPlatformIO في بيئتهما الافتراضية الخاصة:
-          <pre dir="ltr"><code>python3 -m venv ~/esphome-venv
+        <li>ثبّت ESPHome وPlatformIO في بيئتهما الافتراضية الخاصة، مع <strong>Python 3.12 أو أحدث</strong> (يطلبه ESPHome 2026.7؛ و<code>uv venv --python 3.12</code> ينزّل واحدًا)، وأعطِ PlatformIO مجلده الخاص:
+          <pre dir="ltr"><code>python3.12 -m venv ~/esphome-venv
 source ~/esphome-venv/bin/activate
-pip install esphome==2026.7.3 platformio</code></pre></li>
+pip install esphome==2026.7.3 platformio
+export PLATFORMIO_CORE_DIR=~/.platformio-esphome</code></pre></li>
         <li>نزّل مجلد <a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>. بجانب ملف YAML أنشئ <code>secrets.yaml</code> لشبكة <strong>2.4&nbsp;GHz</strong>:
           <pre dir="ltr"><code>wifi_ssid: "YourWiFi"
-wifi_password: "YourPassword"</code></pre></li>
+wifi_password: "YourPassword"
+api_key: "&lt;32 random bytes, base64&gt;"   # Home Assistant
+ota_password: ""                         # "" = updates without a password
+ap_password: ""                          # "" = open fallback hotspot</code></pre>
+          يكتب <code>launch.sh</code> هذه المفاتيح لك. احتفظ بالملف: اللوحة المحمّلة بكلمة مرور OTA لا تقبل التحديثات إلا بتلك الكلمة.</li>
         <li>تحقّق وابنِ. البناء الأول ينزّل الأدوات: من 5 إلى 15 دقيقة.
           <pre dir="ltr"><code>esphome config esp32_cam_plugin.yaml
 esphome compile esp32_cam_plugin.yaml</code></pre></li>
         <li><strong>التحميل الأول عبر USB</strong>، والوحدة على محوّلها ESP32-CAM-MB (أو محوّل USB-تسلسلي بجهد 3.3&nbsp;V، مع الضغط على SW1 أثناء الضغط على reset):
           <pre dir="ltr"><code>esphome upload esp32_cam_plugin.yaml --device COM5     # /dev/ttyUSB0 on Linux</code></pre></li>
         <li><strong>التحديثات اللاحقة عبر Wi-Fi</strong>، إلى العنوان الظاهر على الشاشة:
-          <pre dir="ltr"><code>esphome upload esp32_cam_plugin.yaml --device 192.168.1.42</code></pre></li>
+          <pre dir="ltr"><code>esphome upload esp32_cam_plugin.yaml --device 192.168.1.42
+esphome upload esp32_cam_plugin.yaml --device esp32-cam-plugin-86384c.local</code></pre>
+          لكل لوحة اسمها الخاص: <code>esp32-cam-plugin-</code> + آخر عنوان MAC الخاص بها؛ انقر مفتاحًا فتعرضه الشاشة.</li>
       </ol>
       <p>يحدّد ملف YAML الإعداد <code>esp32: toolchain: platformio</code>. بدونه يبني ESPHome 2026 بسلسلة ESP-IDF الأصلية؛ اقرأ <a href="#traps">الفخاخ</a> قبل التبديل بينهما.</p>
 
       <h2 id="page">صفحة الويب</h2>
-      <p>افتح <code>http://&lt;IP&gt;</code>. الصفحة تأتي من <code>oi.esphome.io</code>، فيحتاج الهاتف أو الحاسوب إلى الإنترنت؛ أما العرض ثلاثي الأبعاد وDrive pad فمخزّنان في اللوحة.</p>
+      <p>افتح <code>http://&lt;IP&gt;</code> أو <code>http://esp32-cam-plugin-xxxxxx.local</code>. الصفحة كلها مخزّنة في اللوحة (<code>web_server: local: true</code>)، فتعمل على موجّه الفصل دون إنترنت. زر <strong>❓ Help</strong> (أسفل اليسار) يشرح كل خيار بجملة واحدة، مجموعة بعد مجموعة، مع مربع بحث وعلامة ⚠️ حيث تدور العجلات (بالإنجليزية).</p>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-webpage.jpg"><img src="cam-plugin-v5-webpage.jpg" alt="أعلى صفحة الويب للوحة مع العرض ثلاثي الأبعاد" width="800" height="600" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">أعلى الصفحة: العرض ثلاثي الأبعاد (Top / Bottom يقلب اللوحة، انقر للتكبير)، العنوان، وزر Drive pad.</div></div>
       <table class="wikitable">
         <tr><th>المجموعة</th><th>محتواها</th></tr>
         <tr><td>&#128663; Drive</td><td>Forward / Back / Left / Right (كلّ منها يقود مدة <em>Drive timeout</em>، ثانية واحدة)، Stop، Dance، Speed، سرعات جاهزة، Drive X / Drive Y، إيقاف المصدّ</td></tr>
-        <tr><td>&#127918; Demo</td><td>Demo mode، عتبة كلب الحراسة وإنذاراته، الحركة ومستوى الضوء، العيون / المعاينة على الشاشة، Peekaboo، Photo booth، Production test</td></tr>
+        <tr><td>🧪 Lab</td><td>Lab mode: <a href="#lab">أوضاع العلوم والرياضيات</a></td></tr>
+        <tr><td>&#127918; Demos &middot; 👀 Eyes</td><td>Demo mode، Start in، لون الخط، عتبة كلب الحراسة وإنذاراته، Photo booth؛ العيون على الشاشة، المزاج، تتبّع الحركة، المرآة، Peekaboo</td></tr>
         <tr><td>&#128034; Turtle &middot; &#128225; Morse &middot; &#128336; Clock</td><td>مربّع البرنامج والأمثلة؛ المفتاح والنص المراد إرساله والسرعة؛ الساعة وضوء الليل</td></tr>
         <tr><td>&#127752; Lights &middot; &#128161; LED bar</td><td>ألوان الحالة، ألوان جاهزة، 8 تأثيرات، المصباح الأمامي؛ وضع شريط LED (12 حركة)، الخطوة، إضاءة / إطفاء الكل</td></tr>
-        <tr><td>&#129520; Test &middot; &#128247; Camera &middot; &#9881;&#65039; Settings &middot; &#10084;&#65039; Health</td><td>زر لكل جزء؛ قلب / مرآة / إعادة التهيئة؛ مهلة القيادة؛ RSSI، مدة التشغيل، الحرارة، IP</td></tr>
+        <tr><td>&#129520; Test &middot; &#128247; Camera &middot; &#9881;&#65039; Settings &middot; &#10084;&#65039; Health</td><td>زر لكل جزء واختبار الإنتاج؛ قلب / مرآة / إعادة التهيئة، المعاينة على الشاشة، مستوى الضوء، الحركة؛ مهلة القيادة؛ RSSI، مدة التشغيل، الحرارة، IP</td></tr>
         <tr><td>&#128294; Single LEDs</td><td>الـ16 LED واحدة واحدة (وضع <em>Manual</em> للشريط)</td></tr>
       </table>
       <p>الأوامر نفسها تجيب على طلبات REST. يعنونها ESPHome 2026 <strong>باسمها</strong> مرمّزًا للرابط، ويريد جسمًا فارغًا في POST:</p>
@@ -244,6 +258,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
 
       <h2 id="tests">اختبار اللوحة واختبار الإنتاج</h2>
       <p>عند التشغيل تصفر اللوحة، وتُظهر الأحمر / الأخضر / الأزرق / الأبيض على أضواء RGB، وتمرّر الضوء على الـ16 LED. ثم يمرّ <code>./launch.sh test</code> على قائمة تحقّق ويضغط أزرار &#129520; Test: تتابع LED، ألوان RGB، صفارة ولحن، تسلسل المحرّكات (كل عجلة وحدها ثم الاثنتان).</p>
+      <p><strong>المفتاح:</strong> النقرة تصفّر وتعدّ وتعرض عنوان اللوحة على الشاشة 5&nbsp;ثوانٍ؛ الضغط من 1 إلى 2.5&nbsp;ثانية يشغّل الفحص الذاتي (الأضواء)؛ والضغط من 3 إلى 10&nbsp;ثوانٍ يشغّل اختبار الإنتاج، <strong>وتدور العجلات</strong>.</p>
       <p><strong>اختبار الإنتاج</strong> (زر، أو القائمة 13، أو الضغط على مفتاح من 3 إلى 10&nbsp;ثوانٍ) مخصّص لدفعة من اللوحات المجمّعة حديثًا. يجري ثمانية فحوص آلية ثم خطوة مرئية لكل جزء، ويعرض النتيجة على الشاشة وفي <em>Production test result</em>:</p>
       <table class="wikitable">
         <tr><th>الفحص</th><th>ينجح إذا</th></tr>
@@ -254,6 +269,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>Wi-Fi، الحرارة</td><td>متصل وفوق &minus;80&nbsp;dBm؛ الشريحة تحت 75&nbsp;&deg;C</td></tr>
         <tr><td>مرئي</td><td>شريط LED مضاء، ألوان RGB، صفارة، العجلة اليسرى، العجلة اليمنى</td></tr>
       </table>
+      <p><strong>Stop</strong> يوقف اختبار الإنتاج فورًا، وتصبح النتيجة «stopped».</p>
 
       <h2 id="battery">اختبار مدة البطارية (الحمل الأقصى)</h2>
       <p>كم تصمد اللوحة من الشحن الكامل حتى الانطفاء، تحت أثقل حمل لها؟ لا تستطيع اللوحة قياس البطارية: لا يقرأ أي طرف في ESP32 جهدها (كل الأطراف مستعملة)، وأضواء الشحن في TP4056 غير موصولة به. لذا يقيس البرنامج الشيء الوحيد الممكن &mdash; <strong>كم يبقى حيًّا</strong> &mdash; تحت حمل تختاره أنت.</p>
@@ -278,11 +294,11 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <li>ارفع الروبوت، واضبط <em>Speed</em>، ثم شغّل <code>./launch.sh battery</code>. أبقِ الحاسوب مستيقظًا.</li>
         <li>حين تنطفئ اللوحة، اشحنها وشغّلها: تعرض الشاشة المدة.</li>
       </ol>
-      <div class="ambox"><strong>اعرف ما الذي تقيسه:</strong> يحتاج المنظّم AP2112K نحو 3.5&nbsp;V في الدخل ليعطي 3.3&nbsp;V ثابتة، لذا ينتهي الاختبار حين تبدأ دفعات Wi-Fi بإعادة تشغيل ESP32، عند نحو 3.4&ndash;3.5&nbsp;V على الخلية &mdash; لا عند 0&nbsp;%. اللوحة <strong>بلا حماية من التفريغ العميق</strong>: استعمل خلية محمية ولا تترك لوحة منطفئة موصولة لساعات. إعادة التشغيل أو التحديث أو التعطّل أثناء الاختبار يُعرف من سبب إعادة الضبط في ESP32 ويُعرض «مقطوعًا»، لا كنتيجة بطارية. ولهذا السبب أُوقفت إعادات التشغيل التلقائية في ESPHome (بعد 15&nbsp;دقيقة بلا عميل Home Assistant أو بلا Wi-Fi). ولمعرفة السعة بالـmAh أيضًا، أضف INA219 على ناقل I&sup2;C (موصل الشاشة) على التوالي مع البطارية؛ يدعمه ESPHome مباشرة.</div>
+      <div class="ambox"><strong>اعرف ما الذي تقيسه:</strong> يحتاج المنظّم AP2112K نحو 3.5&nbsp;V في الدخل ليعطي 3.3&nbsp;V ثابتة، لذا ينتهي الاختبار حين تبدأ دفعات Wi-Fi بإعادة تشغيل ESP32، عند نحو 3.4&ndash;3.5&nbsp;V على الخلية &mdash; لا عند 0&nbsp;%. اللوحة <strong>بلا حماية من التفريغ العميق</strong>: استعمل خلية محمية ولا تترك لوحة منطفئة موصولة لساعات. إعادة التشغيل أو التحديث أو التعطّل أثناء الاختبار يُعرف من سبب إعادة الضبط في ESP32 ويُعرض «مقطوعًا»، لا كنتيجة بطارية. وانخفاض الجهد (brown-out) في أول 5 دقائق سببه تيار بدء المحرّكات لا فراغ البطارية، فيُعرض «brown-out (motors?)». ولهذا السبب أُوقفت إعادات التشغيل التلقائية في ESPHome (بعد 15&nbsp;دقيقة بلا عميل Home Assistant أو بلا Wi-Fi). ولمعرفة السعة بالـmAh أيضًا، أضف INA219 على ناقل I&sup2;C (موصل الشاشة) على التوالي مع البطارية؛ يدعمه ESPHome مباشرة.</div>
       <p>تقدير أولي: المدة &asymp; السعة (mAh) &times; 0.85 &divide; متوسط التيار (mA). خلية 2000&nbsp;mAh عند 250&nbsp;mA تعطي نحو 6.8&nbsp;ساعة؛ ويمكن للمحرّكين أن يضاعفا التيار بسهولة.</p>
 
       <h2 id="demos">العروض التوضيحية</h2>
-      <p>اختر واحدًا في <em>Demo mode</em> (أو القائمة 14). <strong>Stop</strong> يوقف أي عرض، وتبدأ اللوحة دائمًا على <em>Off</em>، وكل خطوة في العرض تغذّي مؤقّت المراقبة للقيادة: إذا تعطّل عرض توقّف المحرّكان من تلقاء نفسيهما. العروض ليست متحكّمًا بها عن بُعد، فانقطاع الاتصال لا يوقفها. في المرة الأولى أبقِ العجلات مرفوعة.</p>
+      <p>اختر واحدًا في <em>Demo mode</em> (أو القائمة 14). <strong>Stop</strong> يوقف أي عرض، و<em>Demo mode</em> لا يُحفظ أبدًا: تبدأ اللوحة دائمًا ساكنة. وكل خطوة في العرض تغذّي مؤقّت المراقبة للقيادة: إذا تعطّل عرض توقّف المحرّكان من تلقاء نفسيهما (ويستمرّ العرض، فلا يُنهي توقّف قصير برنامج السلحفاة أو اختبار البطارية). العروض ليست متحكّمًا بها عن بُعد، فانقطاع الاتصال لا يوقفها. في المرة الأولى أبقِ العجلات مرفوعة.</p>
       <table class="wikitable">
         <tr><th>العرض</th><th>ما يفعله</th><th>كيف يعمل</th></tr>
         <tr><td>&#129302; Explorer</td><td>يقود وحده ويستدير أحيانًا؛ إذا لمس مفتاح صغير شيئًا &larr; يرجع، يستدير، ويكمل</td><td>آلة حالات كل 100&nbsp;ms</td></tr>
@@ -290,7 +306,8 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>&#128680; Guard dog</td><td>ينتظر 5&nbsp;ثوانٍ ثم يراقب؛ حركة &larr; صفّارة إنذار، أضواء شرطة، &laquo;INTRUDER!&raquo;، اندفاعة</td><td>قفزات حجم صور JPEG = حركة</td></tr>
         <tr><td>&#128075; Follow</td><td>يستدير نحو يد تتحرك أمام الكاميرا</td><td>فروق الصور على شبكة 32&times;16</td></tr>
         <tr><td>&#128034; Turtle</td><td>يقود البرنامج المكتوب في الصفحة</td><td><a href="#turtle">انظر أدناه</a></td></tr>
-        <tr><td>&#129354; Sumo</td><td>عدّ تنازلي بثلاث صفارات، جولة 60&nbsp;ثانية: يدور ويندفع، ويدفع بقوة 100&nbsp;% ما دام مفتاح صغير يلمس الروبوت الآخر</td><td>تُعاد السرعة بعد الجولة</td></tr>
+        <tr><td>&#129354; Sumo</td><td>عدّ تنازلي بثلاث صفارات، جولة 60&nbsp;ثانية: يدور ويندفع، ويدفع بقوة 100&nbsp;% ما دام مفتاح صغير يلمس الروبوت الآخر</td><td>لا تُحفظ الـ100&nbsp;% أبدًا: لا تترك إعادة الضبط شريط Speed عندها</td></tr>
+        <tr><td>🛣️ Line follower</td><td>يتبع خطًا من الشريط اللاصق على الأرض، أبطأ في المنعطفات؛ إذا فقده توقّف ثم استدار نحو آخر مكان رآه فيه. <em>Line follower: white line</em> لشريط أبيض على أرض داكنة</td><td>الصفوف السفلية من صورة الكاميرا (الأرض أمامه): الأعمدة الأغمق (أو الأفتح)، نحو 8 مرات في الثانية</td></tr>
         <tr><td>&#128064; العيون</td><td>عينا روبوت على الشاشة (<a href="#oled">أدناه</a>) تنظران إلى يدك أو إلى حيث تتجه العجلات</td><td>تُرسم كل 160&nbsp;ms</td></tr>
         <tr><td>&#128584; Peekaboo (الاختباء)</td><td>غطِّ الكاميرا: تُغمض العينان؛ اكشفها: مفاجأة، ضحكة صغيرة، عينان سعيدتان</td><td>مستوى الضوء مقارنةً بمتوسط بطيء</td></tr>
         <tr><td>&#128248; Photo booth</td><td>3-2-1 على الشاشة وشريط LED، وميض، وتبقى الصورة على الشاشة</td><td>أول صورة بعد الوميض، بتنقيط</td></tr>
@@ -299,6 +316,22 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>&#9889; Max power</td><td>اختبار البطارية: كل الأحمال تعمل حتى تنفد البطارية (<a href="#battery">أدناه</a>)</td><td>تُحفظ المدة في الذاكرة الوميضية كل دقيقة</td></tr>
       </table>
       <p>إذا نظرت العينان بعيدًا عن يدك فعّل <em>Eyes mirror</em>؛ وإذا استدار Follow في الاتجاه الخطأ فعّل <em>Cam horizontal mirror</em>.</p>
+      <p><strong>Start in</strong> (يُحفظ) يختار عرضًا يبدأ وحده عند تشغيل اللوحة، فيعمل روبوت الورشة دون هاتف: عدّ تنازلي 5&nbsp;ثوانٍ مع صفارات على الشاشة، تلغيه نقرة على المفتاح أو Stop أو أمر قيادة. لا يبدأ إلا بعد تشغيل حقيقي، أبدًا بعد انخفاض جهد أو تعطّل أو تحديث (فلا حلقة إعادات تشغيل)، ولا يعرض Max power أبدًا.</p>
+
+      <h2 id="lab">🧪 المختبر: أوضاع العلوم والرياضيات</h2>
+      <p>اختر واحدًا في <em>Lab mode</em> (مجموعة 🧪 Lab). لا تحرّك الروبوت، فتعمل على طاولة، وأثناء القيادة أيضًا. يأخذ المختبر الشاشة (بعد Max power ومورس)، وشريط LED، ولثلاثة منها أضواء RGB. وفي بعض الأوضاع تكون النقرة على المفتاح جزءًا من اللعبة.</p>
+      <table class="wikitable">
+        <tr><th>الوضع</th><th>ماذا يفعل</th><th>الفكرة</th></tr>
+        <tr><td>🎵 Theremin</td><td>حرّك يدك فوق الكاميرا فيعزف الطنّان: أفتح = أعلى. تعرض الشاشة النغمة وترددها، ويتبعها شريط LED ولون RGB. النقرة = تشغيل/إيقاف الصوت</td><td>الكاميرا حسّاسًا للضوء؛ سلّم خماسي على 3 أوكتافات، فيبدو دائمًا متناغمًا</td></tr>
+        <tr><td>🦎 Chameleon</td><td>تنسخ أضواء RGB اللون المعروض أمام الكاميرا؛ وتسمّيه الشاشة وتعرض R وG وB</td><td>متوسط لون وسط الصورة</td></tr>
+        <tr><td>📈 Light logger</td><td>رسم بياني لمستوى الضوء يمرّ على الشاشة، مع أدناه وأعلاه</td><td>مسجّل بيانات: جرّب مصباحًا، يدًا، شروق الشمس</td></tr>
+        <tr><td>📡 Wi-Fi hunt</td><td>إشارة Wi-Fi على شريط LED، من الأحمر (بارد) إلى الأخضر (ساخن)، مع صفارات كعدّاد غايغر: قُد الروبوت لتجد الموجّه. النقرة = تشغيل/إيقاف الصفارات</td><td>قوة الإشارة اللاسلكية بالـdBm</td></tr>
+        <tr><td>⏰ Binary clock</td><td>الساعات على الأضواء الصفراء والدقائق على الخضراء؛ والشاشة تشرح (<code>h 01101 = 13</code>)</td><td>قراءة النظام الثنائي</td></tr>
+        <tr><td>🔢 Binary quiz</td><td>تعرض الأضواء الصفراء عددًا بالنظام الثنائي: انقر بعدده. ثلاث إجابات صحيحة متتالية تضيف خانة، حتى 8</td><td>العدّ بالنظام الثنائي</td></tr>
+        <tr><td>🧬 Game of Life</td><td>لعبة الحياة لكونواي على الشاشة 128&times;64، تبدأ من صورة الكاميرا، وتعيد البدء حين تموت أو تستقرّ. النقرة = صورة جديدة</td><td>قواعد بسيطة، حياة معقّدة</td></tr>
+        <tr><td>🔳 QR code</td><td>امسحه بالهاتف لفتح صفحة اللوحة &mdash; أو، دون Wi-Fi، للانضمام إلى نقطة الاتصال</td><td>مرسوم داكنًا على فاتح كما تتوقّع الهواتف</td></tr>
+      </table>
+      <p>الأدوات التي وراءها (النظام الثنائي، خطوة لعبة الحياة، كاشف الخط، النغمات، شريط Wi-Fi) في <code>demo_logic.h</code>، بلا شيفرة ESP32، وتُفحص على الحاسوب: <code>./launch.sh pctest</code> يشغّل 149 اختبارًا في ثوانٍ. ويشغّلها GitHub، مع <code>esphome config</code>، عند كل دفع.</p>
 
       <h2 id="turtle">السلحفاة: لغة قيادة صغيرة</h2>
       <p>اكتب برنامجًا في <em>Turtle program</em> واضغط <em>Turtle: run</em>. تفصل الأوامر مسافات أو فواصل أو أسطر جديدة؛ ويمكن لصق الرقم بالأمر (<code>F50</code>) أو فصله (<code>F 50</code>).</p>
@@ -307,8 +340,8 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td><code>F n</code> / <code>B n</code></td><td>تقدّم / ارجع <em>n</em> سم</td></tr>
         <tr><td><code>L n</code> / <code>R n</code></td><td>استدر يسارًا / يمينًا <em>n</em> درجة</td></tr>
         <tr><td><code>W n</code></td><td>انتظر <em>n</em> ميلي ثانية</td></tr>
-        <tr><td><code>BEEP</code>، <code>SPEED n</code></td><td>صفارة قصيرة؛ ضبط السرعة (من 20 إلى 100&nbsp;%)</td></tr>
-        <tr><td><code>REPEAT n [ &hellip; ]</code></td><td>كرّر كتلة، ويمكن أن تتداخل الكتل (400 خطوة على الأكثر)</td></tr>
+        <tr><td><code>BEEP</code>، <code>SPEED n</code></td><td>صفارة قصيرة؛ القيادة بـ <em>n</em>&nbsp;% (من 20 إلى 100) لبقية البرنامج &mdash; لا يُمسّ شريط Speed المحفوظ، وتُطال الحركات لتبقى المسافات صحيحة</td></tr>
+        <tr><td><code>REPEAT n [ &hellip; ]</code></td><td>كرّر كتلة <em>n</em> مرة (من 1 إلى 400)، ويمكن أن تتداخل الكتل (400 خطوة على الأكثر)</td></tr>
       </table>
       <pre dir="ltr"><code>REPEAT 4 [F30 R90]                     square
 REPEAT 5 [F40 R144]                    star
@@ -320,8 +353,11 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <ul>
         <li><strong>OLED eyes</strong>: عينان ترمشان (مرتين أحيانًا، وغمزة أحيانًا)، وتلتفتان، وتنظران إلى حيث تتجه العجلات أو إلى ما يتحرك، بسبعة أمزجة. <em>Eyes mood</em> = Auto يختار: غاضبتان عند الإنذار أو في السومو، عاشقتان للفراشة، سعيدتان في الاستكشاف، متفاجئتان عند الاصطدام، ناعستان بعد 90&nbsp;ثانية بلا لعب. ومع تشغيل الساعة: 5&nbsp;ثوانٍ للساعة كل 20&nbsp;ثانية.</li>
         <li><strong>OLED viewfinder</strong>: صورة الكاميرا بنحو 4 صور في الثانية، مع تباين تلقائي وتنقيط Floyd&ndash;Steinberg.</li>
-        <li><strong>Morse</strong>: الحروف المدخلة أو المرسلة.</li>
+        <li><strong>Morse</strong>: الحروف المدخلة أو المرسلة؛ ويعرض السطر الأخير عنوان IP مرة كل 4&nbsp;ثوانٍ بالتناوب.</li>
+        <li><strong>🧪 Lab</strong>: صفحة وضع المختبر.</li>
       </ul>
+      <p>مهما كان على الشاشة، <strong>تعرض نقرة على المفتاح العنوان 5&nbsp;ثوانٍ</strong> (ويظهر 10&nbsp;ثوانٍ عند كل اتصال Wi-Fi). ودون Wi-Fi تعرض الصفحة بدلًا منه نقطة اتصال اللوحة: <code>esp32-cam-plugin-xxxxxx fallback</code> و192.168.4.1 وكلمة مرورها (أو «open»).</p>
+      <p><strong>شاشة التحديث:</strong> أثناء التحديث عبر Wi-Fi تتوقّف العجلات والعروض، وتعرض الشاشة «Updating firmware» ونسبة مئوية وشريط تقدّم، ويمتلئ شريط LED؛ ثم «Update OK, Restarting…» (أو «Update FAILED, old firmware kept»)، وبعد إعادة التشغيل «Updated, built &lt;التاريخ والوقت&gt;» 5&nbsp;ثوانٍ. وزر Restart يعرض أيضًا «Restarting…».</p>
       <div class="diagram" style="text-align:center"><a href="cam-plugin-v5-eyes.png"><img src="cam-plugin-v5-eyes.png" alt="الأمزجة السبعة للعينين" width="1216" height="712" style="max-width:100%;height:auto;display:block;margin:0 auto"></a><div style="font-size:0.85rem;color:#54595d;margin-top:8px">أمزجة العينين، مرسومة بالأشكال نفسها التي يستعملها البرنامج (معاينة على الحاسوب).</div></div>
 
       <h2 id="traps">فخاخ صادفناها</h2>
@@ -345,10 +381,15 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
         <li><code>light.turn_on</code> يرفض <code>effect</code> و<code>transition_length</code> معًا.</li>
         <li><code>millis()</code> ماكرو في الشيفرة المولّدة: في ملف ترويسة مضمّن اكتب <code>millis()</code> لا <code>esphome::millis()</code>.</li>
         <li>حالة المفاتيح المحفوظة تبقى بعد إعادة التشغيل، لكن لا تبقى بعد تحديث البرنامج.</li>
+        <li>في lambda تصبح <code>id(x).f()</code> هي <code>x-&gt;f()</code>، لكن <code>id(x)</code> وحدها مؤشّر أصلًا: اكتب <code>id(qr)</code> لا <code>&amp;id(qr)</code>.</li>
+        <li>خطافات OTA (<code>on_begin</code>، <code>on_progress</code>&hellip;) تعمل داخل الحلقة الرئيسية، التي لا تفعل شيئًا آخر أثناء الرفع: ارسم الشاشة واكتب الأضواء منها مباشرة.</li>
       </ul>
 
       <h3>تغيير سلسلة الأدوات يمسح PlatformIO</h3>
-      <p>الانتقال من سلسلة ESP-IDF الأصلية إلى <code>toolchain: platformio</code> جعل ESPHome يحذف <code>~/.platformio/packages</code> و<code>platforms</code> و<code>.cache</code>، ولكل مشاريع PlatformIO الأخرى على الحاسوب أيضًا. تُنزَّل من جديد عند بنائها التالي.</p>
+      <p>الانتقال من سلسلة ESP-IDF الأصلية إلى <code>toolchain: platformio</code> جعل ESPHome يحذف <code>~/.platformio/packages</code> و<code>platforms</code> و<code>.cache</code>، ولكل مشاريع PlatformIO الأخرى على الحاسوب أيضًا. تُنزَّل من جديد عند بنائها التالي. صار <code>launch.sh</code> يضبط <code>PLATFORMIO_CORE_DIR=~/.platformio-esphome</code>، فيكون لـ ESPHome مجلده الخاص.</p>
+
+      <h3>ESPHome 2026.7 يحتاج Python 3.12</h3>
+      <p>مع Python 3.10 أو 3.11 يجيب <code>pip install esphome==2026.7.3</code> بـ «no matching distribution»: الإصدارات الحديثة مخفية ببساطة. استعمل Python 3.12 أو أحدث، أو <code>uv venv --python 3.12</code> الذي ينزّل واحدًا لهذا المجلد فقط.</p>
 
       <h3>المحرّك A كان يدور بالعكس</h3>
       <p>Forward كان يستدير يسارًا، وLeft كان يتقدّم: المحرّك A (J1) موصول بالعكس. <code>invert_left: "true"</code> أعلى ملف YAML يصحّح ذلك دون لمس الأسلاك.</p>
@@ -361,7 +402,9 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <h3>تحذيرات &laquo;took a long time for an operation&raquo;</h3>
       <p>غالبًا من الشاشة: الصورة الكاملة تستغرق نحو 100&nbsp;ms على ناقل 100&nbsp;kHz. لا ضرر منها؛ ESPHome لا ينبّه إلا عندما تحطّم المدة رقمًا قياسيًا.</p>
       <h3>انتهاء مهلة التحميل</h3>
-      <p>اللوحة مطفأة، أو تعيد التشغيل، أو تغيّر عنوانها: اقرأه في الصفحة الأولى من الشاشة. ظهور نقطة الاتصال الاحتياطية <code>esp32-cam-plugin fallback</code> يعني أن كلمة مرور Wi-Fi خاطئة أو أن الشبكة 5&nbsp;GHz فقط.</p>
+      <p>اللوحة مطفأة، أو تعيد التشغيل، أو تغيّر عنوانها: انقر مفتاحًا واقرأه على الشاشة، أو شغّل <code>./launch.sh boards</code>. ظهور نقطة الاتصال الاحتياطية <code>esp32-cam-plugin-xxxxxx fallback</code> يعني أن كلمة مرور Wi-Fi خاطئة أو أن الشبكة 5&nbsp;GHz فقط. وإن رُفض التحديث بسبب كلمة المرور: استعمل <code>secrets.yaml</code> الذي حُمّلت به اللوحة.</p>
+      <h3><code>esp32-cam-plugin.local</code> لم يعد يجيب</h3>
+      <p>منذ 30 نوفمبر 2026 صار اسم كل لوحة <code>esp32-cam-plugin-xxxxxx.local</code>، كي لا تشترك قاعة من الروبوتات في اسم واحد. تعرض الشاشة الاسم كاملًا. وقد يفوّت mDNS في ESP32 سؤالًا: أعد المحاولة، أو استعمل عنوان IP.</p>
 
       <hr>
       <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome (v4)</a> &middot; <a href="cam-robot-esphome-ar.html">روبوت ESP32-CAM v2 &mdash; برنامج ESPHome</a> &middot; <a href="cam-robot-ar.html">روبوت ESP32-CAM</a></p>

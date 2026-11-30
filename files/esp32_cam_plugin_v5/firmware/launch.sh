@@ -4,7 +4,7 @@
 #   ./launch.sh            show the menu
 #   ./launch.sh <step>     run one step directly, for example: ./launch.sh compile
 #
-# Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery help
+# Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery pctest boards help
 #
 # Every command is printed (after a ▶) before it runs, so you can see
 # exactly what the computer is doing.
@@ -17,7 +17,7 @@ YAML="esp32_cam_plugin.yaml"
 NAME="esp32-cam-plugin"
 ESPHOME_VERSION="${ESPHOME_VERSION:-2026.7.3}"
 VENV="$HOME/esphome-venv"
-BOARD="${BOARD_IP:-${ROBOT_IP:-$NAME.local}}"   # board address, change it with BOARD_IP=192.168.1.42
+BOARD="${BOARD_IP:-${ROBOT_IP:-}}"   # board address (IP or esp32-cam-plugin-xxxxxx), or BOARD_IP=192.168.1.42
 PORT="${PORT:-}"
 
 # ---------------------------------------------------------------- Colours
@@ -92,7 +92,9 @@ if [ "$WINDOWS" = 1 ]; then
 
   try_py() {   # try_py <command...>: keep it if it is a Windows Python
     local plat
-    plat="$("$@" -c 'import sysconfig; print(sysconfig.get_platform())' 2>/dev/null | tr -d '\r')"
+    # Windows Python 3.12+ only (ESPHome 2026.7 needs 3.12)
+    plat="$("$@" -c 'import sys, sysconfig; print(sysconfig.get_platform() if sys.version_info >= (3, 12) else "old")' 2>/dev/null | tr -d '\r')"
+    [ "$plat" = old ] && return 1
     case "$plat" in
       win-*) PY=("$@"); return 0 ;;
       ?*)    MSYS_PY="$1" ;;
@@ -102,7 +104,7 @@ if [ "$WINDOWS" = 1 ]; then
   # 1. on the PATH (Git Bash usually has these)
   for c in py python python3; do
     command -v "$c" >/dev/null 2>&1 || continue
-    if [ "$c" = py ]; then try_py py -3 && break; else try_py "$c" && break; fi
+    if [ "$c" = py ]; then try_py py -3.12 && break; else try_py "$c" && break; fi
   done
   # 2. the usual python.org install folders (MSYS2 shells don't see them)
   if [ ${#PY[@]} -eq 0 ]; then
@@ -115,10 +117,23 @@ if [ "$WINDOWS" = 1 ]; then
     done
   fi
 else
-  for c in python3 python; do
-    if command -v "$c" >/dev/null 2>&1; then PY=("$c"); break; fi
+  # ESPHome 2026.7 needs Python 3.12 or newer: take the newest one installed
+  for c in python3.14 python3.13 python3.12 python3 python; do
+    command -v "$c" >/dev/null 2>&1 || continue
+    if "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' 2>/dev/null; then
+      PY=("$c"); break
+    fi
+    [ -z "$MSYS_PY" ] && MSYS_PY="$c"      # remember an older one, for the help text
   done
 fi
+# No Python 3.12+ here: uv (https://docs.astral.sh/uv/) can fetch one just for ESPHome
+UV="$(command -v uv 2>/dev/null || { [ -x "$HOME/.local/bin/uv" ] && echo "$HOME/.local/bin/uv"; })"
+
+# PlatformIO keeps its tools in its own folder, not the shared ~/.platformio:
+# when ESPHome switches toolchain it deletes packages there, for every project.
+if [ "$WINDOWS" = 1 ] && [ -n "$WINHOME" ]; then PIO_HOME_DEFAULT="$WINHOME/.platformio-esphome"
+else PIO_HOME_DEFAULT="$HOME/.platformio-esphome"; fi
+export PLATFORMIO_CORE_DIR="${PLATFORMIO_CORE_DIR:-$PIO_HOME_DEFAULT}"
 
 # The ESPHome folder (venv). On Windows it lives in the Windows user folder,
 # so Git Bash and MSYS2 (which have different home folders) share one copy.
@@ -169,7 +184,9 @@ no_python_help() {
     [ -n "$MSYS_PY" ] && warn "Only MSYS2's Python was found ($MSYS_PY): ESPHome can't build with it"
     info "Install Python from python.org (tick 'Add python.exe to PATH')"
   else
-    info "Run: sudo apt install python3 python3-venv"
+    [ -n "$MSYS_PY" ] && warn "$MSYS_PY is older than Python 3.12, which ESPHome $ESPHOME_VERSION needs"
+    info "Install uv (curl -LsSf https://astral.sh/uv/install.sh | sh): Install then fetches Python 3.12 by itself"
+    info "or install python3.12 and python3.12-venv"
   fi
 }
 
@@ -189,13 +206,44 @@ need_secrets() {
   fi
 }
 
+# The board's keys live next to the Wi-Fi settings in secrets.yaml. Missing ones
+# are made here once, and kept: a new OTA password would lock out every board
+# already flashed (they would need a USB flash again).
+ensure_keys() {
+  [ -s secrets.yaml ] || return 0
+  local py added=""
+  py="$(esphome_python)"
+  [ -n "$(tail -c1 secrets.yaml)" ] && echo >> secrets.yaml     # end with a new line
+  if ! grep -q '^api_key:' secrets.yaml; then
+    echo "api_key: \"$("$py" -c 'import base64, os; print(base64.b64encode(os.urandom(32)).decode())')\"" >> secrets.yaml
+    added+=" api_key"
+  fi
+  if ! grep -q '^ota_password:' secrets.yaml; then
+    echo "ota_password: \"$("$py" -c 'import secrets; print(secrets.token_hex(12))')\"" >> secrets.yaml
+    added+=" ota_password"
+  fi
+  if ! grep -q '^ap_password:' secrets.yaml; then   # easy to type from the OLED: no 0/o, 1/l
+    echo "ap_password: \"$("$py" -c 'import secrets; print("".join(secrets.choice("abcdefghjkmnpqrstuvwxyz23456789") for _ in range(10)))')\"" >> secrets.yaml
+    added+=" ap_password"
+  fi
+  chmod 600 secrets.yaml 2>/dev/null
+  if [ -n "$added" ]; then
+    ok "Made new board keys in secrets.yaml:$added"
+    info "An empty value (\"\") turns a password off: ota_password, ap_password"
+  fi
+  if grep -qE '^ota_password: *"[^"]+"' secrets.yaml; then
+    warn "Keep secrets.yaml safe (not in git): the boards only accept Wi-Fi updates with its ota_password"
+  fi
+}
+
 # Firmware built by PlatformIO, only if newer than every source file: the
-# config, the Wi-Fi settings and the included files (demo.h, drive.js, ...).
+# config and its packages/, the Wi-Fi settings and keys, and the included files
+# (demo.h, demo_logic.h, drive.js, ...).
 firmware_file() {
   local f=".esphome/build/$NAME/.pioenvs/$NAME/firmware.factory.bin" src
   [ -f "$f" ] || f=".esphome/build/$NAME/.pioenvs/$NAME/firmware.bin"
   [ -f "$f" ] || return 1
-  for src in "$YAML" secrets.yaml *.h *.js *.webp; do
+  for src in "$YAML" packages/*.yaml secrets.yaml *.h *.js *.webp; do
     [ -f "$src" ] && [ "$src" -nt "$f" ] && return 1
   done
   echo "$f"
@@ -211,10 +259,76 @@ for p in list_ports.comports():
 EOF
 }
 
-ask_board() {
-  local a
-  read -r -p "${BOLD}${BLUE}  ❓ Board address (shown on the OLED) [$BOARD]: ${OFF}" a
-  [ -n "$a" ] && BOARD="$a"
+# Boards on this network (mDNS): one "name<TAB>ip" line per esp32-cam-plugin-xxxxxx
+find_boards() {
+  "$(esphome_python)" - 2>/dev/null <<'EOF' | tr -d '\r'
+import time
+from zeroconf import ServiceBrowser, Zeroconf
+# 1. collect the names the boards announce, 2. ask each one for its address.
+# An ESP32 often misses an mDNS question, so each board is asked up to 4 times.
+KIND = "_esphomelib._tcp.local."
+names = set()
+class Listener:
+    def add_service(self, zc, kind, name):
+        names.add(name)
+    update_service = add_service
+    def remove_service(self, *args):
+        pass
+zc = Zeroconf()
+ServiceBrowser(zc, KIND, Listener())
+time.sleep(3)
+for name in sorted(names):
+    short = name.split(".")[0]
+    if not short.startswith("esp32-cam-plugin"):
+        continue
+    for attempt in range(4):
+        info = zc.get_service_info(KIND, name, 2500)
+        if info and info.parsed_addresses():
+            print(f"{short}\t{info.parsed_addresses()[0]}")
+            break
+    else:
+        print(f"{short}\t(no answer, try again)")
+zc.close()
+EOF
+}
+
+LAST_BOARD_FILE=".last_board"   # the board used last time (not in git)
+
+ask_board() {   # each board has its own name (esp32-cam-plugin-xxxxxx)
+  local a lines pick
+  if [ -z "$BOARD" ] && [ -s "$LAST_BOARD_FILE" ]; then BOARD="$(cat "$LAST_BOARD_FILE")"; fi
+  if [ -z "$BOARD" ]; then                       # nothing known yet: look on the network
+    info "Looking for boards on the network (3 s)..."
+    mapfile -t lines < <(find_boards)
+    if [ ${#lines[@]} -eq 1 ]; then
+      BOARD="${lines[0]%%$'\t'*}.local"
+    elif [ ${#lines[@]} -gt 1 ]; then
+      info "Several boards found:"
+      select pick in "${lines[@]}"; do [ -n "$pick" ] && break; done
+      BOARD="${pick%%$'\t'*}.local"
+    fi
+  fi
+  while true; do
+    read -r -p "${BOLD}${BLUE}  ❓ Board address: IP or name on the OLED (click a switch), Enter = keep${BOARD:+ [$BOARD]}: ${OFF}" a
+    [ -n "$a" ] && BOARD="$a"
+    [ -n "$BOARD" ] && break
+  done
+  case "$BOARD" in *.*|*:*) ;; *) BOARD="$BOARD.local" ;; esac   # esp32-cam-plugin-a1b2c3 -> .local
+  printf '%s\n' "$BOARD" > "$LAST_BOARD_FILE"
+}
+
+do_boards() {
+  title "🔎 Boards on this network"
+  need_esphome || return 1
+  local lines l
+  mapfile -t lines < <(find_boards)
+  if [ ${#lines[@]} -eq 0 ]; then
+    warn "No board found. Is it on, and on the same Wi-Fi as this computer?"
+    info "Its address is on the OLED: click a switch."
+    return 1
+  fi
+  for l in "${lines[@]}"; do ok "${l%%$'\t'*}.local   ${l#*$'\t'}"; done
+  [ -s "$LAST_BOARD_FILE" ] && info "Last board used: $(cat "$LAST_BOARD_FILE")"
 }
 
 # ---------------------------------------------------------------- Steps
@@ -225,9 +339,12 @@ do_check() {
   printf '%s  OS: %s%s\n' "$DIM" "$(uname -sr)" "$OFF"
   if [ ${#PY[@]} -gt 0 ]; then
     ok "Python found: $("${PY[@]}" -c 'import sys; print("Python %d.%d.%d" % sys.version_info[:3], sys.executable)' 2>&1)"
+  elif [ -n "$UV" ]; then
+    ok "No Python 3.12+, but uv is there: Install fetches one ($UV)"
   else
-    bad "No usable Python 3"; no_python_help; problems=$((problems + 1))
+    bad "No Python 3.12 or newer"; no_python_help; problems=$((problems + 1))
   fi
+  ok "PlatformIO folder: ${PLATFORMIO_CORE_DIR/$HOME/\~} (not the shared ~/.platformio)"
 
   if venv_broken; then
     bad "The ESPHome folder ${VENV/$HOME/\~} is broken (made by another Python). Install can rebuild it"
@@ -276,8 +393,8 @@ do_check() {
 
 do_install() {
   title "📦 Install"
-  if [ ${#PY[@]} -eq 0 ]; then
-    bad "No usable Python 3"
+  if [ ${#PY[@]} -eq 0 ] && [ -z "$UV" ]; then
+    bad "No Python 3.12 or newer"
     no_python_help
     return 1
   fi
@@ -290,7 +407,11 @@ do_install() {
     fi
   fi
   if [ ! -x "$VBIN/python$EXE" ]; then
-    run "${PY[@]}" -m venv "$VENV" || { [ "$WINDOWS" = 1 ] || info "Try: sudo apt install python3-venv"; return 1; }
+    if [ ${#PY[@]} -gt 0 ]; then
+      run "${PY[@]}" -m venv "$VENV" || { [ "$WINDOWS" = 1 ] || info "Try: sudo apt install python3.12-venv"; return 1; }
+    else   # uv downloads Python 3.12 for this folder only
+      run "$UV" venv --seed --python 3.12 "$VENV" || return 1
+    fi
   else
     ok "ESPHome folder already there"
   fi
@@ -319,15 +440,21 @@ do_wifi() {
   ssid="${ssid//\\/\\\\}"; ssid="${ssid//\"/\\\"}"
   pass="${pass//\\/\\\\}"; pass="${pass//\"/\\\"}"
   printf '%s  ▶%s write secrets.yaml (password hidden)%s\n' "$BOLD$YELLOW" "$WHITE" "$OFF"
-  printf 'wifi_ssid: "%s"\nwifi_password: "%s"\n' "$ssid" "$pass" > secrets.yaml
+  # keep everything else in the file (the board keys: a new ota_password would lock out the boards)
+  local rest=""
+  [ -f secrets.yaml ] && rest="$(grep -v -e '^wifi_ssid:' -e '^wifi_password:' secrets.yaml)"
+  { printf 'wifi_ssid: "%s"\nwifi_password: "%s"\n' "$ssid" "$pass"
+    [ -n "$rest" ] && printf '%s\n' "$rest"; } > secrets.yaml
   chmod 600 secrets.yaml 2>/dev/null
   ok "Wi-Fi saved"
+  ensure_keys
 }
 
 do_config() {
   title "🧪 Check config"
   need_esphome || return 1
   need_secrets || return 1
+  ensure_keys
   local log rc
   log="$(mktemp)"
   show_cmd esphome config "$YAML"
@@ -348,6 +475,7 @@ do_compile() {
   title "🛠️  Compile"
   need_esphome || return 1
   need_secrets || return 1
+  ensure_keys
   info "The first time takes 5-15 minutes (PlatformIO downloads its tools). Time for a snack 🍪"
   esp_run compile "$YAML" || return 1
   local bin; bin="$(firmware_file)"
@@ -462,7 +590,8 @@ do_test() {
   printf '   [ ] ⚙️  Motor A forward / back               %s(L9110 U2, IO13/IO2, J1)%s\n' "$DIM" "$OFF"
   printf '   [ ] ⚙️  Motor B forward / back               %s(L9110 U4, IO15/IO14, J2)%s\n' "$DIM" "$OFF"
   printf '   [ ] 📷 Camera http://%s:8080/\n' "$BOARD"
-  printf '   [ ] 🔘 SW1 / SW2 / SW3: click = beep + count, hold 1-5 s = self-test  %s(GPIO0)%s\n' "$DIM" "$OFF"
+  printf '   [ ] 🔘 SW1 / SW2 / SW3: click = beep + IP on the OLED, hold 1-2.5 s = self-test  %s(GPIO0)%s\n' "$DIM" "$OFF"
+  printf '         hold 3-10 s = production test: %sthe wheels turn%s\n' "$YELLOW$BOLD" "$OFF"
   printf '   [ ] 🔋 Charge LEDs D13 red / D15 green      %s(TP4056, hardware only)%s\n\n' "$DIM" "$OFF"
 
   command -v curl >/dev/null 2>&1 || { info "Install curl to run the tests from here, or use the web page (9)."; return 0; }
@@ -589,7 +718,7 @@ do_all() {
 
 do_help() {
   printf 'Usage: %s [step]\n\n' "$0"
-  printf 'Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery\n'
+  printf 'Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery pctest boards\n'
   printf 'Without a step, a menu is shown. Set BOARD_IP to skip typing the address, PORT to pick the USB port.\n'
 }
 
@@ -622,6 +751,7 @@ menu() {
     printf '  %s13%s  🏭 Production test\n'    "$GREEN$BOLD"   "$OFF"
     printf '  %s14%s  🎮 Demo mode\n'          "$YELLOW$BOLD"  "$OFF"
     printf '  %s15%s  🔋 Battery test (max power until power off)\n' "$GREEN$BOLD" "$OFF"
+    printf '  %s16%s  🔎 Find boards on the network\n' "$CYAN$BOLD" "$OFF"
     printf '  %s 0%s  👋 Quit\n\n'             "$WHITE$BOLD"   "$OFF"
     local c
     read -r -p "${BOLD}  Pick a number: ${OFF}" c
@@ -629,7 +759,7 @@ menu() {
       1) do_check ;;   2) do_install ;; 3) do_wifi ;;  4) do_config ;;
       5) do_compile ;; 6) do_usb ;;     7) do_ota ;;   8) do_logs ;;
       9) do_open ;;   10) do_test ;;   11) do_clean ;; 12) do_all ;;
-      13) do_prodtest ;; 14) do_demo ;; 15) do_battery ;;
+      13) do_prodtest ;; 14) do_demo ;; 15) do_battery ;; 16) do_boards ;;
       0|q|Q) printf '\n  👋 Bye! Have fun with your board!\n\n'; exit 0 ;;
       *) bad "Pick a number from the list" ;;
     esac
@@ -654,6 +784,8 @@ case "${1:-}" in
   prodtest) do_prodtest ;;
   demo)    do_demo ;;
   battery) do_battery ;;
+  pctest)  run tests/run.sh ;;
+  boards)  do_boards ;;   # PC tests of demo_logic.h (Turtle, Morse, JPEG size)
   help|-h|--help) do_help ;;
   *) bad "Unknown step: $1"; do_help; exit 1 ;;
 esac

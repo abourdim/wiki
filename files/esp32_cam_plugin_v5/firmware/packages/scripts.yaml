@@ -1,0 +1,573 @@
+# packages/scripts.yaml - Scripts: drive, stop, LEDs, dance, demos, tests, camera recovery, Start in.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+script:
+  - id: drive
+    mode: restart
+    parameters:
+      x: float
+      y: float
+    then:
+      - lambda: |-
+          if (id(start_pending)) id(start_in_cancel).execute();   // someone drives: no auto start
+          id(drive_x) = std::max(-1.0f, std::min(1.0f, x));
+          id(drive_y) = std::max(-1.0f, std::min(1.0f, y));
+          id(last_cmd) = millis();
+          id(link_lost) = false;
+
+  # Stop now and hold the brake (L9110: both inputs high = brake)
+  - id: stop_all
+    mode: restart
+    then:
+      - script.execute: start_in_cancel
+      - lambda: |-
+          if (id(demo_mode) != demo::MODE_OFF) {
+            auto c = id(demo_sel).make_call();
+            c.set_option("Off");
+            c.perform();
+          }
+      - script.stop: dance
+      - script.stop: guard_alarm     # its lunge must not run after Stop
+      - script.stop: motor_test
+      - lambda: |-
+          // Stop ends the production test too (its next step would turn the wheels
+          // again), but not when the test itself calls stop_all at its start
+          if (id(prod_test).is_running() && !id(pt_self_stop)) {
+            id(prod_test).stop();
+            id(pt_running) = false;
+            id(bar_mask) = -1;
+            id(bar_paused) = false;
+            id(oled_hold_until) = 0;
+            id(pt_result).publish_state("stopped");
+          }
+          // a stopped dance / alarm never reaches its own "give back"
+          if (id(dance_leds)) { id(dance_leds) = false; id(leds_give_back).execute(); }
+          if (id(guard_leds)) { id(guard_leds) = false; id(leds_give_back).execute(); }
+          id(drive_x) = 0; id(drive_y) = 0;
+          id(cur_l) = 0;   id(cur_r) = 0;
+          if (id(num_drive_x).state != 0) id(num_drive_x).publish_state(0);
+          if (id(num_drive_y).state != 0) id(num_drive_y).publish_state(0);
+      - fan.turn_off: motor_a
+      - fan.turn_off: motor_b
+      - fan.hbridge.brake: motor_a
+      - fan.hbridge.brake: motor_b
+
+  - id: link_lost_stop
+    mode: restart
+    then:
+      - if:
+          condition:
+            lambda: "return id(demo_mode) == demo::MODE_OFF && (id(drive_x) != 0 || id(drive_y) != 0 || id(cur_l) != 0 || id(cur_r) != 0);"
+          then:
+            - logger.log:
+                level: WARN
+                format: "Link lost while driving: stop"
+            - globals.set: { id: link_lost, value: "true" }
+            - rtttl.play: "lost:d=8,o=5,b=160:g,c"
+      # The demos are not remote controlled: a lost link does not stop them
+      - if:
+          condition:
+            lambda: "return id(demo_mode) == demo::MODE_OFF;"
+          then:
+            - script.execute: stop_all
+
+  # Take the RGB LEDs from the status loop / give them back. Takes can nest
+  # (an alarm during the night light): only the first take saves "Status LEDs
+  # auto", only the last give back restores it. Every take needs one give back.
+  - id: leds_take
+    then:
+      - lambda: |-
+          if (id(leds_owners)++ == 0) id(leds_were_auto) = id(status_auto).state;
+          id(status_auto).publish_state(false);   // take the LEDs without turning them off
+  - id: leds_give_back
+    then:
+      - lambda: |-
+          if (id(leds_owners) > 0) id(leds_owners)--;
+          if (id(leds_owners) > 0) {               // someone still holds them
+            if (id(night_on)) {                    // the night light was underneath: glow again
+              auto c = id(rgb_chain).turn_on();
+              c.set_effect("None"); c.set_rgb(1.0, 0.55, 0.2); c.set_brightness(0.15); c.set_transition_length(1000);
+              c.perform();
+            }
+            return;
+          }
+          if (id(leds_were_auto)) id(status_auto).turn_on();
+          else { auto c = id(rgb_chain).turn_off(); c.perform(); }
+
+  # Wiggle left/right for 3 s with rainbow LEDs. Each step is a normal drive
+  # command, so Speed, the watchdog and Stop all still apply.
+  - id: dance
+    mode: single
+    then:
+      - script.execute: leds_take
+      - globals.set: { id: dance_leds, value: "true" }
+      - light.turn_on: { id: rgb_chain, brightness: 60%, effect: "Rainbow" }
+      - rtttl.play: "dance:d=16,o=6,b=180:c,e,g,e,c,e,g,e"
+      - repeat:
+          count: 6
+          then:
+            - script.execute: { id: drive, x: -1, y: 0 }
+            - delay: 250ms
+            - script.execute: { id: drive, x: 1, y: 0 }
+            - delay: 250ms
+      - script.execute: stop_all      # gives the LEDs back (dance_leds)
+
+  # ------------------------------------------------------------ Start in (power-on demo)
+  - id: start_in_countdown
+    mode: single
+    then:
+      - globals.set: { id: start_pending, value: "true" }
+      - delay: 2s                                   # let the boot tune and self-test begin
+      - repeat:
+          count: 5
+          then:
+            - if:
+                condition:
+                  lambda: "return id(start_pending);"
+                then:
+                  - lambda: |-
+                      // demo name without its emoji (the OLED font has none)
+                      std::string n;
+                      for (const char *p = id(start_in_sel).current_option().c_str(); *p; p++)
+                        if ((unsigned char) *p < 0x80) n += *p;
+                      while (!n.empty() && n.back() == ' ') n.pop_back();
+                      id(test_msg) = n + " in " + to_string(5 - (int) iteration) + " s";
+                      id(oled_hold_until) = millis() + 1500;
+                      id(oled).show_page(id(page_board));
+                      id(oled).update();
+                  - rtttl.play: "cd:d=16,o=6,b=200:c"
+                  - delay: 1s
+      - lambda: |-
+          if (!id(start_pending)) return;           // cancelled
+          id(start_pending) = false;
+          const auto si = id(start_in_sel).active_index();
+          if (!si.has_value() || si.value() == 0) return;
+          ESP_LOGI("start", "Start in: %s", id(start_in_sel).current_option().c_str());
+          auto c = id(demo_sel).make_call();
+          c.set_index(si.value());                  // same order as Demo mode
+          c.perform();
+  - id: start_in_cancel
+    then:
+      - if:
+          condition:
+            lambda: "return id(start_pending);"
+          then:
+            - globals.set: { id: start_pending, value: "false" }
+            - globals.set: { id: test_msg, value: '"Start cancelled"' }
+            - logger.log: "Start in: cancelled"
+            - rtttl.play: "cx:d=8,o=5,b=160:g,c"
+
+  # ------------------------------------------------------------ battery test result
+  - id: bt_result_publish
+    then:
+      - lambda: |-
+          if (id(bt_last) < 0) { id(bt_result).publish_state("none yet"); return; }
+          char b[112];
+          snprintf(b, sizeof(b), "%d h %02d min (%s)", id(bt_last) / 60, id(bt_last) % 60,
+                   id(bt_last_how) == 0 ? "until power off" : id(bt_last_how) == 1 ? "stopped by hand"
+                   : id(bt_last_how) == 3 ? "brown-out in the first minutes: motor surge, not a battery result"
+                                          : "interrupted by a restart: not a battery result");
+          id(bt_result).publish_state(b);
+
+  # ------------------------------------------------------------ switch click
+  - id: sw_click_action
+    then:
+      - lambda: |-
+          id(sw_count) += 1;
+          id(sw_clicks).publish_state(id(sw_count));
+          id(test_msg) = "Switch click #" + to_string(id(sw_count));
+      - rtttl.play: "click:d=32,o=7,b=200:c"
+      # Show the address for 5 s whatever owns the OLED (eyes, viewfinder, clock,
+      # max power, a demo): the hold makes every page loop wait. Not during the
+      # photo booth, whose countdown and photo need the screen.
+      - lambda: |-
+          if (id(photo_booth_run).is_running()) return;
+          // Lab modes where the click is an input (no address page then)
+          switch (id(lab_mode)) {
+            case demo::LAB_BINARY_QUIZ:
+              id(quiz_clicks)++;
+              id(quiz_click_ms) = millis();
+              id(oled).update();
+              return;
+            case demo::LAB_LIFE:
+              id(life_seeded) = false;                  // start again from the camera
+              return;
+            case demo::LAB_THEREMIN:
+            case demo::LAB_WIFI_HUNT:
+              id(lab_mute) = !id(lab_mute);
+              if (id(lab_mute)) demo::tone(id(buzzer_out), 0);
+              id(lab_note) = -1;                        // the theremin plays again at once
+              return;
+            default:
+              break;
+          }
+          id(oled_hold_until) = millis() + 5000;
+          id(oled).show_page(id(page_network));
+          id(oled).update();
+
+  # ------------------------------------------------------------ Morse send
+  - id: morse_send
+    then:
+      - lambda: |-
+          const bool was_sending = demo::morse::sending_index >= 0;
+          demo::morse::prepare(id(morse_tx).state);
+          if (demo::morse::beats.empty()) {
+            if (was_sending) {                       // nothing left to send: end the old one
+              demo::tone(id(buzzer_out), 0);
+              demo::morse::sending_index = -1;
+              id(morse_dirty) = true;
+              id(leds_give_back).execute();
+            }
+            return;
+          }
+          if (!was_sending) id(leds_take).execute();  // pressed again while sending: keep the one take
+          demo::morse::sending_index = 0;
+          demo::morse::beat_end = millis() + 300;
+          id(morse_dirty) = true;
+
+  # ------------------------------------------------------------ demos
+  - id: guard_alarm
+    mode: single
+    then:
+      - lambda: |-
+          id(guard_count)++;
+          id(test_msg) = "INTRUDER! #" + to_string(id(guard_count));
+          id(guard_alarms).publish_state(id(guard_count));
+          if (!id(eyes_switch).state) {            // with eyes on, they get angry instead
+            id(oled_hold_until) = millis() + 6000;
+            id(oled).show_page(id(page_board));
+          } else {
+            id(oled_hold_until) = 0;
+          }
+      - component.update: oled
+      - script.execute: leds_take
+      - globals.set: { id: guard_leds, value: "true" }
+      - light.turn_on: { id: rgb_chain, brightness: 100%, effect: "Police" }
+      - rtttl.play: "siren:d=8,o=6,b=180:c,g5,c,g5,c,g5,c,g5"
+      - script.execute: { id: drive, x: 0, y: 1 }      # lunge forward and back
+      - delay: 200ms
+      - script.execute: { id: drive, x: 0, y: -1 }
+      - delay: 200ms
+      - script.execute: { id: drive, x: 0, y: 0 }
+      - delay: 4s
+      - globals.set: { id: guard_leds, value: "false" }
+      - script.execute: leds_give_back
+      - lambda: |-
+          demo::motion_avg = 0;     // the lunge moved the camera: learn the scene again
+          demo::motion_score = 0;
+      - globals.set: { id: test_msg, value: '"Guard: watching"' }
+
+  # Production test: automatic checks, then one visible step per part.
+  # Result on the OLED (page held 60 s) and in the "Production test" sensor.
+  - id: prod_test
+    mode: single
+    then:
+      - globals.set: { id: pt_self_stop, value: "true" }
+      - script.execute: stop_all         # clear the decks (does not stop this test)
+      - globals.set: { id: pt_self_stop, value: "false" }
+      - globals.set: { id: pt_running, value: "true" }
+      - lambda: |-
+          id(pt_lines) = {"PRODUCTION TEST", "checking...", "", ""};
+          id(oled_hold_until) = millis() + 60000;
+          id(pt_result).publish_state("running");
+      - display.page.show: page_test
+      - component.update: oled
+      - delay: 1500ms                                   # let camera frames arrive
+      - lambda: |-
+          int pass = 0, total = 0;
+          std::string fails;
+          auto chk = [&](bool ok, const char *name) -> const char * {
+            total++;
+            if (ok) pass++;
+            else { if (!fails.empty()) fails += ", "; fails += name; }
+            return ok ? "+" : "x";
+          };
+          auto probe = [](uint8_t a) { return id(bus_main).write(a, nullptr, 0) == i2c::ERROR_OK; };
+          const char *y = chk(probe(0x38), "PCF 0x38");
+          const char *g = chk(probe(0x39), "PCF 0x39");
+          const char *o = chk(probe(0x3C), "OLED 0x3C");
+          const char *c = chk(!id(cam).is_failed() && millis() - id(last_frame_ms) < 3000, "camera");
+          const char *ps = chk(heap_caps_get_total_size(MALLOC_CAP_SPIRAM) >= 2 * 1024 * 1024, "PSRAM");
+          const char *lx = chk(demo::light_level() >= 0, "light meter");
+          const char *w = chk(wifi::global_wifi_component->is_connected() && id(rssi).state > -80, "Wi-Fi");
+          const char *t = chk(id(chip_temp).state < 75, "temperature");
+          char b[40];
+          snprintf(b, sizeof(b), "I2C 38%s 39%s 3C%s", y, g, o);           id(pt_lines)[0] = b;
+          snprintf(b, sizeof(b), "Cam%s PSRAM%s Lux%s", c, ps, lx);       id(pt_lines)[1] = b;
+          snprintf(b, sizeof(b), "WiFi%s %d Temp%s", w, (int) id(rssi).state, t);   id(pt_lines)[2] = b;
+          snprintf(b, sizeof(b), "%s %d/%d  look...", pass == total ? "PASS" : "FAIL", pass, total);
+          id(pt_lines)[3] = b;
+          id(pt_auto) = std::string(pass == total ? "PASS" : "FAIL") + " " + to_string(pass) + "/" +
+                        to_string(total) + (fails.empty() ? "" : ": " + fails);
+          ESP_LOGW("prodtest", "Automatic checks: %s", id(pt_auto).c_str());
+      - globals.set: { id: pt_running, value: "false" }
+      - component.update: oled
+      # Visible checks: LED bar, RGB, buzzer, each motor
+      - globals.set: { id: bar_paused, value: "true" }
+      - lambda: |-
+          for (auto *l : id(bar_y)) { auto c = l->turn_on(); c.perform(); }
+          for (auto *l : id(bar_g)) { auto c = l->turn_on(); c.perform(); }
+      - delay: 1s
+      - lambda: |-
+          for (auto *l : id(bar_y)) { auto c = l->turn_off(); c.perform(); }
+          for (auto *l : id(bar_g)) { auto c = l->turn_off(); c.perform(); }
+      - script.execute: rgb_test
+      - script.wait: rgb_test
+      - rtttl.play: "pt:d=16,o=6,b=200:c,e,g"
+      - delay: 600ms
+      - script.execute: { id: drive, x: 0.5, y: 0.5 }  # left wheel only
+      - delay: 600ms
+      - script.execute: { id: drive, x: -0.5, y: 0.5 } # right wheel only
+      - delay: 600ms
+      - script.execute: { id: drive, x: 0, y: 0 }
+      - lambda: |-
+          id(bar_mask) = -1;
+          id(bar_paused) = false;
+          bool ok = id(pt_auto).rfind("PASS", 0) == 0;
+          id(pt_lines)[3] = ok ? "== PASS ==" : "== FAIL ==";
+          id(pt_result).publish_state(id(pt_auto));
+      - component.update: oled
+      - if:
+          condition:
+            lambda: 'return id(pt_auto).rfind("PASS", 0) == 0;'
+          then:
+            - rtttl.play: "pass:d=8,o=6,b=180:c,e,g,c7"
+          else:
+            - rtttl.play: "fail:d=4,o=4,b=120:g,c"
+
+  # Photo booth: 3-2-1 on the LED bar, OLED and buzzer, flash, the photo
+  # stays on the OLED for 6 s. The photo is the first frame after the flash.
+  - id: photo_booth
+    then:
+      - if:
+          condition:
+            lambda: "return id(cam).is_failed();"
+          then:
+            - rtttl.play: "nocam:d=4,o=4,b=120:g,c"
+          else:
+            - if:
+                condition:
+                  not:
+                    script.is_running: photo_booth_run
+                then:
+                  - script.execute: photo_booth_run
+  - id: photo_booth_run
+    mode: single
+    then:
+      - lambda: |-
+          id(oled_hold_until) = millis() + 30000;
+          id(bar_paused) = true;
+          id(test_msg) = "Photo booth";
+      - script.execute: leds_take
+      - display.page.show: page_photo
+      - repeat:
+          count: 3
+          then:
+            - lambda: |-
+                id(photo_phase) = 3 - (int) iteration;
+                const int lit = 16 - (int) iteration * 6;           // 16, 10, 4 LEDs
+                for (int i = 0; i < 16; i++) {
+                  auto *l = i < 8 ? id(bar_y)[i] : id(bar_g)[i - 8];
+                  auto c = i < lit ? l->turn_on() : l->turn_off();
+                  c.perform();
+                }
+            - rtttl.play: "tick:d=16,o=6,b=200:g"
+            - component.update: oled
+            - delay: 1s                     # the 160 ms timer redraws the shrinking ring
+      # Flash! (the module's white flash LED is on the same line as the RGB chain)
+      - lambda: |-
+          id(photo_phase) = 0;
+          for (auto *l : id(bar_y)) { auto c = l->turn_on(); c.perform(); }
+          for (auto *l : id(bar_g)) { auto c = l->turn_on(); c.perform(); }
+      - light.turn_on: { id: rgb_chain, effect: "None", red: 100%, green: 100%, blue: 100%, brightness: 100% }
+      - component.update: oled
+      - delay: 150ms                        # let the exposure catch the flash
+      - lambda: |-
+          demo::photo_done = false;
+          id(photo_pending) = true;
+      - wait_until:
+          condition:
+            lambda: "return demo::photo_done;"
+          timeout: 3s
+      - rtttl.play: "shutter:d=32,o=7,b=250:c,p,g6"
+      - light.turn_off: rgb_chain
+      - lambda: |-
+          id(photo_pending) = false;
+          id(photo_phase) = -1;
+          id(photo_count)++;
+          id(photos_taken).publish_state(id(photo_count));
+          id(test_msg) = "Photo #" + to_string(id(photo_count));
+          for (auto *l : id(bar_y)) { auto c = l->turn_off(); c.perform(); }
+          for (auto *l : id(bar_g)) { auto c = l->turn_off(); c.perform(); }
+          ESP_LOGI("photo", "Photo #%d taken", id(photo_count));
+      - component.update: oled
+      - delay: 6s
+      - script.execute: leds_give_back
+      - lambda: |-
+          id(photo_phase) = -2;
+          id(oled_hold_until) = 0;
+          id(bar_mask) = -1;
+          id(bar_paused) = false;
+          id(test_msg) = "Ready";
+
+  # ------------------------------------------------------------ camera recovery
+  # At power-up the OV2640 often does not answer in time and the camera is marked
+  # FAILED (ESP_ERR_NOT_SUPPORTED); a second init a few seconds later works.
+  # This re-runs setup and puts the camera and both video servers back in the loop.
+  - id: cam_recover
+    mode: single
+    then:
+      - lambda: |-
+          if (!id(cam).is_failed()) return;
+          ESP_LOGW("cam", "Camera failed at boot: retrying init");
+          esp_camera_deinit();
+          id(cam).reset_to_construction_state();
+          id(cam).call();                       // runs setup()
+          if (id(cam).is_failed()) { ESP_LOGE("cam", "Camera retry failed"); return; }
+          id(cam).disable_loop();               // SETUP -> LOOP_DONE ...
+          id(cam).enable_loop();                // ... -> LOOP, back in the main loop
+          for (Component *c : {(Component *) id(cam_stream), (Component *) id(cam_snap)}) {
+            if (!c->is_failed()) continue;
+            c->reset_to_construction_state();
+            c->call();
+            if (!c->is_failed()) { c->disable_loop(); c->enable_loop(); }
+          }
+          ESP_LOGI("cam", "Camera recovered: video on :8080, snapshot on :8081");
+  - id: cam_boot_recover
+    mode: single
+    then:
+      - repeat:
+          count: 3
+          then:
+            - if:
+                condition:
+                  lambda: "return id(cam).is_failed();"
+                then:
+                  - delay: 3s
+                  - script.execute: cam_recover
+                  - script.wait: cam_recover
+      - globals.set: { id: cam_retry_done, value: "true" }
+
+  # ------------------------------------------------------------ LED bar
+  # ------------------------------------------------------------ firmware update screen
+  # Progress on the LED bar: the first n of the 16 LEDs on. Written straight to the
+  # expander outputs: during an update the lights' own loop doesn't run.
+  - id: ota_leds
+    parameters: { n: int }
+    then:
+      - lambda: |-
+          output::BinaryOutput *o[16] = {
+            id(out_y1), id(out_y2), id(out_y3), id(out_y4), id(out_y5), id(out_y6), id(out_y7), id(out_y8),
+            id(out_g1), id(out_g2), id(out_g3), id(out_g4), id(out_g5), id(out_g6), id(out_g7), id(out_g8)};
+          for (int i = 0; i < 16; i++) {
+            if (i < n) o[i]->turn_on(); else o[i]->turn_off();
+          }
+  - id: ota_failed
+    then:
+      - lambda: |-
+          id(ota_state) = 3;
+          id(ota_leds).execute(0);
+          id(bar_mask) = -1;                     // the LED bar animation writes all 16 again
+          id(bar_paused) = false;
+          id(oled_hold_until) = millis() + 6000; // then the usual pages come back
+          id(oled).show_page(id(page_ota));
+          id(oled).update();
+      - rtttl.play: "otafail:d=4,o=4,b=120:g,c"
+
+  - id: bar_set_mode       # select a mode by name (keeps the web page in sync)
+    parameters: { mode_name: string }
+    then:
+      - lambda: |-
+          auto call = id(bar_mode_sel).make_call();
+          call.set_option(mode_name);
+          call.perform();
+  - id: bar_all
+    parameters: { all_on: bool }
+    then:
+      - script.execute: { id: bar_set_mode, mode_name: "Manual" }
+      - lambda: |-
+          for (auto *l : id(bar_y)) { auto c = all_on ? l->turn_on() : l->turn_off(); c.perform(); }
+          for (auto *l : id(bar_g)) { auto c = all_on ? l->turn_on() : l->turn_off(); c.perform(); }
+          id(bar_mask) = all_on ? 0xFFFF : 0;
+
+  # ------------------------------------------------------------ board tests
+  - id: led_chase
+    mode: restart
+    then:
+      # Pause the bar animation (the mode itself is not changed, so nothing is saved)
+      - globals.set: { id: bar_paused, value: "true" }
+      - globals.set: { id: test_msg, value: '"Test: LED chase"' }
+      - lambda: |-
+          for (auto *l : id(bar_y)) { auto c = l->turn_on(); c.perform(); }
+          for (auto *l : id(bar_g)) { auto c = l->turn_on(); c.perform(); }
+      - delay: 800ms
+      - lambda: |-
+          for (auto *l : id(bar_y)) { auto c = l->turn_off(); c.perform(); }
+          for (auto *l : id(bar_g)) { auto c = l->turn_off(); c.perform(); }
+      - repeat:
+          count: 17
+          then:
+            - lambda: |-
+                // step 0..16 lights LED k; the 17th step (k = 16) leaves everything off.
+                // From the repeat counter, so a restarted chase starts at the first LED.
+                const int k = (int) iteration;
+                for (int j = 0; j < 16; j++) {
+                  auto *l = j < 8 ? id(bar_y)[j] : id(bar_g)[j - 8];
+                  auto c = (j == k) ? l->turn_on() : l->turn_off();
+                  c.perform();
+                }
+            - delay: 150ms
+      - globals.set: { id: test_msg, value: '"Ready"' }
+      - lambda: |-
+          id(bar_mask) = -1;          // the animation rewrites all 16 LEDs
+          id(bar_paused) = false;
+
+  - id: rgb_test
+    mode: restart
+    then:
+      - lambda: |-
+          // restarted mid-way: it still holds the LEDs, don't take them twice
+          if (!id(rgb_leds)) { id(rgb_leds) = true; id(leds_take).execute(); }
+      - globals.set: { id: test_msg, value: '"Test: RGB colours"' }
+      - light.turn_on: { id: rgb_chain, effect: "None", red: 100%, green: 0%, blue: 0%, brightness: 40% }
+      - delay: 700ms
+      - light.turn_on: { id: rgb_chain, red: 0%, green: 100%, blue: 0% }
+      - delay: 700ms
+      - light.turn_on: { id: rgb_chain, red: 0%, green: 0%, blue: 100% }
+      - delay: 700ms
+      - light.turn_on: { id: rgb_chain, red: 100%, green: 100%, blue: 100% }
+      - delay: 700ms
+      - globals.set: { id: rgb_leds, value: "false" }
+      - script.execute: leds_give_back
+      - globals.set: { id: test_msg, value: '"Ready"' }
+
+  # Each wheel alone, then both: forward 1 s, back 1 s (Speed slider applies)
+  - id: motor_test
+    mode: single
+    then:
+      - globals.set: { id: test_msg, value: '"Test: left wheel"' }
+      - script.execute: { id: drive, x: 0.5, y: 0.5 }
+      - delay: 1s
+      - script.execute: { id: drive, x: -0.5, y: -0.5 }
+      - delay: 1s
+      - globals.set: { id: test_msg, value: '"Test: right wheel"' }
+      - script.execute: { id: drive, x: -0.5, y: 0.5 }
+      - delay: 1s
+      - script.execute: { id: drive, x: 0.5, y: -0.5 }
+      - delay: 1s
+      - globals.set: { id: test_msg, value: '"Test: both wheels"' }
+      - script.execute: { id: drive, x: 0, y: 1 }
+      - delay: 1s
+      - script.execute: { id: drive, x: 0, y: -1 }
+      - delay: 1s
+      - globals.set: { id: test_msg, value: '"Ready"' }
+      - script.execute: stop_all
+
+  - id: selftest
+    mode: single
+    then:
+      - script.execute: rgb_test
+      - script.wait: rgb_test
+      - script.execute: led_chase
+      - script.wait: led_chase

@@ -1,0 +1,310 @@
+# packages/lab.yaml - 🧪 Lab modes: science, code and maths on the board.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+#
+#   Theremin       light on the camera -> a note on the buzzer (C pentatonic, 3 octaves);
+#                  LED bar = the note, RGB = its colour. Click: sound on / off
+#   Chameleon      the RGB LEDs copy the colour held in front of the camera
+#   Light logger   a light-level graph scrolling on the OLED (4 points a second)
+#   Wi-Fi hunt     LED bar + RGB + beeps = Wi-Fi signal: drive around to find the router.
+#                  Click: beeps on / off
+#   Binary clock   hours on the yellow LEDs, minutes on the green ones, in binary
+#   Binary quiz    the yellow LEDs show a number in binary: click that many times.
+#                  Three right answers = one more bit (up to 8)
+#   Game of Life   Conway's automaton on the OLED, started from the camera picture.
+#                  Click: start again from the camera
+#   QR code        scan it with a phone: opens the web page (or joins the hotspot)
+#
+# The Lab mode owns the OLED page (after Max power and Morse), the LED bar while
+# lab_bar >= 0, and the RGB LEDs for Theremin, Chameleon and Wi-Fi hunt.
+# The helpers (binary, Life, notes, Wi-Fi bar, line finder) are in demo_logic.h
+# and tested on a PC (tests/run.sh).
+
+globals:
+  - id: lab_mode           # demo::Lab index of the "Lab mode" select
+    type: int
+    initial_value: "0"
+  - id: lab_bar            # 16 LEDs the Lab mode wants on the LED bar, -1 = none
+    type: int
+    initial_value: "-1"
+  - id: lab_leds           # the Lab mode holds the RGB LEDs
+    type: bool
+    initial_value: "false"
+  - id: lab_t0             # millis() when the Lab mode started
+    type: uint32_t
+    initial_value: "0"
+  - id: lab_mute           # Theremin / Wi-Fi hunt: sound off (a click toggles)
+    type: bool
+    initial_value: "false"
+  - id: lab_note           # Theremin: note shown (-1 = none)
+    type: int
+    initial_value: "-1"
+  - id: lab_light          # Theremin / logger: last light level (-1 = camera off)
+    type: float
+    initial_value: "-1"
+  - id: lab_rssi           # Wi-Fi hunt: last signal, dBm (0 = none)
+    type: int
+    initial_value: "0"
+  - id: quiz_target        # Binary quiz: the number shown
+    type: int
+    initial_value: "0"
+  - id: quiz_clicks
+    type: int
+    initial_value: "0"
+  - id: quiz_click_ms      # last click
+    type: uint32_t
+    initial_value: "0"
+  - id: quiz_bits          # level: bits used, 3 .. 8
+    type: int
+    initial_value: "3"
+  - id: quiz_score
+    type: int
+    initial_value: "0"
+  - id: quiz_streak        # right answers in a row (3 = next level)
+    type: int
+    initial_value: "0"
+  - id: quiz_result_until  # showing right / wrong until this millis()
+    type: uint32_t
+    initial_value: "0"
+  - id: quiz_last_ok
+    type: bool
+    initial_value: "false"
+  - id: life_seeded        # Game of Life: started from a picture
+    type: bool
+    initial_value: "false"
+  - id: life_gen
+    type: int
+    initial_value: "0"
+  - id: life_alive
+    type: int
+    initial_value: "0"
+  - id: qr_text            # what the QR code holds now
+    type: std::string
+
+qr_code:
+  - id: qr_web
+    value: "http://esp32-cam-plugin.local/"   # replaced at run time by the real address
+    ecc: LOW
+
+select:
+  - platform: template
+    id: lab_sel
+    name: "Lab mode"
+    web_server: { sorting_group_id: g_lab, sorting_weight: 1 }
+    icon: mdi:flask
+    optimistic: true
+    options: ["Off", "Theremin 🎵", "Chameleon 🦎", "Light logger 📈", "Wi-Fi hunt 📡",
+              "Binary clock ⏰", "Binary quiz 🔢", "Game of Life 🧬", "QR code 🔳"]
+    initial_option: "Off"      # not saved: the board starts in its normal pages
+    on_value:
+      - lambda: |-
+          using namespace demo;
+          const int prev = id(lab_mode);
+          id(lab_mode) = (int) i;
+          id(lab_t0) = millis();
+          id(lab_bar) = -1;
+          id(bar_mask) = -1;                       // the LED bar animation writes all 16 again
+          id(lab_note) = -1;
+          demo::tone(id(buzzer_out), 0);
+          // the RGB LEDs: Theremin, Chameleon and Wi-Fi hunt colour them
+          const bool rgb = i == LAB_THEREMIN || i == LAB_CHAMELEON || i == LAB_WIFI_HUNT;
+          if (rgb && !id(lab_leds)) { id(lab_leds) = true; id(leds_take).execute(); }
+          if (!rgb && id(lab_leds)) { id(lab_leds) = false; id(leds_give_back).execute(); }
+          if (i == LAB_BINARY_QUIZ) { id(quiz_target) = 0; id(quiz_score) = 0; id(quiz_streak) = 0; id(quiz_bits) = 3; }
+          if (i == LAB_LIFE) { id(life_seeded) = false; }
+          if (i == LAB_QR) id(qr_text) = "";       // make the code again
+          id(oled_hold_until) = 0;
+          if (i == LAB_OFF && prev != LAB_OFF) {
+            id(oled).show_page(id(page_network));
+            id(oled).update();
+          }
+          static const char *msg[] = {"Ready", "Lab: theremin", "Lab: chameleon", "Lab: light logger",
+                                      "Lab: Wi-Fi hunt", "Lab: binary clock", "Lab: binary quiz",
+                                      "Lab: Game of Life", "Lab: QR code"};
+          id(test_msg) = msg[i < LAB_COUNT ? i : 0];
+          ESP_LOGI("lab", "Lab mode: %s", msg[i < LAB_COUNT ? i : 0]);
+
+interval:
+  # Lab modes: one tick every 100 ms
+  - interval: 100ms
+    then:
+      - lambda: |-
+          using namespace demo;
+          if (!id(boot_done) || id(ota_state) == 1) return;
+          const int mode = id(lab_mode);
+          if (mode == LAB_OFF) return;
+          const uint32_t now = millis();
+          const bool shown = id(oled).get_active_page() == id(page_lab) && now >= id(oled_hold_until);
+          static uint32_t last_draw = 0;
+          auto draw = [&](uint32_t every) {
+            if (shown && now - last_draw >= every) { last_draw = now; id(oled).update(); }
+          };
+          auto rgb = [](float r, float g, float b, float bright) {
+            auto c = id(rgb_chain).turn_on();
+            c.set_effect("None"); c.set_rgb(r, g, b); c.set_brightness(bright); c.set_transition_length(0);
+            c.perform();
+          };
+          // a colour wheel: 0 red .. 1/6 yellow .. 1/3 green .. 2/3 blue
+          auto hue = [&](float h, float bright) {
+            h = (h - floorf(h)) * 6;
+            const int k = (int) h;
+            const float f = h - k;
+            float r = 0, g = 0, b = 0;
+            switch (k % 6) {
+              case 0: r = 1; g = f; break;
+              case 1: r = 1 - f; g = 1; break;
+              case 2: g = 1; b = f; break;
+              case 3: g = 1 - f; b = 1; break;
+              case 4: r = f; b = 1; break;
+              default: r = 1; b = 1 - f; break;
+            }
+            rgb(r, g, b, bright);
+          };
+
+          switch (mode) {
+            case LAB_THEREMIN: {                             // light -> note
+              const float l = light_level();
+              id(lab_light) = l;
+              if (l < 0) { demo::tone(id(buzzer_out), 0); id(lab_bar) = 0; draw(500); break; }
+              int note = 0;
+              const float hz = lab::theremin_hz(l, note);
+              if (id(lab_mute)) demo::tone(id(buzzer_out), 0);
+              else if (note != id(lab_note) || tone_hz == 0) demo::tone(id(buzzer_out), hz);
+              if (note != id(lab_note)) {
+                id(lab_note) = note;
+                id(lab_bar) = (int) ((1u << (note + 1)) - 1);   // one more LED per note
+                hue(note / 15.0f, 0.5f);
+                draw(0);
+              }
+              draw(500);
+              break;
+            }
+            case LAB_CHAMELEON: {                            // camera colour -> RGB LEDs
+              static uint32_t last_ms = 0;
+              if (color_ms == last_ms) break;
+              last_ms = color_ms;
+              const float r = color_r, g = color_g, b = color_b;
+              const float m = std::max(r, std::max(g, b));
+              if (m < 24) { auto c = id(rgb_chain).turn_off(); c.perform(); }   // too dark to tell
+              else rgb(r / m, g / m, b / m, 0.7f);
+              draw(400);
+              break;
+            }
+            case LAB_LOGGER: {                               // light level graph
+              static uint32_t last = 0;
+              if (now - last < 250) break;
+              last = now;
+              const float l = light_level();
+              id(lab_light) = l;
+              if (l >= 0) log_push(l);
+              id(lab_bar) = l < 0 ? 0 : (int) ((1u << std::min(16, (int) (l * 16 / 100))) - 1);
+              draw(250);
+              break;
+            }
+            case LAB_WIFI_HUNT: {                            // signal -> LEDs, colour, beeps
+              const bool up = wifi::global_wifi_component->is_connected();
+              const int dbm = up ? wifi::global_wifi_component->wifi_rssi() : 0;
+              id(lab_rssi) = dbm;
+              const int n = lab::rssi_leds(dbm);
+              id(lab_bar) = n >= 16 ? 0xFFFF : (int) ((1u << n) - 1);
+              static int last_n = -1;
+              if (n != last_n) { last_n = n; hue(n / 48.0f, 0.4f); }   // red (cold) .. green (hot)
+              static uint32_t last_beep = 0;                // closer = faster beeps
+              const uint32_t gap = 1600 - n * 90;
+              if (!id(lab_mute) && up && now - last_beep >= gap) {
+                last_beep = now;
+                id(buzzer).play("hunt:d=32,o=6,b=200:c");
+              }
+              draw(500);
+              break;
+            }
+            case LAB_BINARY_CLOCK: {                         // h on yellow, min on green
+              auto t = id(sntp_time).now();
+              if (!t.is_valid()) { id(lab_bar) = 0; draw(1000); break; }
+              id(lab_bar) = (t.hour & 0xFF) | ((t.minute & 0xFF) << 8);
+              static int last_sec = -1;
+              if (t.second != last_sec) { last_sec = t.second; draw(0); }
+              break;
+            }
+            case LAB_BINARY_QUIZ: {
+              const int bits = id(quiz_bits);
+              if (now < id(quiz_result_until)) {              // showing right / wrong
+                if (id(quiz_last_ok)) id(lab_bar) = (now / 150) % 2 ? 0xFF00 : 0;   // green party
+                else id(lab_bar) = id(quiz_target);            // the number again
+                draw(300);
+                break;
+              }
+              if (id(quiz_result_until) != 0) {              // result shown: next number
+                id(quiz_result_until) = 0;
+                id(quiz_target) = 0;
+              }
+              if (id(quiz_target) == 0) {                    // a new number, 1 .. 2^bits - 1
+                id(quiz_target) = 1 + (int) (esp_random() % ((1u << bits) - 1));
+                id(quiz_clicks) = 0;
+                id(lab_bar) = id(quiz_target);
+                draw(0);
+              }
+              id(lab_bar) = id(quiz_target);
+              // 2.5 s without a click after the first one = the answer
+              if (id(quiz_clicks) > 0 && now - id(quiz_click_ms) > 2500) {
+                const bool ok = id(quiz_clicks) == id(quiz_target);
+                id(quiz_last_ok) = ok;
+                id(quiz_result_until) = now + (ok ? 1800 : 3000);
+                if (ok) {
+                  id(quiz_score)++;
+                  if (++id(quiz_streak) >= 3 && bits < 8) { id(quiz_bits)++; id(quiz_streak) = 0; }
+                  id(buzzer).play("right:d=16,o=6,b=200:c,e,g,c7");
+                } else {
+                  id(quiz_streak) = 0;
+                  id(buzzer).play("wrong:d=8,o=4,b=140:g,c");
+                }
+                ESP_LOGI("lab", "Quiz: %d clicks for %d: %s", id(quiz_clicks), id(quiz_target), ok ? "right" : "wrong");
+                draw(0);
+                id(quiz_clicks) = 0;                         // the next number comes after the result
+                break;
+              }
+              draw(300);
+              break;
+            }
+            case LAB_LIFE: {
+              static uint32_t last = 0;
+              if (!id(life_seeded)) {                        // start from the camera picture
+                if (vf_valid) memcpy(life_buf[0], vf_buf[vf_front], sizeof(life_buf[0]));
+                else for (auto &b : life_buf[0]) b = (uint8_t) (esp_random() & esp_random());
+                life_front = 0;
+                id(life_gen) = 0;
+                id(life_seeded) = true;
+              }
+              if (now - last < 180) break;
+              last = now;
+              const int back = 1 - life_front;
+              id(life_alive) = lab::life_step(life_buf[life_front], life_buf[back], VF_W, VF_H);
+              life_front = back;
+              id(life_gen)++;
+              id(lab_bar) = (int) ((1u << std::min(16, id(life_alive) * 16 / 1200)) - 1);
+              // everything died, or it settled down: a new picture
+              if (id(life_alive) < 8 || id(life_gen) > 600) id(life_seeded) = false;
+              draw(0);
+              break;
+            }
+            case LAB_QR: {                                   // the web page, or the hotspot
+              static uint32_t last = 0;
+              if (now - last < 2000 && !id(qr_text).empty()) break;
+              last = now;
+              auto *w = wifi::global_wifi_component;
+              std::string text;
+              if (!w->is_connected() && w->is_ap_active()) {
+                const std::string ssid = w->get_ap().get_ssid().c_str();
+                const std::string pw = w->get_ap().get_password().c_str();
+                text = pw.empty() ? "WIFI:S:" + ssid + ";T:nopass;;" : "WIFI:S:" + ssid + ";T:WPA;P:" + pw + ";;";
+              } else if (id(ip).has_state() && !id(ip).state.empty()) {
+                text = "http://" + id(ip).state + "/";
+              }
+              if (!text.empty() && text != id(qr_text)) {
+                id(qr_text) = text;
+                id(qr_web).set_value(text);
+                draw(0);
+              }
+              break;
+            }
+          }

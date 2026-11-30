@@ -1,0 +1,193 @@
+# packages/state.yaml - Global state shared by the loops, scripts and pages.
+# Part of esp32_cam_plugin.yaml (merged through packages:); substitutions
+# and ids come from the whole config.
+
+# ---------------------------------------------------------------- State
+globals:
+  - id: boot_done          # LEDs must not be driven before setup is finished
+    type: bool
+    initial_value: "false"
+  - id: drive_x            # -1 (left) .. 1 (right)
+    type: float
+    initial_value: "0"
+  - id: drive_y            # -1 (back) .. 1 (forward)
+    type: float
+    initial_value: "0"
+  - id: cur_l              # ramped wheel outputs, -1 .. 1
+    type: float
+    initial_value: "0"
+  - id: cur_r
+    type: float
+    initial_value: "0"
+  - id: last_cmd           # millis() of the last drive command
+    type: uint32_t
+    initial_value: "0"
+  - id: link_lost          # set when Wi-Fi / API dropped, cleared by the next command
+    type: bool
+    initial_value: "false"
+  - id: status_shown       # last colour written to the RGB chain (-1 = none)
+    type: int
+    initial_value: "-1"
+  - id: status_rgb         # that colour, to tell it apart from a user's colour
+    type: std::array<float, 3>
+    initial_value: "{0, 0, 0}"
+  - id: leds_were_auto     # "Status LEDs auto" before the first owner took the LEDs
+    type: bool
+    initial_value: "false"
+  - id: leds_owners        # how many modes hold the RGB LEDs (night light, alarm, Morse, ...)
+    type: int
+    initial_value: "0"
+  - id: dance_leds         # dance / guard alarm / RGB test hold the LEDs right now
+    type: bool             # (so stop_all or a restart gives them back exactly once)
+    initial_value: "false"
+  - id: guard_leds
+    type: bool
+    initial_value: "false"
+  - id: rgb_leds
+    type: bool
+    initial_value: "false"
+  - id: bar_y              # the 8 yellow / 8 green LED lights, filled at boot
+    type: std::vector<light::LightState *>
+  - id: bar_g
+    type: std::vector<light::LightState *>
+  - id: bar_mode           # LED bar animation, index into the "LED bar mode" options
+    type: int
+    initial_value: "1"
+  - id: bar_mask           # 16 LEDs last written (bit 0..7 yellow, 8..15 green), -1 = unknown
+    type: int
+    initial_value: "-1"
+  - id: bar_step           # animation frame counter
+    type: uint32_t
+    initial_value: "0"
+  - id: bar_paused         # the LED test owns the bar: the animation loop waits
+    type: bool
+    initial_value: "false"
+  - id: start_pending      # "Start in" countdown running (cancelled by a switch, Stop or a drive command)
+    type: bool
+    initial_value: "false"
+  - id: demo_mode          # 0 Off, 1 Explorer, 2 Moth, 3 Guard dog
+    type: int
+    initial_value: "0"
+  - id: demo_state         # step inside the demo's state machine
+    type: int
+    initial_value: "0"
+  - id: demo_t0            # millis() when the step started
+    type: uint32_t
+    initial_value: "0"
+  - id: demo_span          # how long the step lasts (ms)
+    type: uint32_t
+    initial_value: "4000"
+  - id: demo_dir           # turn direction: 1 right, -1 left
+    type: int
+    initial_value: "1"
+  - id: bump_pending       # Explorer: a micro switch was hit
+    type: bool
+    initial_value: "false"
+  - id: moth_best          # Moth: brightest level seen
+    type: float
+    initial_value: "-1"
+  - id: moth_prev
+    type: float
+    initial_value: "-1"
+  - id: moth_rev           # Moth: direction changes since the last step forward
+    type: int
+    initial_value: "0"
+  - id: guard_armed_at     # Guard dog: watching starts at this millis()
+    type: uint32_t
+    initial_value: "0"
+  - id: guard_count
+    type: int
+    initial_value: "0"
+  - id: peek_covered       # Peekaboo: the camera is covered right now
+    type: bool
+    initial_value: "false"
+  - id: peek_ms            # Peekaboo: when the camera was uncovered (surprise!)
+    type: uint32_t
+    initial_value: "0"
+  - id: photo_phase        # Photo booth: 3..1 countdown, 0 flash, -1 photo, -2 idle
+    type: int
+    initial_value: "-2"
+  - id: photo_pending      # Photo booth: the next decoded frame is the photo
+    type: bool
+    initial_value: "false"
+  - id: photo_count
+    type: int
+    initial_value: "0"
+  - id: bt_running         # Max power test in progress (kept in flash: a reboot = the battery died)
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: bt_minutes         # minutes of the running test (kept in flash, written every minute)
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: bt_last            # result of the last finished test, minutes (-1 = none)
+    type: int
+    restore_value: true
+    initial_value: "-1"
+  - id: bt_last_how        # 0 = the battery died, 1 = stopped by hand, 2 = interrupted by a restart,
+                           # 3 = brown-out in the first 5 min (motor surge, not the battery)
+    type: int
+    restore_value: true
+    initial_value: "0"
+  - id: bt_start_ms        # millis() when the test started (this boot)
+    type: uint32_t
+    initial_value: "0"
+  - id: sumo_t0            # Sumo: round start
+    type: uint32_t
+    initial_value: "0"
+  - id: speed_override     # Sumo (100 %) / Turtle SPEED n: used instead of the Speed
+    type: float            # slider while the demo runs, -1 = none. Never saved, so a
+    initial_value: "-1"    # reset can't leave the slider at a demo's speed
+  - id: oled_owned         # a mode owns the OLED (no page rotation)
+    type: bool
+    initial_value: "false"
+  - id: morse_dirty        # Morse page needs a redraw
+    type: bool
+    initial_value: "false"
+  - id: night_on           # night light is lit
+    type: bool
+    initial_value: "false"
+  - id: last_bump_ms       # last switch press (eyes: surprised)
+    type: uint32_t
+    initial_value: "0"
+  - id: cam_frames         # frames seen by on_image
+    type: uint32_t
+    initial_value: "0"
+  - id: last_frame_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: oled_hold_until    # keep the current OLED page until this millis()
+    type: uint32_t
+    initial_value: "0"
+  - id: ota_state          # update screen: 0 none, 1 receiving, 2 OK (restarting), 3 failed,
+    type: int              # 4 restarting, 5 "updated" (first boot after an update)
+    initial_value: "0"
+  - id: ota_pct            # update progress, 0 .. 100
+    type: float
+    initial_value: "0"
+  - id: ota_done           # an update just finished: say so once at the next boot
+    type: bool
+    restore_value: true
+    initial_value: "false"
+  - id: ota_build          # build time shown after an update
+    type: std::string
+  - id: pt_self_stop       # the production test is calling stop_all itself (don't stop it)
+    type: bool
+    initial_value: "false"
+  - id: pt_running         # production test: camera frames wanted
+    type: bool
+    initial_value: "false"
+  - id: pt_lines           # production test result, one string per OLED line
+    type: std::array<std::string, 4>
+  - id: cam_retry_done     # boot-time camera recovery finished (switch fallback waits for it)
+    type: bool
+    initial_value: "false"
+  - id: sw_count           # switch clicks since boot
+    type: int
+    initial_value: "0"
+  - id: pt_auto            # production test: result of the automatic checks
+    type: std::string
+  - id: test_msg           # what the self-test is doing, for the OLED
+    type: std::string
+    initial_value: '"Ready"'
