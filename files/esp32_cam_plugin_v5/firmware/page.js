@@ -433,6 +433,35 @@
   .pp-demo.on{border-color:#2e7d32;box-shadow:0 0 0 3px #2e7d3222}
   .pp-demo .em{font-size:40px;line-height:1}.pp-demo b{font-size:16px}.pp-demo p{margin:0;font-size:13px;color:#444;flex:1}
   @media (max-width:700px){.pp-tur{grid-template-columns:1fr}}
+  /* phones: one compact bar, finger-sized controls, nothing wider than the screen */
+  @media (max-width:640px){
+    body{padding-bottom:72px}
+    #pg-bar{padding:4px 8px 0}
+    #pg-top{flex-wrap:nowrap;gap:6px}
+    #pg-top b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+    #pg-top .sp{display:none}
+    #pg-bar #pg-top button,#pg-bar #pg-top select{min-height:34px;padding:4px 10px}
+    #pg-bar #pg-top select{max-width:7.5em}
+    #pg-tabs{padding:5px 0 6px}
+    #pg-tabs button{min-height:40px;min-width:44px}
+    #pg-panel{padding:0 6px;margin-top:8px}
+    .pp{padding:10px;border-radius:12px}
+    .pp button{min-height:42px}
+    .pp button.big{padding:10px 16px;font-size:17px}
+    .pp input:not([type=checkbox]):not([type=color]),.pp select{min-height:40px;font-size:16px}
+    .pp input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
+    .pp input[type=color]{width:46px;height:40px}
+    .pp textarea{font-size:16px}
+    .pp-tur canvas,.pp-map canvas{width:100%;max-width:340px;height:auto;aspect-ratio:1}
+    .pp-map{gap:10px}.pp-map>div{flex:1 1 100%}
+    .pp-pad{grid-template-columns:repeat(3,min(84px,27vw));grid-template-rows:repeat(3,min(84px,27vw))}
+    .pp-drive{gap:12px;justify-content:center}
+    .pp .blk{flex-wrap:wrap;row-gap:4px}
+    .pp .blk input{width:4.5em;min-height:34px}
+    .pp .blk button{min-height:34px;min-width:38px}
+    .pp-blk .row button[data-k]{flex:1 1 calc(50% - 8px)}
+    .pp-demos{grid-template-columns:1fr}
+  }
   @media (prefers-color-scheme: dark){#pg-bar{background:#1c2128}#pg-top small{color:#aaa}#pg-bar button,#pg-bar select{background:#2d333b;color:#e6e6e6;border-color:#444}
     .pp,.pp-demo{background:#1c2128;color:#e6e6e6}.pp button{background:#2d333b;color:#e6e6e6}.pp textarea,.pp-tur canvas{background:#0d1117;color:#e6e6e6}.pp-demo p{color:#bbb}}`;
   let tab = "";                                   // "" = not chosen yet: 🚗 Drive (or the first group)
@@ -456,6 +485,19 @@
     return sh;
   }
 
+  // phones: a control row puts its control under the name only when both don't fit;
+  // buttons, lists and boxes big enough for a finger (16 px text: no zoom on focus)
+  const MOBILE_ROWS = `@media (max-width:640px){
+    .entity-row{flex-wrap:wrap;row-gap:6px;padding-top:6px;padding-bottom:6px;min-height:44px}
+    .entity-row>div:nth-child(2){flex:1 1 45%;min-width:45%}
+    .entity-row>div:nth-child(3){flex:1 1 auto;justify-content:flex-end;margin-left:auto;max-width:100%;flex-wrap:wrap;padding:0 6px;box-sizing:border-box}
+    .entity-row button,.entity-row .abutton{min-height:40px;min-width:64px}
+    .entity-row select{min-height:40px;font-size:16px;max-width:100%}
+    .entity-row input[type=text],.entity-row input[type=number],.entity-row input:not([type]){min-height:38px;font-size:16px;max-width:100%}
+    .entity-row input[type=color]{min-height:40px;width:56px}
+    esp-range-slider{max-width:100%}
+    .tab-container[data-pg]{column-count:1}}`;
+
   let shownTab = null;
   function apply() {                              // show one group (or all) and the log or not
     const { ar, sr } = roots();
@@ -478,7 +520,7 @@
     sheet(sr).replaceSync((one ? `[data-pg]:not([data-pg="${CSS.escape(shown)}"]){display:none!important}
       .tab-header[data-pg]{display:none!important}
       @media (min-width:1100px){.tab-container[data-pg]{column-count:2;column-gap:28px}.entity-row{break-inside:avoid}}` : "") +
-      "input[type=range]{direction:ltr}");
+      "input[type=range]{direction:ltr}" + MOBILE_ROWS);
     if (ar) {
       sheet(ar).replaceSync("header>h1,header>div{display:none!important}" +
         (logOn ? "" : "#col_logs{display:none!important}main{grid-template-columns:1fr!important}#col_entities{max-width:none!important;width:100%!important}") +

@@ -29,6 +29,25 @@
   #dp-row button.act{background:#2e7d32}
   #dp-stop{background:#c62828!important}
   #dp-info{opacity:.7;font-size:13px;text-align:center;max-width:480px}
+  /* phones: the three round buttons become one row at the bottom (Help | Studio | Drive pad) */
+  @media (max-width:640px){
+    #dp-btn,#cs-btn,#hp-btn{bottom:10px!important;padding:11px 12px!important;font-size:14px!important;border-radius:22px!important;max-width:32vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #hp-btn{left:8px!important}
+    #cs-btn{right:auto!important;left:50%!important;transform:translateX(-50%)}
+    #dp-btn{right:8px!important}
+    #dp{overflow:auto;padding:8px;gap:8px}
+    #dp-row button{min-height:44px}
+    #bd{margin:6px 6px 4px;padding:8px 10px}
+    #bd-head button{min-height:32px;padding:4px 12px}
+  }
+  /* a phone on its side: the video left, the joystick right */
+  @media (max-height:520px) and (orientation:landscape){
+    #dp{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center}
+    #dp-cam{width:auto;height:72vh}
+    #dp-pad{width:180px;height:180px}
+    #dp-knob{width:70px;height:70px;left:55px;top:55px}
+    #dp-info{display:none}
+  }
   #bd{max-width:540px;margin:12px auto 4px;padding:10px 12px 12px;border-radius:14px;background:#f2f4f7;
     color:#222;font:600 14px system-ui;box-shadow:0 1px 4px #0002}
   #bd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -81,8 +100,8 @@
       bdTog.textContent = m ? "show" : "hide";
       try { localStorage.setItem("bd-min", m ? "1" : "0"); } catch (e) {}
     };
-    let saved = "0";
-    try { saved = localStorage.getItem("bd-min") || "0"; } catch (e) {}
+    let saved = matchMedia("(max-width:640px)").matches ? "1" : "0";   // a phone: folded by default
+    try { saved = localStorage.getItem("bd-min") || saved; } catch (e) {}
     setMin(saved === "1");
     bdTog.addEventListener("click", () => setMin(!bd.classList.contains("min")));
     const zoom = document.createElement("div");
@@ -121,10 +140,12 @@
 
     let x = 0, y = 0, active = false, tilt = false, b0 = null, g0 = null, timer = null, sent = "";
 
-    function showKnob() {
-      knob.style.left = 68 + (x / 100) * 68 + "px";
-      knob.style.top = 68 - (y / 100) * 68 + "px";
+    function showKnob() {                            // the pad is smaller on a phone on its side
+      const c = ((pad.clientWidth || 220) - (knob.offsetWidth || 84)) / 2;
+      knob.style.left = c + (x / 100) * c + "px";
+      knob.style.top = c - (y / 100) * c + "px";
     }
+    addEventListener("resize", () => showKnob());
     function send() {
       const key = x + "," + y;
       if (!active && key === sent) return;           // idle: nothing to refresh
@@ -200,6 +221,7 @@
     });
     btn.addEventListener("click", () => {
       dp.classList.add("on");
+      showKnob();                                    // now that the pad has its size
       camTries = 0;
       cam.src = `http://${location.hostname}:8080/?t=${Date.now()}`;
       timer = setInterval(send, 160);
@@ -366,6 +388,8 @@
   #hp-head b{font-size:18px;flex:1}
   #hp-q{flex:2;padding:8px 10px;border:1px solid #ccc;border-radius:8px;font:15px system-ui}
   #hp-x{border:0;border-radius:8px;padding:8px 12px;background:#eee;font:600 15px system-ui;cursor:pointer}
+  @media (max-width:640px){#hp{padding:6px}#hp-box{padding:10px 12px 16px;border-radius:12px}
+    #hp-head{flex-wrap:wrap}#hp-q{flex:1 1 100%;order:3;font-size:16px;min-height:40px}#hp-x{min-height:40px}}
   #hp h3{margin:14px 0 4px;font-size:16px}
   #hp dl{margin:0}
   #hp dt{font-weight:600;margin-top:6px}
@@ -596,7 +620,11 @@
   #cs-gal img,#cs-gal video{width:96px;height:72px;object-fit:cover;display:block}
   #cs-gal span{position:absolute;left:4px;bottom:3px;text-shadow:0 0 3px #000}
   #cs-sw{width:34px;height:34px;border-radius:8px;border:2px solid #fff;display:inline-block}
-  #cs-tip{opacity:.7;font-size:12px;margin-top:4px}`;
+  #cs-tip{opacity:.7;font-size:12px;margin-top:4px}
+  @media (max-width:640px){#cs-top{padding:8px 10px;flex-wrap:wrap}#cs-main{padding:0 8px 80px;gap:10px}
+    #cs-count{font-size:80px}.cs-b{min-height:40px;padding:8px 12px}.cs-b.big{min-height:46px}
+    .cs-l{grid-template-columns:86px 1fr 30px}.cs-l select,.cs-sel{min-height:38px;font-size:16px}
+    #cs-x{min-height:40px}#cs-gal a,#cs-gal img,#cs-gal video{width:30vw}#cs-gal img,#cs-gal video{height:22.5vw}}`;
 
   function el(tag, attrs, parent, text) {
     const e = document.createElement(tag);
