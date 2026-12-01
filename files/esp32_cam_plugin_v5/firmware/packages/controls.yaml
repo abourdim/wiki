@@ -387,7 +387,6 @@ select:
           id(demo_span) = 4000;
           id(demo_dir) = 1;
           id(bump_pending) = false;
-          id(moth_best) = -1; id(moth_prev) = -1; id(moth_rev) = 0;
           id(guard_armed_at) = millis() + 5000;        // 5 s to walk away
           demo::motion_avg = 0;
           id(drive).execute(0.0f, 0.0f);
@@ -410,6 +409,15 @@ select:
     restore_value: true
     options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Turtle 🐢", "Sumo 🥊"]
     initial_option: "Off"
+  - platform: template
+    id: guard_sound_sel
+    name: "Guard sound"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 4.5 }
+    icon: mdi:dog
+    optimistic: true
+    restore_value: true
+    options: ["Bark 🐶", "Siren 🚨", "Both"]
+    initial_option: "Bark 🐶"
   - platform: template
     id: bar_mode_sel
     name: "LED bar mode"
@@ -612,19 +620,21 @@ switch:
     restore_mode: RESTORE_DEFAULT_ON
   # Camera orientation, depending on how the module is mounted
   - platform: template
+    id: cam_vflip
     name: "Cam vertical flip"
     web_server: { sorting_group_id: g_camera, sorting_weight: 1 }
     optimistic: true
-    restore_mode: ALWAYS_OFF          # must match vertical_flip below
+    restore_mode: RESTORE_DEFAULT_OFF # remembered; cam_apply puts it back after a camera restart
     turn_on_action:
       - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_vflip(s, 1);'
     turn_off_action:
       - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_vflip(s, 0);'
   - platform: template
+    id: cam_hmirror
     name: "Cam horizontal mirror"
     web_server: { sorting_group_id: g_camera, sorting_weight: 2 }
     optimistic: true
-    restore_mode: ALWAYS_OFF          # must match horizontal_mirror below
+    restore_mode: RESTORE_DEFAULT_OFF # remembered; cam_apply puts it back after a camera restart
     turn_on_action:
       - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_hmirror(s, 1);'
     turn_off_action:

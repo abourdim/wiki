@@ -47,7 +47,11 @@ esp32_camera:
         // the line follower and the moth steer from each decode: as often as the decoder keeps up
         if (!max_power && now - last_dec < ((line || moth) ? 120u : want_vf ? 250u : 300u)) return;
         last_dec = now;
-        const bool still = id(cur_l) == 0 && id(cur_r) == 0 && !id(peek_covered);
+        // Still = the motors stopped 300 ms ago or more: a frame can be ~100 ms old
+        // when it arrives, and the robot rocks a little after stopping.
+        static uint32_t moved_ms = 0;
+        if (id(cur_l) != 0 || id(cur_r) != 0 || id(peek_covered)) moved_ms = now;
+        const bool still = now - moved_ms >= 300;
         if (!demo::submit(image.data, image.length, want_vf ? demo::JOB_VIEWFINDER : demo::JOB_TRACK, still)) return;
         static uint32_t n = 0;
         if (++n % 50 == 0) ESP_LOGD("camera", "%s decode (background): %u ms", want_vf ? "1/2" : "1/4", (unsigned) demo::decode_ms);
@@ -224,5 +228,7 @@ script:
           s->set_wb_mode(s, wi.has_value() ? (int) wi.value() : 0);
           s->set_gainceiling(s, id(cam_night).state ? GAINCEILING_128X : GAINCEILING_2X);
           s->set_colorbar(s, id(cam_bars).state ? 1 : 0);
+          s->set_vflip(s, id(cam_vflip).state ? 1 : 0);     // camera mounted upside down, mirrored...
+          s->set_hmirror(s, id(cam_hmirror).state ? 1 : 0);
           ESP_LOGI("cam", "Camera settings: %s, effect %s, quality %d%s", id(cam_size_sel).current_option().c_str(),
                    id(cam_effect_sel).current_option().c_str(), quality, saver ? " (Wi-Fi saver: weak signal)" : "");

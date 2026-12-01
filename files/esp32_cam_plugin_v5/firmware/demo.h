@@ -70,6 +70,15 @@ static volatile bool line_light = false;         // a light line on a dark floor
 static volatile bool line_ok = false;
 static volatile float line_x = 0;                // -1 left .. 1 right
 static volatile uint32_t line_ms = 0;
+static volatile bool line_finish = false;        // a tape strip across the track (lap counter)
+// Moth: the brightest spot of each decode (demo_logic.h bright_spot)
+static volatile bool bright_ok = false;          // a light stands out in the picture
+static volatile float bright_x = 0;              // where: -1 left .. 1 right
+static volatile float bright_wide = 0;           // how much of the width it covers, 0 .. 1
+static volatile uint32_t bright_ms = 0;
+// Guard dog: part of the picture that changed since the last decode (robot still)
+static volatile float change_pct = 0;            // 0 .. 100
+static volatile uint32_t change_ms = 0;
 
 // Decode a frame into gray[] and update the motion tracking.
 // still = false while the robot drives / the camera is covered: the whole
@@ -99,6 +108,9 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
   memset(grid_sum, 0, sizeof(grid_sum));
   int lo = 255, hi = 0;
   long cr = 0, cg = 0, cb = 0, cn = 0;            // Chameleon: the centre third of the picture
+  static int colmax[VF_W];                        // Moth: brightest pixel of each column
+  long vsum = 0;
+  memset(colmax, 0, sizeof(colmax));
   for (int y = 0; y < VF_H; y++) {
     const int sy = y * sh / VF_H;
     for (int x = 0; x < VF_W; x++) {
@@ -111,6 +123,8 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
       const int v = (r * 77 + g * 150 + b * 29) >> 8;
       gray[y * VF_W + x] = (int16_t) v;
       grid_sum[(y / 4) * GRID_W + x / 4] += v;
+      if (v > colmax[x]) colmax[x] = v;
+      vsum += v;
       if (v < lo) lo = v;
       if (v > hi) hi = v;
     }
@@ -119,7 +133,11 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
   // ---- motion: compare the grid with the previous frame
   uint8_t grid[GRID_W * GRID_H];
   for (int i = 0; i < GRID_W * GRID_H; i++) grid[i] = (uint8_t) (grid_sum[i] / 16);
-  if (grid_valid && still && !track_reset) {
+  // Compare only two pictures both taken with the robot still: a picture taken
+  // while turning, kept as the reference, would make the whole scene "move"
+  // (a phantom hand) in the next comparison.
+  static bool prev_still = false;
+  if (grid_valid && still && prev_still && !track_reset) {
     int n = 0;
     float sx = 0, sy = 0, sw = 0;
     for (int gy = 0; gy < GRID_H; gy++)
@@ -131,6 +149,8 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
         sx += gx * d; sy += gy * d; sw += d;
       }
     track_strength = (float) n / (GRID_W * GRID_H);
+    change_pct = track_strength * 100.0f;
+    change_ms = now;
     // a few cells = a hand; almost everything = a light change or the robot moved
     if (n >= 3 && track_strength < 0.5f && sw > 0) {
       track_x = (sx / sw) / (GRID_W - 1) * 2 - 1;
@@ -140,17 +160,25 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
   }
   memcpy(grid_prev, grid, sizeof(grid));
   grid_valid = true;
+  prev_still = still && !track_reset;
   track_reset = false;
 
   // ---- auto contrast: stretch [lo, hi] to [0, 255]
   const int span = hi - lo < 24 ? 24 : hi - lo;
   for (int i = 0; i < VF_W * VF_H; i++) gray[i] = (int16_t) ((gray[i] - lo) * 255 / span);
   if (cn > 0) { color_r = cr / cn; color_g = cg / cn; color_b = cb / cn; color_ms = now; }
+  {
+    float bx = 0, bw = 0;
+    bright_ok = bright_spot(colmax, VF_W, (int) (vsum / (VF_W * VF_H)), bx, bw);
+    if (bright_ok) { bright_x = bx; bright_wide = bw; }
+    bright_ms = now;
+  }
   if (want_line) {                                 // the bottom 12 rows: the floor just ahead
     float lx = 0;
     int contrast = 0;
     line_ok = lab::line_find(gray, VF_W, VF_H, 12, line_light, lx, contrast);
     if (line_ok) line_x = lx;
+    line_finish = lab::finish_line(gray, VF_W, VF_H, 12, line_light);   // a strip across: lap
     line_ms = now;
   }
   frames_decoded++;

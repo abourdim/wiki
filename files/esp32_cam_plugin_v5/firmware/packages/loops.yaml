@@ -138,16 +138,21 @@ interval:
 
   # Alternate OLED pages (not while the viewfinder or a held page is shown;
   # the viewfinder and test pages are skipped in the rotation)
+  # Each page in turn; the clock is one of them when "Clock face" is on and the
+  # time is known. The pages that only mean something while their mode runs
+  # (update, Lab, viewfinder, eyes, Morse, photo, test, max power) are skipped:
+  # in the rotation they would be blank.
   - interval: 4s
     then:
       - lambda: |-
           if (millis() < id(oled_hold_until) || id(oled_owned)) return;
           const bool clock_ok = id(clock_switch).state && id(sntp_time).now().is_valid();
-          for (int guard = 0; guard < 12; guard++) {
+          for (int guard = 0; guard < 16; guard++) {
             id(oled).show_next_page();
             auto *p = id(oled).get_active_page();
             if (p == id(page_viewfinder) || p == id(page_test) || p == id(page_photo) ||
-                p == id(page_eyes) || p == id(page_morse) || p == id(page_power)) continue;
+                p == id(page_eyes) || p == id(page_morse) || p == id(page_power) ||
+                p == id(page_ota) || p == id(page_lab)) continue;
             if (p == id(page_battery) && id(bt_last) < 0) continue;
             if (p == id(page_clock) && !clock_ok) continue;
             break;
@@ -325,13 +330,18 @@ interval:
           if (!id(boot_done)) return;
           const uint32_t now = millis();
           const int mode = id(demo_mode);
-          // camera frames for the viewfinder, the guard dog and the production test
+          // camera frames for every mode that looks (otherwise the camera idles at 1 frame per 10 s)
           const int labm = id(lab_mode);
           if (id(vf_switch).state || mode == demo::MODE_GUARD || mode == demo::MODE_FOLLOW || mode == demo::MODE_MAXPOWER ||
+              mode == demo::MODE_MOTH || mode == demo::MODE_SUMO || (id(eyes_switch).state && id(peekaboo).state) ||
               mode == demo::MODE_LINE || id(pt_running) || id(photo_pending) ||
               (id(eyes_switch).state && id(eyes_follow).state) ||
               labm == demo::LAB_THEREMIN || labm == demo::LAB_CHAMELEON || labm == demo::LAB_LOGGER || labm == demo::LAB_LIFE)
             id(cam).request_image(camera::WEB_REQUESTER);
+          else if (id(night_light).state) {               // the night light only needs a reading a second
+            static uint32_t last_req = 0;
+            if (now - last_req >= 1000) { last_req = now; id(cam).request_image(camera::WEB_REQUESTER); }
+          }
           if (mode == demo::MODE_OFF) return;
           auto go = [](float x, float y) { id(drive).execute(x, y); };
           uint32_t dt = now - id(demo_t0);
@@ -341,15 +351,43 @@ interval:
           auto rnd = [](uint32_t lo, uint32_t hi) { return lo + esp_random() % (hi - lo); };
 
           if (mode == demo::MODE_EXPLORER) {                                  // ---- Explorer
-            if (id(bump_pending)) { id(bump_pending) = false; next(1, 600); }
+            // A bump = back up and turn. Bumped again soon after = that side is
+            // blocked too: turn the other way. 3 bumps in 6 s = a corner: back up
+            // further and turn about half a circle.
+            static uint32_t bump1 = 0, bump2 = 0;           // the two bumps before this one
+            static uint32_t turn_span = 600;
+            if (id(bump_pending)) {
+              id(bump_pending) = false;
+              const bool corner = bump2 && now - bump2 < 6000;
+              const bool again = bump1 && now - bump1 < 3000;
+              bump2 = bump1; bump1 = now;
+              if (corner) {
+                id(test_msg) = "Explorer: a corner! Escaping";
+                turn_span = rnd(1000, 1400);
+                bump1 = bump2 = 0;
+                next(1, 1000);
+              } else {
+                id(test_msg) = again ? "Explorer: blocked, other way" : "Explorer: bump!";
+                id(demo_dir) = again ? -id(demo_dir) : ((esp_random() & 1) ? 1 : -1);
+                turn_span = rnd(400, 900);
+                next(1, 600);
+              }
+            }
             switch (id(demo_state)) {
               case 0:                                       // forward, turn now and then
                 go(0, 1);
-                if (dt > id(demo_span)) { id(demo_dir) = (esp_random() & 1) ? 1 : -1; next(2, rnd(250, 700)); }
+                if (dt > id(demo_span)) {
+                  if (esp_random() % 4 == 0) { id(test_msg) = "Explorer: looking around"; next(5, 1700); }
+                  else { id(demo_dir) = (esp_random() & 1) ? 1 : -1; next(2, rnd(250, 700)); }
+                }
                 break;
-              case 1:                                       // bumped: back up
+              case 5:                                       // curious: look left, right, back, pause
+                go(dt < 300 ? -0.5f : dt < 900 ? 0.5f : dt < 1200 ? -0.5f : 0.0f, 0);
+                if (dt > id(demo_span)) next(0, rnd(3000, 8000));
+                break;
+              case 1:                                       // bumped: back up, then the turn chosen above
                 go(0, -1);
-                if (dt > id(demo_span)) { id(demo_dir) = (esp_random() & 1) ? 1 : -1; next(2, rnd(400, 1200)); }
+                if (dt > id(demo_span)) next(2, turn_span);
                 break;
               case 2:                                       // turn on the spot
                 go(id(demo_dir), 0);
@@ -357,48 +395,72 @@ interval:
                 break;
             }
           } else if (mode == demo::MODE_MOTH) {                           // ---- Moth
+            // Each decoded picture says where the brightest spot is (demo_logic.h
+            // bright_spot). Stand still and look, turn towards it by how far off
+            // it is, step forward, look again. No light in view: turn to search.
+            // The light fills the view: arrived (tune, wait, look again).
             switch (id(demo_state)) {
-              case 0:                                       // short turn
-                go(0.6f * id(demo_dir), 0);
-                if (dt > 250) next(1, 500);
-                break;
-              case 1: {                                     // stop, let the exposure settle, measure
+              case 0: {                                     // stand still, wait for a picture taken now
                 go(0, 0);
-                if (dt < id(demo_span)) break;
-                float l = demo::light_level();
-                if (l >= 0) {
-                  if (l > id(moth_best)) id(moth_best) = l;
-                  if (id(moth_prev) >= 0 && l < id(moth_prev) - 1.0f) {   // darker: turned past the light
-                    id(demo_dir) = -id(demo_dir);
-                    id(moth_rev)++;
-                  }
-                  id(moth_prev) = l;
-                }
-                if (id(moth_rev) >= 2 && l >= id(moth_best) - 2.0f) {   // swinging around the peak: go
-                  id(moth_rev) = 0;
-                  next(2, 700);
-                } else {
-                  next(0, 250);
+                const bool fresh = demo::bright_ms > id(demo_t0) + 200 && now - demo::bright_ms < 600;
+                if (!fresh) { if (dt > 2500) next(3, 450); break; }      // no picture: search a bit
+                if (!demo::bright_ok) { id(test_msg) = "Moth: where is the light?"; next(3, 450); break; }
+                const float x = demo::bright_x;
+                if (demo::bright_wide > 0.5f && fabsf(x) < 0.35f) {       // the light fills the view
+                  id(test_msg) = "Moth: found the light!";
+                  id(buzzer).play("moth:d=16,o=6,b=180:c,e,g,c7");
+                  next(4, 3000);
+                } else if (fabsf(x) > 0.15f) {                            // off to one side: turn to it
+                  id(demo_dir) = x > 0 ? 1 : -1;
+                  id(test_msg) = x > 0 ? "Moth: light on the right" : "Moth: light on the left";
+                  next(1, 80 + (uint32_t) (fabsf(x) * 280));              // further out = longer turn
+                } else {                                                  // straight ahead: go
+                  id(test_msg) = "Moth: light ahead";
+                  next(2, 500);
                 }
                 break;
               }
-              case 2:                                       // step towards the light
-                go(0, 1);
-                if (dt > id(demo_span)) { id(moth_best) = id(moth_prev); next(0, 250); }
+              case 1:                                       // turn towards the light
+                go(0.6f * id(demo_dir), 0);
+                if (dt > id(demo_span)) next(0, 0);
+                break;
+              case 2:                                       // step towards it
+                go(0, 0.7f);
+                if (dt > id(demo_span)) next(0, 0);
+                break;
+              case 3:                                       // search: turn on the spot (last side seen)
+                go(0.55f * id(demo_dir), 0);
+                if (dt > id(demo_span)) next(0, 0);
+                break;
+              case 4:                                       // arrived: a happy wiggle, wait, look again
+                go(dt < 1200 ? (((dt / 150) % 2) ? 0.6f : -0.6f) : 0.0f, 0);
+                if (dt > id(demo_span)) next(0, 0);
                 break;
             }
           } else if (mode == demo::MODE_FOLLOW) {                           // ---- Follow
             switch (id(demo_state)) {
               case 0: {                                     // stand still and watch
+                // Two pictures in a row must see the movement on the same side (left,
+                // ahead or right) before the robot moves: one alone may be noise.
+                static uint32_t seen_ms = 0;
+                static int side = 0, votes = 0;
                 go(0, 0);
-                if (dt < 700) break;                        // let the picture settle first
+                if (dt < 700) { votes = 0; break; }         // let the picture settle first
                 const bool fresh = now - demo::track_ms < 300 && demo::track_ms > id(demo_t0) + 700;
-                if (!fresh) break;
+                if (!fresh || demo::track_ms == seen_ms) break;
+                seen_ms = demo::track_ms;
                 const float x = demo::track_x;              // image right = robot's right
-                if (fabsf(x) > 0.25f) {
-                  id(demo_dir) = x > 0 ? 1 : -1;
+                const int s = x > 0.25f ? 1 : x < -0.25f ? -1 : 0;
+                votes = s == side ? votes + 1 : 1;
+                side = s;
+                if (votes < 2) break;
+                votes = 0;
+                if (s != 0) {
+                  id(demo_dir) = s;
+                  id(test_msg) = s > 0 ? "Follow: on the right" : "Follow: on the left";
                   next(1, 120 + (uint32_t) (fabsf(x) * 300));  // turn more for things further out
                 } else if (demo::track_strength > 0.04f) {
+                  id(test_msg) = "Follow: right in front";
                   next(2, 350);                             // right in front: come closer
                 }
                 break;
@@ -441,7 +503,9 @@ interval:
                 // slower or faster, so its moves take longer or shorter (t::step_ms)
                 const float slider = id(speed_pct).state;
                 const float run_speed = id(speed_override) >= 0 ? id(speed_override) : slider;
-                uint32_t ms = t::step_ms(st, id(turtle_cm_s).state, id(turtle_deg_s).state, slider, run_speed);
+                // + the speed-up at the start of the move (ramp_step per 40 ms tick), or short moves come up short
+                uint32_t ms = t::step_ms(st, id(turtle_cm_s).state, id(turtle_deg_s).state, slider, run_speed,
+                                         40.0f / ${ramp_step});
                 if (st.op == t::BEEP) { id(buzzer).play("tb:d=16,o=6,b=200:c"); ms = 250; }
                 if (st.op == t::SPEED)   // only for this run: the slider (saved in flash) is left alone
                   id(speed_override) = std::max(20.0f, std::min(100.0f, st.value));
@@ -464,13 +528,35 @@ interval:
                 break;
             }
           } else if (mode == demo::MODE_SUMO) {                           // ---- Sumo
+            static uint32_t round_t0 = 0, last_show = 0;
+            static int pushes = 0;
+            if (round_t0 != id(sumo_t0)) { round_t0 = id(sumo_t0); pushes = 0; }
             if (now - id(sumo_t0) > 63000) {                // 3 s countdown + 60 s round
+              char b[40];
+              snprintf(b, sizeof(b), "SUMO over: %d push%s!", pushes, pushes == 1 ? "" : "es");
+              id(test_msg) = b;
+              id(oled_hold_until) = now + 6000;
+              id(oled).show_page(id(page_board));
+              id(oled).update();
               id(buzzer).play("win:d=8,o=6,b=180:c,e,g,c7,p,g,c7");
               auto c = id(demo_sel).make_call(); c.set_option("Off"); c.perform();
+              id(dance).execute();                          // victory dance
               return;
             }
             const bool bumped = id(bump_pending);
             id(bump_pending) = false;
+            if (bumped && id(demo_state) != 0 && id(demo_state) != 2) pushes++;   // a new contact
+            if (now - last_show >= 500) {                   // the round on the OLED
+              last_show = now;
+              char b[40];
+              const int left = 63 - (int) ((now - id(sumo_t0)) / 1000);
+              if (id(demo_state) == 0) snprintf(b, sizeof(b), "SUMO in %d...", std::max(1, left - 60));
+              else snprintf(b, sizeof(b), "SUMO %d s  pushes: %d", std::min(60, left), pushes);
+              id(test_msg) = b;
+              id(oled_hold_until) = now + 1000;
+              id(oled).show_page(id(page_board));
+              id(oled).update();
+            }
             switch (id(demo_state)) {
               case 0:                                       // countdown (the tune plays)
                 go(0, 0);
@@ -479,7 +565,26 @@ interval:
               case 1:                                       // search: spin on the spot
                 go(0.55f * id(demo_dir), 0);
                 if (bumped) { id(buzzer).play("hit:d=16,o=5,b=200:c,g"); next(2, 800); }
-                else if (dt > id(demo_span)) next(3, rnd(300, 700));
+                else if (dt > id(demo_span)) next(4, 900);   // two still pictures (demo.h)
+                break;
+              case 4: {                                     // stop and look: does something move?
+                go(0, 0);
+                if (bumped) { id(buzzer).play("hit:d=16,o=5,b=200:c,g"); next(2, 800); break; }
+                const bool fresh = demo::track_ms > id(demo_t0) + 300 && now - demo::track_ms < 400;
+                if (fresh && demo::track_strength > 0.03f) {             // the opponent moved: aim at it
+                  const float x = demo::track_x;
+                  id(test_msg) = "SUMO: target seen!";
+                  if (fabsf(x) > 0.2f) { id(demo_dir) = x > 0 ? 1 : -1; next(5, 80 + (uint32_t) (fabsf(x) * 260)); }
+                  else next(3, rnd(800, 1200));                          // ahead: long charge
+                } else if (dt > id(demo_span)) {
+                  next(3, rnd(300, 700));                                // nothing: short dash
+                }
+                break;
+              }
+              case 5:                                       // aim: turn towards it, then charge
+                go(0.7f * id(demo_dir), 0);
+                if (bumped) { id(buzzer).play("hit:d=16,o=5,b=200:c,g"); next(2, 800); }
+                else if (dt > id(demo_span)) { demo::track_reset = true; next(3, rnd(800, 1200)); }
                 break;
               case 3:                                       // dash forward
                 go(0, 0.8f);
@@ -513,22 +618,73 @@ interval:
             // The decoder looks at the bottom of the picture (the floor ahead) for a
             // tape line (demo::lab::line_find). Steer towards it; lost = stop, then
             // turn slowly towards the side it was last seen on.
-            static uint32_t seen_ms = 0;
+            // Steering = 0.8 x where the line is + 0.5 x how fast it is moving
+            // sideways (a "PD" controller): the second part brakes the swing, so
+            // the robot doesn't zig-zag. A short gap: go on slowly. Lost: turn
+            // at once towards the side it was last seen on.
+            static uint32_t seen_ms = 0, last_line_ms = 0;
+            static float prev_x = 0, steer = 0;
+            // Laps: a tape strip across the track is the finish line (lab::finish_line).
+            // The first crossing starts the clock; each next one is a lap.
+            static uint32_t run = 0, lap_start = 0, last_finish = 0, best = 0;
+            static int laps = 0;
+            if (run != id(demo_t0)) { run = id(demo_t0); lap_start = last_finish = best = 0; laps = 0; }
             const bool fresh = now - demo::line_ms < 500;
-            if (fresh && demo::line_ok) {
+            if (fresh && demo::line_finish) {
+              seen_ms = now;                                // the strip hides the line: not lost
+              if (now - last_finish > 2500) {
+                char b[40];
+                if (lap_start == 0) snprintf(b, sizeof(b), "Line: GO! timing lap 1");
+                else {
+                  const uint32_t lap = now - lap_start;
+                  laps++;
+                  if (best == 0 || lap < best) best = lap;
+                  snprintf(b, sizeof(b), "Lap %d: %.1f s (best %.1f)", laps, lap / 1000.0f, best / 1000.0f);
+                }
+                id(test_msg) = b;
+                id(buzzer).play(lap_start == 0 ? "go:d=16,o=6,b=200:c,g" : "lap:d=16,o=6,b=200:c,e,g,c7");
+                lap_start = now;
+                id(oled_hold_until) = now + 3000;
+                id(oled).show_page(id(page_board));
+                id(oled).update();
+              }
+              last_finish = now;
+              go(0, 0.4f);                                  // straight across the strip
+            } else if (fresh && demo::line_ok) {
               const float x = demo::line_x;
+              if (demo::line_ms != last_line_ms) {          // a new picture: new steering
+                const float d = now - seen_ms < 500 ? x - prev_x : 0;
+                steer = std::max(-1.0f, std::min(1.0f, 0.8f * x + 0.5f * d));
+                prev_x = x;
+                last_line_ms = demo::line_ms;
+              }
               seen_ms = now;
               id(demo_dir) = x > 0 ? 1 : -1;
-              go(0.8f * x, 0.45f * (1.0f - 0.5f * fabsf(x)));   // slower in the bends
-            } else if (now - seen_ms < 1200) {
-              go(0, 0);                                     // lost: stop and look again
+              go(steer, 0.45f * (1.0f - 0.5f * fabsf(x)));  // slower in the bends
+            } else if (now - seen_ms < 350) {
+              go(0, 0.3f);                                  // a gap in the tape: carry on slowly
             } else {
-              go(0.35f * id(demo_dir), 0);                  // search on the spot
+              go(0.4f * id(demo_dir), 0);                   // lost: search towards the side it was on
             }
           } else if (mode == demo::MODE_GUARD) {                           // ---- Guard dog
-            if (now < id(guard_armed_at) || id(guard_alarm).is_running()) return;
-            if (demo::motion_score > id(guard_sens).state) {
-              ESP_LOGW("guard", "Motion %.0f %% > %.0f %%: alarm", demo::motion_score, id(guard_sens).state);
+            // The motion grid (demo.h): the part of the picture that changed since the
+            // last picture, robot standing still. Two pictures in a row over the
+            // threshold = an intruder; one alone is noise or a flicker.
+            static uint32_t seen_ms = 0;
+            static int hits = 0;
+            if (now < id(guard_armed_at) || id(guard_alarm).is_running()) { hits = 0; return; }
+            if (demo::change_ms == seen_ms) return;         // no new picture yet
+            seen_ms = demo::change_ms;
+            hits = demo::change_pct > id(guard_sens).state ? hits + 1 : 0;
+            static uint32_t last_growl = 0;
+            if (hits < 2 && demo::change_pct > id(guard_sens).state * 0.5f && now - last_growl > 4000) {
+              last_growl = now;                             // something small moved: a warning growl
+              id(test_msg) = "Guard: grrr...";
+              id(growl).execute();
+            }
+            if (hits >= 2) {
+              ESP_LOGW("guard", "%.0f %% of the picture changed (> %.0f %%): alarm", demo::change_pct, id(guard_sens).state);
+              hits = 0;
               id(guard_alarm).execute();
               id(guard_armed_at) = now + 8000;              // 8 s before the next alarm
             }
