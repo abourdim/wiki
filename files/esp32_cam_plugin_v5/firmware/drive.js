@@ -347,6 +347,7 @@
 
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
   const L = window.cpwL || ((t) => t);                   // page.js: the chosen language
+  window.cpwHELP = HELP;                                 // page.js: the Demos panel reads it
   L.en = L.en || ((t) => String(t).trim());
 
   function build() {

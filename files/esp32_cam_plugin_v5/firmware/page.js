@@ -236,6 +236,64 @@
   L.lang = lang;
   window.cpwL = L;
 
+
+  // ---- more words: the panels below, and short tab names
+  const EXTRA = {
+    "Examples": ["Exemples", "أمثلة"], "▶ Run": ["▶ Lancer", "▶ تشغيل"], "⏹ Stop": ["⏹ Stop", "⏹ توقف"],
+    "The wheels turn: robot on the floor!": ["Les roues tournent : robot par terre !", "العجلات تدور: الروبوت على الأرض!"],
+    "Preview of the path (1 square = 10 cm)": ["Aperçu du trajet (1 carreau = 10 cm)", "معاينة المسار (مربع واحد = 10 سم)"],
+    "Hold an arrow to drive; let go and it stops. Keyboard: arrows, space = stop.": ["Garde une flèche appuyée pour rouler ; lâche et il s'arrête. Clavier : flèches, espace = stop.", "اضغط على سهم مطولًا للقيادة؛ اتركه فيتوقف. لوحة المفاتيح: الأسهم، المسافة = توقف."],
+    "🎮 Drive pad with the camera": ["🎮 Manette avec la caméra", "🎮 لوحة القيادة مع الكاميرا"],
+    "▶ Start": ["▶ Démarrer", "▶ ابدأ"], "⏹ Stop all": ["⏹ Tout arrêter", "⏹ أوقف الكل"], "Running": ["En marche", "يعمل"],
+    "No demo running.": ["Aucune démo en marche.", "لا يوجد عرض يعمل."],
+    "🔦 LEDs": ["🔦 LED", "🔦 المصابيح"], "⚙️ Settings": ["⚙️ Réglages", "⚙️ الإعدادات"],
+  };
+  for (const k in EXTRA) { T[k] = EXTRA[k]; if (col >= 0) BACK.set(EXTRA[k][col], k); }
+  const SHORT = { "🔦 Single LEDs (bar mode Manual)": "🔦 LEDs" };          // tab names
+  const tabName = (g) => L(SHORT[g] || g);
+
+  // ---- messages the robot writes itself ("Done: 8 steps"...): patterns
+  const ERR = {
+    "']' without '['": ["« ] » sans « [ »", "« ] » دون « [ »"], "REPEAT needs a number": ["REPEAT demande un nombre", "REPEAT يحتاج عددًا"],
+    "REPEAT n: n must be 1 to 400": ["REPEAT n : n de 1 à 400", "REPEAT n: n من 1 إلى 400"], "REPEAT n needs [ ... ]": ["REPEAT n demande [ ... ]", "REPEAT n يحتاج [ ... ]"],
+    "program too long (400 steps max)": ["programme trop long (400 étapes max)", "البرنامج طويل جدًا (400 خطوة كحد أقصى)"],
+    "missing ']'": ["« ] » manquant", "« ] » ناقص"], "empty program": ["programme vide", "برنامج فارغ"],
+  };
+  const DYN = [
+    [/^Done: (\d+) steps$/, ["Fini : $1 étapes", "انتهى: $1 خطوة"]],
+    [/^Running: (\d+) steps$/, ["En cours : $1 étapes", "يعمل: $1 خطوة"]],
+    [/^Error: (.*)$/, ["Erreur : $1", "خطأ: $1"], (m) => ERR[m] ? ERR[m][col] :
+      m.replace(/^unknown command (.*)$/, col ? "أمر غير معروف $1" : "commande inconnue $1")
+       .replace(/^(.*) needs a number$/, col ? "$1 يحتاج عددًا" : "$1 demande un nombre")
+       .replace(/^bad number in (.*)$/, col ? "عدد خاطئ في $1" : "nombre faux dans $1")],
+    [/^Stopped$/, ["Arrêté", "متوقف"]], [/^stopped$/, ["arrêté", "متوقف"]], [/^running$/, ["en cours", "يعمل"]],
+    [/^Ready$/, ["Prêt", "جاهز"]], [/^none yet$/, ["pas encore", "لا شيء بعد"]],
+    [/^(\d+) h (\d+) min \((.*)\)$/, ["$1 h $2 min ($3)", "$1 س $2 د ($3)"], (m) => ({
+      "until power off": ["jusqu'à l'extinction", "حتى الانطفاء"], "stopped by hand": ["arrêté à la main", "أُوقف يدويًا"],
+      "brown-out in the first minutes: motor surge, not a battery result": ["chute de tension au début : pic des moteurs, pas un résultat de batterie", "هبوط الجهد في البداية: اندفاع المحركات، ليست نتيجة بطارية"],
+      "interrupted by a restart: not a battery result": ["interrompu par un redémarrage : pas un résultat de batterie", "قُطع بإعادة تشغيل: ليست نتيجة بطارية"],
+    }[m] || [m, m])[col]],
+  ];
+  function dyn(s) {
+    if (col < 0) return null;
+    const k = s.trim();
+    for (const [re, out, fix] of DYN) {
+      const m = k.match(re);
+      if (!m) continue;
+      let r = out[col];
+      m.slice(1).forEach((g, i) => { r = r.replace("$" + (i + 1), fix && i === m.length - 2 ? fix(g) : g); });
+      return s.replace(k, r);
+    }
+    return null;
+  }
+  function since(s) {                                    // ESPHome's "started 11 minutes 12 seconds ago"
+    if (col < 0) return s;
+    const U = col ? { second: "ثانية", seconds: "ثانية", minute: "دقيقة", minutes: "دقيقة", hour: "ساعة", hours: "ساعة", day: "يوم", days: "يوم" }
+                  : { second: "seconde", seconds: "secondes", minute: "minute", minutes: "minutes", hour: "heure", hours: "heures", day: "jour", days: "jours" };
+    return s.replace(/^started /, col ? "يعمل منذ " : "allumé depuis ").replace(/ ago$/, "")
+            .replace(/\b(seconds?|minutes?|hours?|days?)\b/g, (u) => U[u]);
+  }
+
   // ---- swap the text on the screen (light DOM and the page's shadow roots)
   const ATTRS = ["placeholder", "title", "aria-label"];
   function swap(root) {
@@ -244,9 +302,12 @@
     for (let n = w.currentNode; n; n = w.nextNode()) {
       if (n.nodeType === 3) {
         const k = n.data.trim();
-        if (k && T[k] && n.parentNode && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) n.data = n.data.replace(k, T[k][col]);
+        if (!k || !n.parentNode || /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) continue;
+        if (T[k]) { n.data = n.data.replace(k, T[k][col]); continue; }
+        const d = dyn(n.data);
+        if (d !== null && d !== n.data) n.data = d;
       } else if (n.nodeType === 1) {
-        if (n.id === "col_logs" || n.nodeName === "ESP-LOG") { continue; }
+        if (n.id === "col_logs" || n.nodeName === "ESP-LOG") continue;
         for (const a of ATTRS) { const v = n.getAttribute && n.getAttribute(a); if (v && T[v.trim()]) n.setAttribute(a, T[v.trim()][col]); }
         if (n.nodeName === "INPUT" && (n.type === "submit" || n.type === "button") && T[n.value]) n.value = T[n.value][col];
       }
@@ -265,14 +326,39 @@
     }).observe(root, { childList: true, subtree: true, characterData: true });
   }
 
-  // ---- tabs and the folded log
+  // ---- the bar: name + status on top, then the tabs on one line; the folded log
   const css = `
-  #pg-bar{position:sticky;top:0;z-index:9000;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;
-    background:var(--c-bg,#fff);border-bottom:1px solid #0002;font:14px system-ui}
-  #pg-bar button,#pg-bar select{border:1px solid #0003;border-radius:999px;padding:5px 11px;background:#f4f6f8;cursor:pointer;font:inherit;color:#222}
+  #pg-bar{position:sticky;top:0;z-index:9000;padding:6px 12px 0;background:#fff;border-bottom:1px solid #0002;font:14px system-ui}
+  #pg-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  #pg-top b{font-size:17px}#pg-top small{color:#666}#pg-top .sp{flex:1}
+  #pg-tabs{display:flex;gap:6px;overflow-x:auto;padding:7px 0 8px;scrollbar-width:thin}
+  #pg-bar button,#pg-bar select{flex:none;border:1px solid #0003;border-radius:999px;padding:5px 12px;background:#f4f6f8;cursor:pointer;font:inherit;color:#222;white-space:nowrap}
   #pg-bar button.on{background:#1565c0;color:#fff;border-color:#1565c0}
-  #pg-bar .sp{flex:1}
-  @media (prefers-color-scheme: dark){#pg-bar{background:#1c2128}#pg-bar button,#pg-bar select{background:#2d333b;color:#e6e6e6;border-color:#444}}`;
+  @media (max-width:640px){#pg-tabs button .tx{display:none}#pg-tabs button{padding:5px 9px;font-size:18px}#pg-top small{display:none}}
+  #pg-panel{max-width:1200px;margin:12px auto 0;padding:0 12px;font:15px system-ui}
+  #pg-panel[hidden]{display:none}
+  .pp{border:1px solid #0002;border-radius:14px;padding:14px;background:#fafbfc}
+  .pp h3{margin:0 0 10px;font-size:17px}
+  .pp .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+  .pp button{border:1px solid #0003;border-radius:10px;padding:8px 14px;background:#fff;cursor:pointer;font:inherit}
+  .pp button.big{font-size:18px;padding:12px 22px;font-weight:600}
+  .pp .go{background:#2e7d32;color:#fff;border-color:#2e7d32}.pp .no{background:#c62828;color:#fff;border-color:#c62828}
+  .pp .warn{color:#b26a00;font-size:13px}
+  .pp textarea{width:100%;box-sizing:border-box;font:16px ui-monospace,monospace;padding:10px;border-radius:10px;border:1px solid #0003;min-height:70px;direction:ltr}
+  .pp-tur{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+  .pp-tur canvas{width:300px;height:300px;background:#fff;border:1px solid #0002;border-radius:12px}
+  .pp .st{font-weight:600}
+  .pp-pad{display:grid;grid-template-columns:repeat(3,84px);grid-template-rows:repeat(3,84px);gap:8px;touch-action:none;direction:ltr}
+  .pp-pad button{font-size:34px;padding:0;border-radius:16px;user-select:none;-webkit-user-select:none}
+  .pp-pad button.hold{background:#1565c0;color:#fff}
+  .pp-drive{display:flex;gap:24px;flex-wrap:wrap;align-items:center}
+  .pp-demos{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .pp-demo{border:2px solid #0001;border-radius:14px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+  .pp-demo.on{border-color:#2e7d32;box-shadow:0 0 0 3px #2e7d3222}
+  .pp-demo .em{font-size:40px;line-height:1}.pp-demo b{font-size:16px}.pp-demo p{margin:0;font-size:13px;color:#444;flex:1}
+  @media (max-width:700px){.pp-tur{grid-template-columns:1fr}}
+  @media (prefers-color-scheme: dark){#pg-bar{background:#1c2128}#pg-top small{color:#aaa}#pg-bar button,#pg-bar select{background:#2d333b;color:#e6e6e6;border-color:#444}
+    .pp,.pp-demo{background:#1c2128;color:#e6e6e6}.pp button{background:#2d333b;color:#e6e6e6}.pp textarea,.pp-tur canvas{background:#0d1117;color:#e6e6e6}.pp-demo p{color:#bbb}}`;
   let tab = "";                                   // "" = not chosen yet: 🚗 Drive (or the first group)
   try { tab = localStorage.getItem("pg-tab") || ""; } catch (e) {}
   let picked = !!tab;
@@ -294,10 +380,12 @@
     return sh;
   }
 
+  let shownTab = null;
   function apply() {                              // show one group (or all) and the log or not
     const { ar, sr } = roots();
     if (!sr) return;
-    let groups = [];
+    let shown;
+    const groups = [];
     sr.querySelectorAll(".tab-header").forEach((h) => {
       const name = L.en(h.textContent);
       const box = h.nextElementSibling;
@@ -306,20 +394,27 @@
       groups.push(name);
     });
     // the page draws its groups a few at a time: until a tab is clicked, keep picking
-    if (!picked) tab = groups.includes("🚗 Drive") ? "🚗 Drive" : groups[0] || "*";
-    else if (tab !== "*" && groups.length && !groups.includes(tab)) tab = groups[0];
-    sheet(sr).replaceSync((tab === "*" ? "" : `[data-pg]:not([data-pg="${CSS.escape(tab)}"]){display:none!important}`) +
+    // (a saved tab may not be drawn yet: show Drive meanwhile, keep the wish)
+    if (!picked || (tab !== "*" && !groups.includes(tab))) shown = groups.includes("🚗 Drive") ? "🚗 Drive" : groups[0] || "*";
+    else shown = tab;
+    if (!picked) tab = shown;
+    const one = shown !== "*";
+    sheet(sr).replaceSync((one ? `[data-pg]:not([data-pg="${CSS.escape(shown)}"]){display:none!important}
+      .tab-header[data-pg]{display:none!important}
+      @media (min-width:1100px){.tab-container[data-pg]{column-count:2;column-gap:28px}.entity-row{break-inside:avoid}}` : "") +
       "input[type=range]{direction:ltr}");
     if (ar) {
-      sheet(ar).replaceSync((logOn ? "" : "#col_logs{display:none!important}#col_entities{flex:1 1 100%!important;max-width:none!important;width:100%!important}") +
-        (tab === "*" || tab === "⚙️ Settings" ? "" : '#col_entities>.tab-header,#col_entities>form[action="/update"]{display:none!important}'));
+      sheet(ar).replaceSync("header>h1,header>div{display:none!important}" +
+        (logOn ? "" : "#col_logs{display:none!important}main{grid-template-columns:1fr!important}#col_entities{max-width:none!important;width:100%!important}") +
+        (one && shown !== "⚙️ Settings" ? '#col_entities>.tab-header,#col_entities>form[action="/update"]{display:none!important}' : ""));
     }
-    bar(groups);
+    bar(groups, shown);
+    if (shown !== shownTab) { shownTab = shown; panel(); }
   }
 
   let barEl = null, lastKey = "";
-  function bar(groups) {
-    const key = groups.join("|") + tab + logOn;
+  function bar(groups, shown) {
+    const key = groups.join("|") + shown + logOn;
     if (barEl && key === lastKey) return;
     lastKey = key;
     if (!barEl) {
@@ -328,21 +423,28 @@
       if (col === 1) barEl.dir = "rtl";
       const app = document.querySelector("esp-app");
       document.body.insertBefore(barEl, app || document.body.firstChild);
+      setInterval(top, 1000);
     }
     barEl.textContent = "";
-    const add = (label, on, fn) => {
+    const topEl = document.createElement("div");
+    topEl.id = "pg-top";
+    topEl.innerHTML = '<b></b><small></small><span class="sp"></span>';
+    barEl.appendChild(topEl);
+    const tabs = document.createElement("div");
+    tabs.id = "pg-tabs";
+    barEl.appendChild(tabs);
+    const add = (where, label, on, fn) => {
       const b = document.createElement("button");
-      b.textContent = label;
+      const m = label.match(/^(\S+)\s+(.*)$/);          // "🚗 Conduite": icon, then the words (hidden on a phone)
+      if (m) { b.textContent = m[1] + " "; const s = document.createElement("span"); s.className = "tx"; s.textContent = m[2]; b.appendChild(s); b.title = label; }
+      else b.textContent = label;
       if (on) b.className = "on";
       b.addEventListener("click", fn);
-      barEl.appendChild(b);
+      where.appendChild(b);
     };
-    for (const g of groups) add(L(g), tab === g, () => { tab = g; picked = true; save("pg-tab", g); apply(); scrollTo(0, 0); });
-    add(L("All"), tab === "*", () => { tab = "*"; picked = true; save("pg-tab", "*"); apply(); });
-    const sp = document.createElement("span");
-    sp.className = "sp";
-    barEl.appendChild(sp);
-    add(L("📜 Log"), logOn, () => { logOn = !logOn; save("pg-log", logOn ? "1" : "0"); apply(); });
+    for (const g of groups) add(tabs, tabName(g), shown === g, () => { tab = g; picked = true; save("pg-tab", g); apply(); scrollTo(0, 0); });
+    add(tabs, "☰ " + L("All"), shown === "*", () => { tab = "*"; picked = true; save("pg-tab", "*"); apply(); });
+    add(topEl, L("📜 Log"), logOn, () => { logOn = !logOn; save("pg-log", logOn ? "1" : "0"); apply(); });
     const sel = document.createElement("select");
     sel.title = L("Language");
     for (const k in LANGS) {
@@ -351,9 +453,214 @@
       sel.appendChild(o);
     }
     sel.addEventListener("change", () => { save("pg-lang", sel.value); location.reload(); });
-    barEl.appendChild(sel);
+    topEl.appendChild(sel);
+    top();
+    const on = tabs.querySelector("button.on");
+    if (on) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function top() {                                // the robot's name and "started ... ago", from ESPHome's header
+    const { ar } = roots();
+    if (!barEl || !ar) return;
+    const h1 = ar.querySelector("header>h1"), d = ar.querySelector("header>div");
+    const b = barEl.querySelector("#pg-top b"), s = barEl.querySelector("#pg-top small");
+    if (b && h1) b.textContent = h1.textContent.trim();
+    if (s && d) s.textContent = since(d.textContent.trim());
   }
   function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  // ---- panels: a nicer face for some groups (the plain rows stay below)
+  const enc = encodeURIComponent;
+  const POST = (p) => fetch(p, { method: "POST", body: "" }).catch(() => null);
+  const GET = (p) => fetch(p).then((r) => r.json()).catch(() => null);
+  let panelEl = null, panelTimer = 0, panelStop = null;
+  function panel() {
+    if (!panelEl) {
+      panelEl = document.createElement("div");
+      panelEl.id = "pg-panel";
+      if (col === 1) panelEl.dir = "rtl";
+      barEl.after(panelEl);
+    }
+    clearInterval(panelTimer);
+    if (panelStop) { panelStop(); panelStop = null; }
+    panelEl.textContent = "";
+    const make = { "🐢 Turtle": turtlePanel, "🚗 Drive": drivePanel, "🎮 Demos": demosPanel }[shownTab];
+    panelEl.hidden = !make;
+    if (make) make(panelEl);
+    swap(panelEl);
+  }
+  function every(ms, fn) { fn(); panelTimer = setInterval(() => { if (!document.hidden) fn(); }, ms); }
+  const h = (html) => { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; };
+
+  // 🐢 Turtle: examples, the program, big Run / Stop, the status and a drawing of the path
+  function turtlePanel(root) {
+    const ex = ["Square", "Triangle", "Star", "House", "Spiral", "Zigzag", "Dance"];
+    const p = h(`<div class="pp"><div class="pp-tur"><div>
+      <div class="row"><b>${L("Examples")}:</b> ${ex.map((e) => `<button data-ex="${e}">${L(e)}</button>`).join("")}</div>
+      <textarea spellcheck="false"></textarea>
+      <div class="row"><button class="big go">${L("▶ Run")}</button><button class="big no">${L("⏹ Stop")}</button>
+        <span class="st"></span></div>
+      <div class="warn">⚠️ ${L("The wheels turn: robot on the floor!")}</div></div>
+      <div><canvas width="600" height="600"></canvas><div class="warn">${L("Preview of the path (1 square = 10 cm)")}</div></div></div></div>`);
+    root.appendChild(p);
+    const ta = p.querySelector("textarea"), cv = p.querySelector("canvas"), st = p.querySelector(".st");
+    let typed = 0;
+    const load = () => GET("/text/" + enc("Turtle program")).then((j) => { if (j && Date.now() - typed > 3000) { ta.value = j.value || j.state || ""; draw(cv, ta.value); } });
+    load();
+    ta.addEventListener("input", () => { typed = Date.now(); draw(cv, ta.value); });
+    p.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", async () => {
+      typed = 0;
+      await POST(`/select/${enc("Turtle example")}/set?option=${enc(b.dataset.ex)}`);
+      setTimeout(load, 400);
+    }));
+    p.querySelector(".go").addEventListener("click", async () => {
+      await POST(`/text/${enc("Turtle program")}/set?value=${enc(ta.value.trim())}`);
+      await POST("/button/" + enc("Turtle: run") + "/press");
+    });
+    p.querySelector(".no").addEventListener("click", () => POST("/button/" + enc("Turtle: stop") + "/press"));
+    every(1000, () => GET("/text_sensor/" + enc("Turtle status")).then((j) => { if (j) st.textContent = dyn(j.state || "") || L(j.state || ""); }));
+  }
+  function parseTurtle(src) {                     // the same commands as the firmware (demo_logic.h)
+    const tk = src.toUpperCase().replace(/\[/g, " [ ").replace(/\]/g, " ] ").split(/[\s,;]+/).filter(Boolean);
+    let i = 0;
+    function block(end) {
+      const out = [];
+      while (i < tk.length) {
+        const t = tk[i++];
+        if (t === "]") { if (end) return out; throw "']'"; }
+        if (t === "REPEAT") {
+          const n = +tk[i++];
+          if (!(n >= 1 && n <= 400) || tk[i++] !== "[") throw "REPEAT";
+          const b = block(true);
+          for (let k = 0; k < n && out.length < 400; k++) out.push(...b);
+          continue;
+        }
+        const m = t.match(/^([A-Z]+)(-?[\d.]*)$/);
+        if (!m) throw t;
+        let num = m[2];
+        if (!num && m[1] !== "BEEP" && /^-?[\d.]+$/.test(tk[i] || "")) num = tk[i++];
+        const op = { F: "F", FD: "F", FORWARD: "F", B: "B", BK: "B", BACK: "B", R: "R", RT: "R", RIGHT: "R", L: "L", LT: "L", LEFT: "L", W: "W", WAIT: "W", BEEP: "BEEP", SPEED: "S" }[m[1]];
+        if (!op) throw t;
+        out.push([op, +num || 0]);
+        if (out.length > 400) throw "400";
+      }
+      if (end) throw "[";
+      return out;
+    }
+    return block(false);
+  }
+  function draw(cv, src) {
+    const g = cv.getContext("2d"), W = cv.width;
+    g.clearRect(0, 0, W, W);
+    let steps;
+    try { steps = parseTurtle(src); } catch (e) { g.fillStyle = "#c62828"; g.font = "28px system-ui"; g.fillText("⚠️ " + e, 20, 50); return; }
+    let x = 0, y = 0, a = -Math.PI / 2;
+    const pts = [[0, 0]], beeps = [];
+    for (const [op, n] of steps) {
+      if (op === "F" || op === "B") { const d = op === "F" ? n : -n; x += Math.cos(a) * d; y += Math.sin(a) * d; pts.push([x, y]); }
+      else if (op === "R") a += n * Math.PI / 180;
+      else if (op === "L") a -= n * Math.PI / 180;
+      else if (op === "BEEP") beeps.push([x, y]);
+    }
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+    const span = Math.max(maxx - minx, maxy - miny, 40), k = (W - 80) / span;
+    const ox = W / 2 - (minx + maxx) / 2 * k, oy = W / 2 - (miny + maxy) / 2 * k;
+    g.strokeStyle = "#0001"; g.lineWidth = 1;
+    for (let c = (ox % (10 * k)); c < W; c += 10 * k) { g.beginPath(); g.moveTo(c, 0); g.lineTo(c, W); g.stroke(); }
+    for (let c = (oy % (10 * k)); c < W; c += 10 * k) { g.beginPath(); g.moveTo(0, c); g.lineTo(W, c); g.stroke(); }
+    g.strokeStyle = "#1565c0"; g.lineWidth = 6; g.lineJoin = g.lineCap = "round";
+    g.beginPath(); pts.forEach(([px, py], j) => (j ? g.lineTo : g.moveTo).call(g, ox + px * k, oy + py * k)); g.stroke();
+    g.fillStyle = "#ffb300"; beeps.forEach(([px, py]) => { g.beginPath(); g.arc(ox + px * k, oy + py * k, 9, 0, 7); g.fill(); });
+    g.fillStyle = "#2e7d32"; g.beginPath(); g.arc(ox, oy, 11, 0, 7); g.fill();
+    const ex = ox + x * k, ey = oy + y * k;                     // the robot at the end, pointing its way
+    g.fillStyle = "#c62828"; g.beginPath();
+    g.moveTo(ex + Math.cos(a) * 22, ey + Math.sin(a) * 22);
+    g.lineTo(ex + Math.cos(a + 2.5) * 16, ey + Math.sin(a + 2.5) * 16);
+    g.lineTo(ex + Math.cos(a - 2.5) * 16, ey + Math.sin(a - 2.5) * 16); g.fill();
+  }
+
+  // 🚗 Drive: hold-to-drive arrows (like the Drive pad: Drive X / Drive Y, 6 times a second)
+  function drivePanel(root) {
+    const p = h(`<div class="pp"><div class="pp-drive"><div class="pp-pad">
+      <button data-v="-60,90">↖</button><button data-v="0,100">⬆</button><button data-v="60,90">↗</button>
+      <button data-v="-100,0">⬅</button><button data-stop class="no">⏹</button><button data-v="100,0">➡</button>
+      <button data-v="-60,-90">↙</button><button data-v="0,-100">⬇</button><button data-v="60,-90">↘</button></div>
+      <div><div class="row">${["Slow 🐢", "Normal", "Turbo 🚀"].map((s) => `<button data-sp="${s}">${L(s)}</button>`).join("")}</div>
+      <div class="row"><button class="big" data-pad>${L("🎮 Drive pad with the camera")}</button></div>
+      <p class="warn">${L("Hold an arrow to drive; let go and it stops. Keyboard: arrows, space = stop.")}<br>⚠️ ${L("The wheels turn: robot on the floor!")}</p></div></div></div>`);
+    root.appendChild(p);
+    let v = null, timer = 0, held = null;
+    const send = () => { if (v) { POST(`/number/Drive%20X/set?value=${v[0]}`); POST(`/number/Drive%20Y/set?value=${v[1]}`); } };
+    const go = (xy, b) => { v = xy; if (held) held.classList.remove("hold"); held = b; if (b) b.classList.add("hold"); send(); clearInterval(timer); timer = setInterval(send, 160); };
+    const stop = () => {
+      if (!v) return;
+      v = null; clearInterval(timer); if (held) held.classList.remove("hold"); held = null;
+      POST("/number/Drive%20X/set?value=0"); POST("/number/Drive%20Y/set?value=0");
+    };
+    p.querySelectorAll("[data-v]").forEach((b) => {
+      const xy = b.dataset.v.split(",").map(Number);
+      b.addEventListener("pointerdown", (e) => { b.setPointerCapture(e.pointerId); go(xy, b); });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => b.addEventListener(ev, stop));
+    });
+    p.querySelector("[data-stop]").addEventListener("click", () => { stop(); POST("/button/Stop/press"); });
+    p.querySelectorAll("[data-sp]").forEach((b) => b.addEventListener("click", () => POST(`/select/${enc("Speed preset")}/set?option=${enc(b.dataset.sp)}`)));
+    p.querySelector("[data-pad]").addEventListener("click", () => { const b = document.getElementById("dp-btn"); if (b) b.click(); });
+    const KEYS = { ArrowUp: [0, 100], ArrowDown: [0, -100], ArrowLeft: [-100, 0], ArrowRight: [100, 0] };
+    const kd = (e) => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.composedPath()[0] || {}).tagName || "")) return;
+      if (KEYS[e.key]) { e.preventDefault(); if (!e.repeat) go(KEYS[e.key], null); }
+      else if (e.key === " ") { e.preventDefault(); stop(); POST("/button/Stop/press"); }
+    };
+    const ku = (e) => { if (KEYS[e.key]) stop(); };
+    addEventListener("keydown", kd); addEventListener("keyup", ku); addEventListener("blur", stop);
+    panelStop = () => { stop(); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", stop); };
+  }
+
+  // 🎮 Demos: one card per demo, the one running is green
+  function demosPanel(root) {
+    const p = h(`<div class="pp"><div class="row"><button class="big no" data-stop>${L("⏹ Stop all")}</button><span class="st"></span>
+      <span class="warn">⚠️ ${L("The wheels turn: robot on the floor!")}</span></div><div class="pp-demos"></div></div>`);
+    root.appendChild(p);
+    const grid = p.querySelector(".pp-demos"), st = p.querySelector(".st");
+    const help = new Map();
+    for (const [, items] of window.cpwHELP || []) for (const [n, t] of items) if (n.startsWith("· ")) help.set(n.slice(2), t);
+    let cards = {};
+    p.querySelector("[data-stop]").addEventListener("click", () => POST("/button/Stop/press"));
+    let detail = true;                             // the options come only with ?detail=all: once
+    every(1500, () => GET("/select/" + enc("Demo mode") + (detail ? "?detail=all" : "")).then((j) => {
+      if (j && j.option) detail = false;
+      if (!j) return;
+      const opts = (j.option || []).filter((o) => o !== "Off");
+      if (!Object.keys(cards).length) {
+        for (const o of opts) {
+          const m = o.match(/^(.*?)\s*(\p{Extended_Pictographic}️?)$/u);
+          const c = h(`<div class="pp-demo"><div class="em">${m ? m[2] : "🤖"}</div><b></b><p></p><button class="go"></button></div>`);
+          c.querySelector("b").textContent = L(o).replace(/\s*\p{Extended_Pictographic}️?$/u, "");
+          c.querySelector("p").textContent = L(help.get(o) || "");
+          const b = c.querySelector("button");
+          b.addEventListener("click", () => {
+            const on = c.classList.contains("on");
+            POST(on ? "/button/Stop/press" : `/select/${enc("Demo mode")}/set?option=${enc(o)}`);
+            setTimeout(() => panelTimer && GET("/select/" + enc("Demo mode")).then(paint), 500);
+          });
+          cards[o] = c;
+          grid.appendChild(c);
+        }
+      }
+      paint(j);
+    }));
+    function paint(j) {
+      if (!j) return;
+      for (const o in cards) {
+        const on = j.value === o;
+        cards[o].classList.toggle("on", on);
+        const b = cards[o].querySelector("button");
+        b.className = on ? "no" : "go";
+        b.textContent = on ? L("⏹ Stop") : L("▶ Start");
+      }
+      st.textContent = j.value === "Off" ? L("No demo running.") : L("Running") + ": " + L(j.value);
+    }
+  }
 
   function hook() {                               // the page builds itself bit by bit: follow it
     const { ar, sr } = roots();
