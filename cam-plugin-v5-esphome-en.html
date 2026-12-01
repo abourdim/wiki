@@ -93,7 +93,7 @@
 
       <p class="hatnote">The v5 board follows the one in <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation</a> (rev v4). It adds two I&sup2;C expanders with 16 LEDs, four RGB LEDs, a buzzer, three switches and a battery charger, so it gets its own firmware. How it works inside: <a href="cam-plugin-v5-hardware-en.html">the hardware</a> (the circuit, block by block) and <a href="cam-plugin-v5-software-en.html">the software</a> (YAML, C++, web page, from a click to the action).</p>
       <div class="ambox ambox-notice"><strong>Status:</strong> flashed and running on the board (1.46&nbsp;MB, 39&nbsp;% RAM, 80&nbsp;% flash). Checked on the board: OLED, both expanders, RGB LEDs, buzzer, both motors and their directions, the camera, the photo booth, the production checks, the update screen. Still to try on the robot: Turtle, Sumo, Follow and the line follower, Peekaboo, the Morse key, the night light, tilt steering and the 🧪 Lab modes.</div>
-      <div class="ambox"><strong>New (30 Nov &ndash; 1 Dec 2026):</strong> a <a href="#lab">🧪 Lab</a> of science and maths modes (theremin, chameleon, light logger, Wi-Fi hunt, binary clock and quiz, Game of Life, QR code); a <a href="#demos">line follower</a> and <em>Start in</em> (a demo that starts on its own after power-on); a <a href="#page">❓ Help</a> panel and clearer groups on the web page, which now works without internet; the address on the OLED with a click; an <a href="#oled">update screen</a>; one name per board (<code>esp32-cam-plugin-xxxxxx.local</code>); <code>./launch.sh boards</code>; PC tests and GitHub checks; and ten bug fixes from a code review (Stop, LEDs, speed, camera buffer). Details in <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">the fix log</a>.</div>
+      <div class="ambox"><strong>New (30 Nov &ndash; 1 Dec 2026):</strong> a <a href="#lab">🧪 Lab</a> of science and maths modes (theremin, chameleon, light logger, Wi-Fi hunt, binary clock and quiz, Game of Life, QR code); a <a href="#demos">line follower</a> and <em>Start in</em> (a demo that starts on its own after power-on); a <a href="#page">❓ Help</a> panel and clearer groups on the web page, which now works without internet; the address on the OLED with a click; an <a href="#oled">update screen</a>; one name per board (<code>esp32-cam-plugin-xxxxxx.local</code>); <code>./launch.sh boards</code>; PC tests and GitHub checks; and ten bug fixes from a code review (Stop, LEDs, speed, camera buffer). Details in <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">the fix log</a>. <strong>Also:</strong> the page in <a href="#page">English / Fran&ccedil;ais / العربية with tabs</a>, the <em>Wi-Fi saver</em>, and <a href="#robotpy">robot.py</a>: find a board without the OLED, Wi-Fi doctor, control the robot without a browser. <a href="cam-plugin-v5-workshop-en.html">🎓 Workshop: discover the robot</a> (age 10+).</div>
 
       <div class="toc">
         <div class="toc-title">Contents</div>
@@ -104,6 +104,7 @@
           <li><a href="#kicad">KiCad and production files</a></li>
           <li><a href="#build">Build your own: parts, laser plate and cost</a></li>
           <li><a href="#launch">launch.sh: the menu</a></li>
+          <li><a href="#robotpy">robot.py: the robot from a terminal</a></li>
           <li><a href="#flash">Install &amp; flash by hand</a></li>
           <li><a href="#page">The web page</a></li>
           <li><a href="#tests">Board test and production test</a></li>
@@ -189,7 +190,10 @@
 ./launch.sh compile      # or one step directly
 BOARD_IP=192.168.1.42 ./launch.sh ota
 ./launch.sh boards       # list the boards on the network
-./launch.sh pctest       # PC tests of the demo code (no board needed)</code></pre>
+./launch.sh pctest       # PC tests of the demo code (no board needed)
+./launch.sh find         # find the boards, even without the OLED
+./launch.sh doctor       # Wi-Fi doctor
+./launch.sh control      # control the robot without a browser</code></pre>
       <table class="wikitable">
         <tr><th>#</th><th>Option</th><th>What it does</th></tr>
         <tr><td>1</td><td>&#128269; Check install</td><td>Python 3.12+ (or <code>uv</code>), the venv, ESPHome 2026.7.3, PlatformIO and its folder, USB ports, Wi-Fi settings, a fresh firmware</td></tr>
@@ -207,10 +211,33 @@ BOARD_IP=192.168.1.42 ./launch.sh ota
         <tr><td>13</td><td>&#127981; Production test</td><td>Runs the production test and prints PASS / FAIL</td></tr>
         <tr><td>14</td><td>&#127918; Demo mode</td><td>Starts a demo: Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Line follower</td></tr>
         <tr><td>15</td><td>&#128267; Battery test</td><td>Starts <em>Max power</em>, logs the board every 30&nbsp;s to <code>battery_*.csv</code>, prints the runtime when it stops answering</td></tr>
-        <tr><td>16</td><td>&#128270; Find boards</td><td>Lists every <code>esp32-cam-plugin-xxxxxx</code> on the network with its IP (mDNS, asked up to 4 times: the ESP32 often misses the first question)</td></tr>
+        <tr><td>16</td><td>&#128270; Find boards</td><td>No OLED needed: mDNS names, a scan of the network for the board's web page, the MAC address (the name ends with its last 6 digits), and the fallback hotspot of a board that could not join the Wi-Fi (with its password)</td></tr>
+        <tr><td>17</td><td>&#128246; Wi-Fi doctor</td><td>Signal, lost packets, slow answers, restarts, camera; a watch every 2&nbsp;s (CSV file); idle vs video load test; the calmest 2.4&nbsp;GHz channel; make one robot beep; the log without the API key</td></tr>
+        <tr><td>18</td><td>&#127899; Control the robot</td><td>No browser: status of everything, a settings menu, keyboard driving, demos, a photo, live changes, save / load the settings (the same on every robot of a class)</td></tr>
       </table>
       <p>PlatformIO keeps its tools in <code>~/.platformio-esphome</code>, not in the shared <code>~/.platformio</code> (see <a href="#traps">Traps</a>).</p>
       <p>On Windows, run it from Git Bash. It looks for a real Windows Python (python.org, not the Store stub), and starts esphome without the <code>MSYSTEM</code> variable, which otherwise makes the build silently do nothing.</p>
+
+      <h2 id="robotpy">robot.py: the robot from a terminal</h2>
+      <p><a href="files/esp32_cam_plugin_v5/firmware/robot.py">robot.py</a> talks to the board like its web page does (the same REST requests): nothing to change in the firmware, only Python's standard library. Menus 16 to 18 of <code>launch.sh</code> use it; you can also call it directly. <code>last</code> = the board used last.</p>
+      <pre><code>python3 robot.py find                       # find the boards (no OLED needed)
+python3 robot.py last identify              # this robot beeps and chases its LEDs
+python3 robot.py last status                # every value, group by group
+python3 robot.py last set "Demo mode" moth  # a name or option, no emoji or capitals needed
+python3 robot.py last press "Test: buzzer beep"
+python3 robot.py last drive                 # arrows / WASD, let go = stop
+python3 robot.py last snap                  # a photo
+python3 robot.py last save class.json       # then load class.json on each robot
+python3 robot.py last wifi check            # or watch, video, and: robot.py channels</code></pre>
+      <h3>Finding a board without seeing its OLED</h3>
+      <p>Four ways, tried one after the other: the names the boards announce (mDNS, which the ESP32 sometimes misses); every address on the network that answers on port 80 with a page called <em>ESP32-CAM plugin xxxxxx</em>; the MAC address in the computer's table, since the name ends with its last 6 digits; and the <code>&hellip; fallback</code> hotspot a board makes when it cannot join the Wi-Fi: <code>robot.py</code> then gives its password (read from <code>secrets.yaml</code>) and the address <code>192.168.4.1</code>. With several robots on the table, <code>identify</code> tells which is which.</p>
+      <h3>The Wi-Fi doctor</h3>
+      <ul>
+        <li><strong>check</strong>: the board's signal (&gt; &minus;60&nbsp;dBm excellent, &minus;67 good, &minus;72 fair, below weak), 20 pings, 10 web requests, time since the last restart, camera running or not, and a tip for each problem.</li>
+        <li><strong>watch</strong>: a line every 2&nbsp;s (signal, reply time); marks each restart and each silence; everything goes to a CSV file. Walk the robot round the room to find the dead spots.</li>
+        <li><strong>video</strong>: reply times idle, then during 15&nbsp;s of video, with pictures per second and the data rate: does the video choke the Wi-Fi?</li>
+        <li><strong>channels</strong>: the 2.4&nbsp;GHz networks around, channel by channel, and the calmest of 1, 6 and 11.</li>
+      </ul>
 
       <h2 id="flash">Install &amp; flash by hand</h2>
       <ol>
@@ -256,6 +283,9 @@ esphome upload esp32_cam_plugin.yaml --device esp32-cam-plugin-86384c.local</cod
 curl -X POST -d "" "http://192.168.1.42/button/Stop/press"
 curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code></pre>
       <p>The <strong>Drive pad</strong> opens full screen with the camera, a joystick and <em>Tilt</em>. Browsers only give the motion sensor to HTTPS pages: on Android Chrome add <code>http://&lt;IP&gt;</code> in <code>chrome://flags</code> &rarr; <em>Insecure origins treated as secure</em>; on iPhone use the joystick.</p>
+
+      <p><strong>Languages and tabs.</strong> The &#127760; menu at the top of the page picks English, Fran&ccedil;ais or العربية: names, options, Help, hints, Drive pad and Studio. The firmware keeps the English names (the REST addresses use them); <code>page.js</code> only changes the text on the screen. One tab per group keeps the page short; <em>All</em> brings back the long page; &#128220; shows the log. The browser remembers the language and the tab.</p>
+      <p><strong>Wi-Fi saver</strong> (in &#128247; Camera, on by default): when the signal drops below &minus;70&nbsp;dBm (<em>Wi-Fi weak</em> in &#10084;&#65039; Health), the video gets lighter (JPEG quality 25 or more, 400&times;296 at most) so driving stays smooth; your settings come back above &minus;65&nbsp;dBm.</p>
 
       <h2 id="tests">Board test and production test</h2>
       <p>At boot the board beeps, shows red / green / blue / white on the RGB LEDs and chases the 16 LEDs. <code>./launch.sh test</code> then walks through a checklist and presses the 🧰 Test buttons: LED chase, RGB colours, buzzer beep and melody, motor sequence (each wheel alone, then both).</p>
@@ -333,7 +363,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>🧬 Game of Life</td><td>Conway&rsquo;s cellular automaton on the 128&times;64 OLED, started from the camera picture. It starts again when it dies out or settles. Click = a new picture</td><td>Simple rules, complex life</td></tr>
         <tr><td>🔳 QR code</td><td>Scan it with a phone to open the board&rsquo;s page &mdash; or, with no Wi-Fi, to join its hotspot</td><td>Drawn dark on light, as phones expect</td></tr>
       </table>
-      <p>The helpers behind them (binary, the Life step, the line finder, the notes, the Wi-Fi bar) are in <code>demo_logic.h</code>, with no ESP32 code, and checked on a PC: <code>./launch.sh pctest</code> runs 149 tests in a few seconds. GitHub runs them, and <code>esphome config</code>, on every push.</p>
+      <p>The helpers behind them (binary, the Life step, the line finder, the notes, the Wi-Fi bar) are in <code>demo_logic.h</code>, with no ESP32 code, and checked on a PC: <code>./launch.sh pctest</code> runs 166 tests in a few seconds. GitHub runs them, and <code>esphome config</code>, on every push.</p>
 
       <h2 id="turtle">Turtle: a tiny driving language</h2>
       <p>Type a program in <em>Turtle program</em> and press <em>Turtle: run</em>. Commands are separated by spaces, commas or new lines; the number can be glued to the command (<code>F50</code>) or not (<code>F 50</code>).</p>
@@ -397,6 +427,8 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <p>Forward turned left, Left went forward: motor A (J1) was wired reversed. <code>invert_left: "true"</code> at the top of the YAML fixes it without touching the wires.</p>
 
       <h2 id="troubleshooting">Troubleshooting</h2>
+      <h3>The Wi-Fi is slow or drops</h3>
+      <p>Run <code>./launch.sh doctor</code>. Signal below &minus;70&nbsp;dBm: bring the robot closer or add a repeater, keep the antenna away from the motors, the battery and metal; an external antenna (IPEX connector and the 0&nbsp;&Omega; resistor moved) gains 6 to 10&nbsp;dB. Slow only with video: lower <em>Video size</em> or leave the <em>Wi-Fi saver</em> on. Lost packets: a calmer channel (<code>robot.py channels</code>). A board that restarts during <em>Max power</em>: the battery voltage drops, it is not the Wi-Fi.</p>
       <h3>No video on port 8080</h3>
       <p>One viewer at a time: close the Drive pad or other tabs. If the camera stays failed after boot, press <em>Camera: retry init</em> and watch <code>./launch.sh logs</code>; the I&sup2;C scan of the camera bus should show 0x30.</p>
       <h3>The board reboots while driving</h3>
@@ -404,12 +436,12 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <h3>&ldquo;took a long time for an operation&rdquo; warnings</h3>
       <p>Mostly the OLED: a full frame is about 100&nbsp;ms on the 100&nbsp;kHz bus. Harmless; ESPHome only warns when the time sets a new record.</p>
       <h3>The upload times out</h3>
-      <p>The board is off, rebooting, or has a new address: click a switch and read it on the OLED, or run <code>./launch.sh boards</code>. Its fallback hotspot <code>esp32-cam-plugin-xxxxxx fallback</code> means the Wi-Fi password is wrong or the network is 5&nbsp;GHz only. An update refused for its password: use the <code>secrets.yaml</code> the board was flashed with.</p>
+      <p>The board is off, rebooting, or has a new address: click a switch and read it on the OLED, or run <code>./launch.sh find</code> (no OLED needed). Its fallback hotspot <code>esp32-cam-plugin-xxxxxx fallback</code> means the Wi-Fi password is wrong or the network is 5&nbsp;GHz only. An update refused for its password: use the <code>secrets.yaml</code> the board was flashed with.</p>
       <h3><code>esp32-cam-plugin.local</code> no longer answers</h3>
       <p>Since 30 Nov 2026 each board is <code>esp32-cam-plugin-xxxxxx.local</code>, so a room of robots don&rsquo;t share one name. The OLED shows the full name. mDNS on the ESP32 sometimes misses a question: try again, or use the IP.</p>
 
       <hr>
-      <p class="hatnote">Related articles: <a href="cam-plugin-v5-modes-en.html">v5 &mdash; how the demo modes work</a> &middot; <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-software-en.html">v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation (v4)</a> &middot; <a href="cam-robot-esphome-en.html">ESP32-CAM Robot v2 &mdash; ESPHome firmware</a> &middot; <a href="cam-robot-en.html">ESP32-CAM Robot</a></p>
+      <p class="hatnote">Related articles: <a href="cam-plugin-v5-workshop-en.html">🎓 workshop: discover the robot</a> &middot; <a href="cam-plugin-v5-modes-en.html">v5 &mdash; how the demo modes work</a> &middot; <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-software-en.html">v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation (v4)</a> &middot; <a href="cam-robot-esphome-en.html">ESP32-CAM Robot v2 &mdash; ESPHome firmware</a> &middot; <a href="cam-robot-en.html">ESP32-CAM Robot</a></p>
 
 </article>
   </div>

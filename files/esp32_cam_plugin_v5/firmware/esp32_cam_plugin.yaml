@@ -33,8 +33,8 @@
 #
 # Demos (🎮 Demo group):
 #   Explorer   drives around alone; a micro switch hit = back up, turn, go on
-#   Moth       turns towards the brightest light (OV2640 exposure = light meter)
-#   Guard dog  watches the camera; motion = siren, police lights, lunge
+#   Moth       finds the brightest spot in the picture, turns and drives to it
+#   Guard dog  watches the camera (motion grid); movement = siren, police lights, lunge
 #   OLED viewfinder: live camera picture on the OLED, dithered black and white
 #   Follow     turns towards whatever moves in front of the camera (your hand)
 #   Peekaboo   cover the camera: the eyes hide; uncover it: surprise + giggle
@@ -109,8 +109,9 @@ substitutions:
   status_brightness: "0.3"
   # Buzzer
   pin_buzzer: GPIO12
-  # Camera: smaller frames = less lag while driving
-  cam_resolution: 320x240
+  # Camera: the largest "Video size" (the frame buffer is made for it). The size
+  # used is the "Video size" select (320x240 by default: less lag while driving)
+  cam_resolution: 800x600
   cam_fps: 15 fps
 
 esphome:
@@ -239,7 +240,10 @@ wifi:
   # Power saving can make the ESP32-CAM miss the WPA handshake replies
   # ("4-Way Handshake Timeout"); it also adds lag to the drive commands.
   power_save_mode: none
-  fast_connect: true
+  # Scan first and join the strongest access point of this network (with a
+  # repeater or a mesh, fast_connect would keep the first one found, even far
+  # away), and still connect if the router moved to another channel.
+  fast_connect: false
   # No automatic restart after 15 min without Wi-Fi: it would end a battery
   # test (and the robot keeps trying to reconnect anyway)
   reboot_timeout: 0s
@@ -306,13 +310,16 @@ ota:
       - script.execute: ota_failed
 
 # Web page, version 3: cards in groups, colour wheel for the LEDs.
-# local: the page's app is stored on the board, so it works on a classroom
-# router with no internet (otherwise it comes from oi.esphome.io).
+# Everything is stored on the board, so it works on a classroom router with no
+# internet: js_include is ESPHome's page script + drive.js in one file
+# (web_page.js, written by make_web_js.py), and js_url is empty so nothing comes
+# from oi.esphome.io. Not `local: true`: that page never loads js_include, and
+# the Drive pad, Help, hints and Camera studio would all be missing.
 web_server:
   port: 80
   version: 3
-  local: true
-  js_include: "drive.js"   # adds the 🎮 Drive pad (joystick, tilt, camera)
+  js_url: ""
+  js_include: "web_page.js"   # www.js + drive.js: 🎮 Drive pad, ❓ Help + hints, 📷 Camera studio
   sorting_groups:
     - id: g_lab
       name: "🧪 Lab"

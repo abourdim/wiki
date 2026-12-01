@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة توسعة ESP32-CAM v5 &mdash; ورشة: اكتشف الروبوت - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="شعار الويكي"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">قاعدة المعرفة الشخصية والمجانية</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة">
+        <a href="cam-plugin-v5-workshop.html" class="lang-switch-btn" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-workshop-en.html" class="lang-switch-btn" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-workshop-ar.html" class="lang-switch-btn active" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5WorkshopAr"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5WorkshopAr)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="بحث" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>التصفح</h3>
+    <ul>
+      <li><a href="index-ar.html">الصفحة الرئيسية</a></li>
+      <li><a href="https://github.com/abourdim/wiki/commits/main">أحدث التغييرات</a></li>
+      <li><a href="random.html#ar">صفحة عشوائية</a></li>
+    </ul>
+    <h3>التصنيفات</h3>
+    <ul>
+      <li><a href="index-ar.html">شبكات</a></li>
+      <li><a href="index-ar.html">Linux</a></li>
+      <li><a href="index-ar.html">Windows</a></li>
+      <li><a href="index-ar.html">إلكترونيات</a></li>
+      <li><a href="index-ar.html">ESP32</a></li>
+      <li><a href="index-ar.html">micro:bit</a></li>
+    </ul>
+    <h3>أدوات</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">عرض الإعدادات</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">عرض <bdi dir="ltr">launch.sh</bdi></a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">المقال</span>
+      <span>نقاش</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">لوحة توسعة ESP32-CAM v5 &mdash; ورشة: اكتشف الروبوت</h1>
+<style>
+.ws-bar{position:sticky;top:0;z-index:5;background:#fff;border:1px solid #c8ccd1;border-radius:10px;padding:10px 14px;margin:14px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ws-meter{flex:1;min-width:180px;height:14px;background:#eaecf0;border-radius:7px;overflow:hidden}.ws-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#36c,#00af89);transition:width .3s}
+.ws-badges{font-size:22px;letter-spacing:2px}.ws-badges span{opacity:.18;filter:grayscale(1);transition:all .3s}.ws-badges span.on{opacity:1;filter:none}
+.ws-m{border:1px solid #c8ccd1;border-radius:12px;padding:6px 16px 12px;margin:18px 0;background:#fbfbfd}
+.ws-m.done{border-color:#00af89;background:#f2fbf8}.ws-m h2{border:0;margin-top:10px}.ws-m h2 small{font-size:13px;color:#54595d;font-weight:normal}
+.ws-steps{list-style:none;padding:0;margin:8px 0}.ws-steps li{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px}
+.ws-steps li:hover{background:#eef3ff}.ws-steps input{width:20px;height:20px;flex:none;margin-top:2px;cursor:pointer}
+.ws-steps li.ok span{color:#54595d;text-decoration:line-through;text-decoration-color:#00af8966}
+.ws-how,.ws-ch{border-radius:8px;padding:8px 12px;margin:8px 0}.ws-how{background:#eaf3ff}.ws-ch{background:#fff6e0}
+.ws-need{color:#54595d;font-size:14px}.ws-cert{display:none;border:4px double #36c;border-radius:16px;padding:24px;text-align:center;margin:20px 0}
+.ws-cert.on{display:block}.ws-cert h2{border:0;font-size:30px}.ws-cert .who{font-size:26px;font-weight:bold;border-bottom:2px dotted #36c;display:inline-block;min-width:240px;padding:4px}
+.ws-btn{border:1px solid #a2a9b1;border-radius:8px;background:#f8f9fa;padding:5px 12px;cursor:pointer;font:inherit}
+@media print{.sidebar,.top-bar,.ws-bar,.ws-m,.toc,.infobox,.hatnote,.ws-prep,.ws-next,h1,p,.mw-footer,footer,.cpw{display:none!important}.ws-cert.on{display:block!important;border-width:6px}}
+@media (prefers-color-scheme: dark){.ws-bar{background:#1c2128}.ws-m{background:#1c2128}.ws-m.done{background:#13261f}.ws-how{background:#18243a}.ws-ch{background:#2e2612}}
+</style>
+      <div class="infobox"><div class="infobox-title">الورشة</div><table>
+        <tr><th>العمر</th><td>من 10 سنوات، فرق من 2-3</td></tr><tr><th>المدة</th><td>نحو 3 س 25 د (أو حصتان)</td></tr><tr><th>المهام</th><td>12، لكل منها شارة</td></tr>
+        <tr><th>انظر أيضًا</th><td><a href="cam-plugin-v5-modes-ar.html">Demos</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">Firmware</a></td></tr></table></div>
+      <p class="hatnote">ورشة خطوة بخطوة للصانعين الصغار، <strong>من 10 سنوات فما فوق</strong>، في فرق من 2 أو 3 لكل روبوت. اثنتا عشرة مهمة تأخذك عبر <em>كل</em> ما يستطيع الروبوت فعله: الأضواء، الأصوات، القيادة، العيون، حيل الكاميرا، البرمجة، شيفرة مورس، تجارب علمية، عروض تفكر وحدها، وبطولة ختامية. ضع علامة على كل خطوة عند إنجازها: كل مهمة مكتملة تربح شارة، والاثنتا عشرة تجعلك <strong>سيد الروبوتات</strong>.</p>
+      <div class="toc"><div class="toc-title">المحتويات</div><ol><li><a href="#prep">للمنشّط: قبل الورشة</a></li><li><a href="#wake">👋 أيقظ الروبوت</a></li><li><a href="#parts">🧰 اختبر كل قطعة</a></li><li><a href="#lights">🌈 عرض الأضواء</a></li><li><a href="#drive">🚗 القيادة الأولى</a></li><li><a href="#eyes">👀 عيون الروبوت</a></li><li><a href="#camera">📷 استوديو الكاميرا</a></li><li><a href="#turtle">🐢 برمج الروبوت</a></li><li><a href="#morse">📡 رسائل سرية بمورس</a></li><li><a href="#lab">🧪 مختبر العلوم</a></li><li><a href="#demos">🤖 روبوتات تفكر وحدها</a></li><li><a href="#line">🛣️ سباق متتبع الخط</a></li><li><a href="#sumo">🥊 بطولة السومو</a></li><li><a href="#engineer">🧑‍💻 ركن المهندس</a></li><li><a href="#certificate">🎓 شهادة</a></li><li><a href="#next">للمضي أبعد</a></li></ol></div>
+      <h2 id="prep" class="ws-prep">🧑‍🏫 للمنشّط: قبل الورشة</h2>
+      <ul class="ws-prep"><li>اشحن كل البطاريات في الليلة السابقة (ينطفئ مصباح الشحن الأحمر D13 ويضيء الأخضر D15).</li><li>حمّل البرنامج الثابت نفسه وواي فاي القاعة على كل روبوت (<code>./launch.sh</code>، الخطوة 3 ثم 6 أو 7). اللوحة لا تعرف إلا واي فاي 2.4 غيغاهرتز.</li><li>اعثر على كل الروبوتات دفعة واحدة دون النظر إلى الشاشات: <code>./launch.sh find</code>. ثم <code>python3 robot.py &lt;العنوان&gt; identify</code>: يصفر ذلك الروبوت، فألصق عنوانه عليه.</li><li>الإعدادات نفسها في كل مكان: اضبط روبوتًا واحدًا، ثم <code>python3 robot.py &lt;العنوان&gt; save class.json</code>، ثم <code>load class.json</code> على كل روبوت آخر.</li><li>افحص واي فاي القاعة: <code>./launch.sh doctor</code> (الإشارة، الضياع، أهدأ قناة).</li><li>أخلِ مساحة على الأرض، ارسم خط انطلاق، وجهّز: مصباحًا يدويًا، بعض الأكواب (أقماع)، شريطًا أسود لمسار، ورقًا ملونًا، وروبوتين لحلبة السومو (دائرة من الشريط قطرها 1 م).</li><li>قاعدة أمان للجميع: <strong>الروبوت يسير على الأرض لا على الطاولة</strong>. علامة ⚠️ في الصفحة تعني أن العجلات تدور. <em>توقف</em> يوقف كل شيء.</li></ul>
+      <div class="ws-bar"><b>تقدّمك</b><div class="ws-meter"><i></i></div><b class="ws-count"></b>
+        <span class="ws-badges"><span data-m="wake" title="أيقظ الروبوت">👋</span><span data-m="parts" title="اختبر كل قطعة">🧰</span><span data-m="lights" title="عرض الأضواء">🌈</span><span data-m="drive" title="القيادة الأولى">🚗</span><span data-m="eyes" title="عيون الروبوت">👀</span><span data-m="camera" title="استوديو الكاميرا">📷</span><span data-m="turtle" title="برمج الروبوت">🐢</span><span data-m="morse" title="رسائل سرية بمورس">📡</span><span data-m="lab" title="مختبر العلوم">🧪</span><span data-m="demos" title="روبوتات تفكر وحدها">🤖</span><span data-m="line" title="سباق متتبع الخط">🛣️</span><span data-m="sumo" title="بطولة السومو">🥊</span><span data-m="engineer" title="ركن المهندس">🧑‍💻</span></span>
+        <button class="ws-btn ws-reset" type="button">↺ ابدأ من جديد</button></div>
+      <div class="ws-m" id="wake">
+        <h2>👋 1. أيقظ الروبوت <small>· ~10 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> الروبوت، وهاتف أو حاسوب على الواي فاي نفسه</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="boardmap"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="wake-1"><span>شغّل الروبوت. شاهد عرض الترحيب: صفير، ثم تصبح مصابيح RGB الأربعة حمراء فخضراء فزرقاء فبيضاء، ثم تدور المصابيح الستة عشر في الحلقتين.</span></li><li><input type="checkbox" id="wake-2"><span>اقرأ شاشة OLED: تعرض صفحات واحدة بعد الأخرى (الواي فاي والعنوان، العجلات، المصابيح، الوقت والحرارة).</span></li><li><input type="checkbox" id="wake-3"><span>انقر أحد الأزرار الثلاثة SW1-SW3: صفير! تعرض الشاشة عنوان الروبوت مثل <code>192.168.1.19</code>.</span></li><li><input type="checkbox" id="wake-4"><span>اكتب هذا العنوان في متصفح هاتفك أو حاسوبك: تُفتح صفحة الروبوت الخاصة. إنها تعيش داخل الروبوت!</span></li><li><input type="checkbox" id="wake-5"><span>في الأعلى اختر لغتك بـ 🌐: English أو Français أو العربية.</span></li><li><input type="checkbox" id="wake-6"><span>انقر التبويبات واحدًا واحدًا (🚗 القيادة، 🎮 العروض، 🌈 الأضواء...): كل تبويب عائلة من الأوامر. <em>الكل</em> يعرض كل شيء.</span></li><li><input type="checkbox" id="wake-7"><span>انقر ❓ مساعدة (أسفل اليسار) وابحث عن <em>عيون</em>. ثم مرّر الفأرة على أي أمر (أو المس <b>?</b>): يظهر تلميح يشرح ما يفعل.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> الروبوت حاسوب صغير (ESP32) مع واي فاي. وهو أيضًا خادم ويب: يطلب متصفحك صفحته، وكل زر تضغطه يرسل إليه رسالة قصيرة.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> على صورة اللوحة أعلاه، جد الكاميرا والشاشة وحلقتي المصابيح والأزرار الثلاثة. ثم جدها على الروبوت الحقيقي.</div>
+      </div>
+      <div class="ws-m" id="parts">
+        <h2>🧰 2. اختبر كل قطعة <small>· ~10 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> تبويب 🧰 الاختبار</p>
+        <ol class="ws-steps"><li><input type="checkbox" id="parts-1"><span>افتح تبويب 🧰 الاختبار. اضغط <em>اختبار: مطاردة المصابيح</em>: تضيء 8 مصابيح صفراء (الحلقة اليمنى) و8 خضراء (اليسرى) واحدًا بعد الآخر.</span></li><li><input type="checkbox" id="parts-2"><span>اضغط <em>اختبار: ألوان RGB</em>: تمزج مصابيح RGB الأربعة الضوء الأحمر والأخضر والأزرق.</span></li><li><input type="checkbox" id="parts-3"><span>اضغط <em>اختبار: صفارة</em> ثم <em>اختبار: لحن</em>.</span></li><li><input type="checkbox" id="parts-4"><span>ارفع الروبوت بيدك ثم اضغط <em>اختبار: المحركات</em>: تدور كل عجلة إلى الأمام ثم إلى الخلف. ⚠️</span></li><li><input type="checkbox" id="parts-5"><span>اضغط زرًا مدة ثانيتين: يجري الروبوت فحصه الذاتي.</span></li><li><input type="checkbox" id="parts-6"><span>انظر إلى تبويب ❤️ الصحة: <em>إشارة الواي فاي</em> (الأقرب إلى 0 = أقوى)، <em>مدة التشغيل</em>، حرارة الشريحة.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> المصابيح الستة عشر ليست موصولة بـ ESP32 مباشرة: شريحتان صغيرتان (PCF8574) تتحكم كل منهما في 8 مصابيح، ويحدّثهما ESP32 عبر سلكين (I²C) كخط هاتف صغير.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> من في فريقك يستطيع أن يقول أي اختبار شغّل أي قطعة دون أن ينظر؟</div>
+      </div>
+      <div class="ws-m" id="lights">
+        <h2>🌈 3. عرض الأضواء <small>· ~15 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> تبويبا 🌈 الأضواء و💡 حلقات المصابيح</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="ledbar"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="lights-1"><span>في 🌈 الأضواء اختر <em>لون المصابيح</em>: بنفسجي، سماوي، وردي...</span></li><li><input type="checkbox" id="lights-2"><span>افتح <em>مصابيح RGB</em>: اختر أي لون وتأثيرًا (قوس قزح، شرطة...).</span></li><li><input type="checkbox" id="lights-3"><span>شغّل <em>المصباح الأمامي</em>: تصبح مصابيح RGB الأربعة بيضاء. ثم أطفئه.</span></li><li><input type="checkbox" id="lights-4"><span>في 💡 حلقات المصابيح جرّب كل <em>وضع الحلقات</em>: عداد السرعة، المطاردة، الماسح، المذنب، بينغ بونغ، الوميض...</span></li><li><input type="checkbox" id="lights-5"><span>سرّع الحركة أو أبطئها بـ <em>خطوة الحلقات</em>.</span></li><li><input type="checkbox" id="lights-6"><span>اختر <em>عداد ثنائي</em>: تعدّ المصابيح بالنظام الثنائي كالحاسوب!</span></li><li><input type="checkbox" id="lights-7"><span>اختر <em>يدوي</em>، ثم شغّل مصابيح واحدًا واحدًا في 🔦 المصابيح واحدًا واحدًا.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> كل حلقة عدد من 8 بتات: 1 = مصباح مضاء، 0 = مطفأ. الحلقة الصفراء + الخضراء = 16 بتًا. الحركات تغيّر هذا العدد 50 مرة في الثانية فقط.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> في اليدوي، اعرض عمرك بالنظام الثنائي على الحلقة الصفراء (Y1 = 1، Y2 = 2، Y3 = 4، Y4 = 8، Y5 = 16). 11 سنة = Y1 + Y2 + Y4.</div>
+      </div>
+      <div class="ws-m" id="drive">
+        <h2>🚗 4. القيادة الأولى <small>· ~15 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> الروبوت على الأرض، كوبان</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="joystick"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="drive-1"><span>ضع الروبوت على الأرض. في 🚗 القيادة اضغط <em>إلى الأمام</em>: يسير ثانية ثم يتوقف وحده (أمان!). ⚠️</span></li><li><input type="checkbox" id="drive-2"><span>جرّب <em>إلى الخلف</em> و<em>يسار</em> و<em>يمين</em> و<em>توقف</em>.</span></li><li><input type="checkbox" id="drive-3"><span>غيّر <em>السرعة</em> (20 إلى 100 %) وجرّب <em>اختيار السرعة</em>: بطيء 🐢، عادي، توربو 🚀.</span></li><li><input type="checkbox" id="drive-4"><span>اضغط <em>رقصة</em> 💃 ⚠️</span></li><li><input type="checkbox" id="drive-5"><span>افتح 🎮 لوحة القيادة (أسفل اليمين): ترى ما يراه الروبوت! اسحب المقبض الأزرق للقيادة.</span></li><li><input type="checkbox" id="drive-6"><span>على الهاتف: جرّب 📱 الإمالة ووجّه بإمالة الهاتف (قد يحتاج إعدادًا، انظر المساعدة).</span></li><li><input type="checkbox" id="drive-7"><span>اصطدم بعائق مع تفعيل <em>الزر = مصد توقف</em>: يلمسه زر فيتوقف الروبوت.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> ترسل لوحة القيادة عددين 6 مرات في الثانية: X (الدوران) و Y (التقدم). يمزجهما الروبوت في سرعة لكل عجلة. لا رسالة لثانية؟ يتوقف: هذا هو «كلب المراقبة».</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> تعرّج: دُر حول الكوبين وعد إلى خط الانطلاق وأنت تنظر فقط إلى صورة لوحة القيادة (لا إلى الروبوت!).</div>
+      </div>
+      <div class="ws-m" id="eyes">
+        <h2>👀 5. عيون الروبوت <small>· ~10 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> تبويب 👀 العيون، يدك</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="eyes"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="eyes-1"><span>في 👀 العيون شغّل <em>عيون الشاشة</em>: ينظر إليك الروبوت ويرمش.</span></li><li><input type="checkbox" id="eyes-2"><span>غيّر <em>مزاج العيون</em>: سعيد، غاضب، متعب، متفاجئ، محب، نعسان. <em>تلقائي</em> يختار وحده.</span></li><li><input type="checkbox" id="eyes-3"><span>شغّل <em>العيون تتبع الحركة</em> وحرّك يدك ببطء أمام الكاميرا: تتبعها العيون!</span></li><li><input type="checkbox" id="eyes-4"><span>إن نظرت إلى الجهة الخطأ، شغّل <em>عيون معكوسة</em>.</span></li><li><input type="checkbox" id="eyes-5"><span>شغّل <em>الغميضة</em>: غطِّ الكاميرا بيدك فتنام العيون. أبعد يدك: مفاجأة!</span></li><li><input type="checkbox" id="eyes-6"><span>في 🕐 الساعة شغّل <em>وجه الساعة</em>: كل 20 ثانية تفسح العيون المكان للوقت.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> تلتقط الكاميرا صورًا صغيرة ويقارن الروبوت كل واحدة بالسابقة: حيث تتغير الصورة يتحرك شيء. فتنظر العيون إلى هناك.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> اجعل الروبوت غاضبًا ثم سعيدًا دون لمس الصفحة: بيدك ومزاج تلقائي فقط.</div>
+      </div>
+      <div class="ws-m" id="camera">
+        <h2>📷 6. استوديو الكاميرا <small>· ~20 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> 📷 الاستوديو (أسفل اليمين)، لعبة، ورق ملون</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="m_camera"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="camera-1"><span>افتح 📷 الاستوديو: الفيديو المباشر من الروبوت.</span></li><li><input type="checkbox" id="camera-2"><span>التقط 📸 صورة ثم المسها في المعرض لتنزيلها.</span></li><li><input type="checkbox" id="camera-3"><span>جرّب الفلاتر المضحكة: 🌡️ حراري، 🌙 رؤية ليلية، ✏️ الحواف، 💥 قصص مصورة، 🔮 مشكال، 👻 شبح... و🎲 فاجئني.</span></li><li><input type="checkbox" id="camera-4"><span>🎯 منتقي الألوان: المس ورقة ملونة في الصورة: يخبرك الاستوديو بلونها، و💡 مصابيح الروبوت تنسخه!</span></li><li><input type="checkbox" id="camera-5"><span>اصنع ⏺ فيديو لمدة 10 ثوانٍ و💾 احفظه.</span></li><li><input type="checkbox" id="camera-6"><span>تحريك إطار بإطار: حرّك لعبة قليلًا، ➕ إطار، 10 مرات، ثم ▶ تشغيل: إنها حية!</span></li><li><input type="checkbox" id="camera-7"><span>غيّر كاميرا الروبوت نفسها: <em>تأثير الكاميرا</em> = سلبي، ثم عد إلى بلا.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> الصورة شبكة من البكسلات، لكل منها 3 أعداد: أحمر، أخضر، أزرق. الفلتر وصفة صغيرة تغيّر هذه الأعداد لكل بكسل 10 مرات في الثانية.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> اصنع فيلمًا من 10 إطارات تتسلق فيه لعبة فوق الروبوت.</div>
+      </div>
+      <div class="ws-m" id="turtle">
+        <h2>🐢 7. برمج الروبوت <small>· ~20 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> تبويب 🐢 السلحفاة، مساحة على الأرض</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="m_turtle"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="turtle-1"><span>في 🐢 السلحفاة اختر <em>مثال للسلحفاة</em> = مربع. اقرأ البرنامج: <code>REPEAT 4 [F30 R90]</code>.</span></li><li><input type="checkbox" id="turtle-2"><span>اضغط <em>السلحفاة: تشغيل</em> ⚠️ يرسم الروبوت مربعًا على الأرض. <em>حالة السلحفاة</em> تقول ما يفعل.</span></li><li><input type="checkbox" id="turtle-3"><span>اكتب برنامجك: <code>F50 R180 F50</code> (اذهب، استدر، عد). شغّله.</span></li><li><input type="checkbox" id="turtle-4"><span>أضف أصواتًا وتوقفات: <code>F20 BEEP W1000 B20 BEEP</code>.</span></li><li><input type="checkbox" id="turtle-5"><span>جرّب أمثلة النجمة والبيت والحلزون.</span></li><li><input type="checkbox" id="turtle-6"><span>عايِر: شغّل <code>R360</code>. ليست دورة كاملة بالضبط؟ غيّر <em>السلحفاة درجة في الثانية</em> وأعد.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> ليس للروبوت عداد على العجلات: يحوّل الزمن إلى مسافة. 30 سم بسرعة 20 سم في الثانية = 1.5 ثانية من السير. لهذا نعاير!</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> اكتب برنامجًا يرسم الحرف الأول من اسمك وينتهي تمامًا حيث بدأ.</div>
+      </div>
+      <div class="ws-m" id="morse">
+        <h2>📡 8. رسائل سرية بمورس <small>· ~10 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> تبويب 📡 مورس، صديق</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="morse"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="morse-1"><span>في 📡 مورس اكتب <code>SOS</code> في <em>نص مورس للإرسال</em> واضغط <em>مورس: إرسال</em>: صفير وومضات بيضاء!</span></li><li><input type="checkbox" id="morse-2"><span>أرسل اسمك. أسرع أو أبطأ بـ <em>سرعة مورس</em>.</span></li><li><input type="checkbox" id="morse-3"><span>شغّل <em>مفتاح مورس (الزر)</em>: يصبح الزر مفتاح مورس. ضغطة قصيرة = نقطة، طويلة = شَرطة.</span></li><li><input type="checkbox" id="morse-4"><span>اكتب الحرف E (نقطة واحدة) ثم T (شَرطة واحدة). اقرأهما على الشاشة وفي <em>مورس المستلم</em>.</span></li><li><input type="checkbox" id="morse-5"><span><em>مورس: مسح</em> يمسح ما كتبته.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> شيفرة مورس (نحو 1840) تحوّل كل حرف إلى إشارات قصيرة وطويلة. يقيس الروبوت مدة ضغطك: أقصر من حدّ = نقطة، أطول = شَرطة.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> أرسل كلمة سرية بزرك فقط، واطلب من فريق آخر قراءتها على شاشتك. هل ينجحون؟</div>
+      </div>
+      <div class="ws-m" id="lab">
+        <h2>🧪 9. مختبر العلوم <small>· ~20 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> تبويب 🧪 المختبر، مصباح، أشياء ملونة</p>
+        <ol class="ws-steps"><li><input type="checkbox" id="lab-1"><span>في 🧪 المختبر اختر <em>الثيرمين 🎵</em>: لوّح بيدك فوق الكاميرا لتعزف موسيقى بالضوء.</span></li><li><input type="checkbox" id="lab-2"><span><em>الحرباء 🦎</em>: ضع أمام الكاميرا شيئًا أحمر ثم أخضر ثم أزرق: تنسخ مصابيح RGB لونه وتكتب الشاشة اسمه.</span></li><li><input type="checkbox" id="lab-3"><span><em>مسجل الضوء 📈</em>: رسم بياني للضوء. أطفئ ضوء القاعة وأشعله، وسلّط المصباح.</span></li><li><input type="checkbox" id="lab-4"><span><em>مسابقة ثنائية 🔢</em>: تعرض المصابيح الصفراء عددًا ثنائيًا، انقر الزر بعدده. 3 إجابات صحيحة = أصعب!</span></li><li><input type="checkbox" id="lab-5"><span><em>لعبة الحياة 🧬</em>: خلايا تعيش وتموت على الشاشة. نقرة = بداية من صورة جديدة.</span></li><li><input type="checkbox" id="lab-6"><span><em>صيد الواي فاي 📡</em>: تجوّل بالروبوت في القاعة: تقول المصابيح والصفير أين الواي فاي أقوى.</span></li><li><input type="checkbox" id="lab-7"><span><em>رمز QR 🔳</em>: امسحه بالهاتف: يفتح صفحة الروبوت. ثم أعد وضع المختبر إلى إيقاف.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> الكاميرا حسّاس ضوء مكوّن من 76&nbsp;800 حسّاس صغير. يستعملها المختبر مقياسًا للضوء (الثيرمين، المسجل)، وحسّاسًا للألوان (الحرباء)، وبذرة لحياة عشوائية (لعبة الحياة).</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> صيد الواي فاي: جد أفضل وأسوأ مكان في القاعة. من يجد الأسوأ؟</div>
+      </div>
+      <div class="ws-m" id="demos">
+        <h2>🤖 10. روبوتات تفكر وحدها <small>· ~25 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> تبويب 🎮 العروض، مصباح، مساحة</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="m_moth"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="demos-1"><span><em>وضع العرض</em> = المستكشف 🤖 ⚠️ يتجول وينظر يمينًا ويسارًا ويرجع عندما يصطدم. أوقفه بـ <em>توقف</em>.</span></li><li><input type="checkbox" id="demos-2"><span>الفراشة 🦋: أظلم القاعة قليلًا وشغّل المصباح: يستدير الروبوت نحو الضوء ويذهب إليه ثم يرقص فرحًا.</span></li><li><input type="checkbox" id="demos-3"><span>التتبع 👋: حرّك يدك ببطء إلى جانب من الكاميرا: يستدير الروبوت نحوها.</span></li><li><input type="checkbox" id="demos-4"><span>كلب الحراسة 🚨: ضع الروبوت في الحراسة ومرّ أمامه: زمجرة، ثم نباح، وصورة للدخيل (CAUGHT YOU! على الشاشة) وأضواء شرطة. جرّب <em>صوت كلب الحراسة</em> = نباح أو صفارة إنذار أو كلاهما.</span></li><li><input type="checkbox" id="demos-5"><span>غيّر <em>حساسية كلب الحراسة</em>: أقل = أكثر حساسية. هل تستطيع المرور ببطء شديد دون أن يراك؟</span></li><li><input type="checkbox" id="demos-6"><span><em>كشك الصور</em>: 3-2-1، فلاش، وتبقى صورتك على الشاشة!</span></li><li><input type="checkbox" id="demos-7"><span><em>البدء في</em>: اختر عرضًا يبدأ وحده عند تشغيل الروبوت.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> كل عرض <em>آلة حالات</em>: الروبوت دائمًا في حالة واحدة (ينظر، يدور، يتقدم، يرجع...) وقواعد بسيطة تقول متى ينتقل إلى التالية، 10 مرات في الثانية.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> تحدي كلب الحراسة: يحاول كل فريق لمس الروبوت دون إيقاظ الكلب. الأقل إنذارات يفوز!</div>
+      </div>
+      <div class="ws-m" id="line">
+        <h2>🛣️ 11. سباق متتبع الخط <small>· ~20 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> شريط أسود على أرضية فاتحة (حلقة)، شريط عرضي = خط النهاية</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="m_line"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="line-1"><span>اصنع حلقة من الشريط الأسود على الأرض (منعطفات واسعة دون زوايا حادة)، وألصق شريطًا قصيرًا عرضيًا: خط النهاية.</span></li><li><input type="checkbox" id="line-2"><span>ضع الروبوت على الخط والكاميرا نحو الشريط. <em>وضع العرض</em> = متتبع الخط 🛣️ ⚠️</span></li><li><input type="checkbox" id="line-3"><span>شاهده يوجّه نفسه: كلما ابتعد الخط إلى جانب، دار أكثر.</span></li><li><input type="checkbox" id="line-4"><span>في كل مرور على شريط النهاية تعرض الشاشة زمن اللفة وأفضل لفة.</span></li><li><input type="checkbox" id="line-5"><span>شريط أبيض على أرضية داكنة؟ شغّل <em>متتبع الخط: خط أبيض</em>.</span></li><li><input type="checkbox" id="line-6"><span>غيّر <em>السرعة</em>: لفات أسرع... حتى يفقد الخط!</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> تجد الكاميرا الخط الداكن في شريط من الصورة. الخط في الوسط = إلى الأمام؛ الخط على اليسار = دُر يسارًا، أكثر كلما ابتعد. هذا منظّم <em>تناسبي</em>.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> سباق: أي فريق يحقق أفضل لفة؟ جد أسرع سرعة لا تفقد الخط أبدًا.</div>
+      </div>
+      <div class="ws-m" id="sumo">
+        <h2>🥊 12. بطولة السومو <small>· ~15 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> روبوتان، حلبة من الشريط قطرها 1 م</p>
+        <p class="ws-need">🖥️ جرّب أولًا على الشاشة:</p>
+      <div class="cpw" data-w="m_sumo"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="sumo-1"><span>ضع روبوتين في الحلبة، ظهرًا لظهر.</span></li><li><input type="checkbox" id="sumo-2"><span>يضبط الفريقان <em>وضع العرض</em> = سومو 🥊 في الوقت نفسه ⚠️ عدّ تنازلي 3-2-1 على الشاشة ثم جولة 60 ثانية.</span></li><li><input type="checkbox" id="sumo-3"><span>شاهد: يدور الروبوت، يتوقف ليبحث عن حركة، يصوّب ويهجم. حين يلمس زرّه الروبوت الآخر يدفع!</span></li><li><input type="checkbox" id="sumo-4"><span>تعدّ الشاشة الوقت والدفعات. في النهاية: رقصة نصر.</span></li><li><input type="checkbox" id="sumo-5"><span>الروبوت الذي يخرج من الحلبة يخسر الجولة. العبوا ثلاث جولات وبدّلوا الجهات.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> السومو يجمع كل ما رأيته اليوم: الكاميرا تجد الحركة، آلة حالات تقرر، المحركات تدفع، الأزرار تحس بالتلامس، والشاشة تحسب النقاط.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> بطل القسم: الفريق الذي يفوز بأكثر الجولات. ثم جرّبوا توربو 🚀 لنهائي خارق!</div>
+      </div>
+      <div class="ws-m" id="engineer">
+        <h2>🧑‍💻 13. ركن المهندس <small>· ~15 دقيقة</small></h2>
+        <p class="ws-need">🧺 <b>تحتاج إلى:</b> حاسوب فيه ملفات الروبوت (اسأل المنشّط)</p>
+        <ol class="ws-steps"><li><input type="checkbox" id="engineer-1"><span>في الطرفية، داخل مجلد <code>firmware</code>: <code>python3 robot.py find</code>. يجد روبوتك دون شاشته!</span></li><li><input type="checkbox" id="engineer-2"><span><code>python3 robot.py last identify</code>: يصفر روبوتك. <code>python3 robot.py last status</code>: كل القيم دفعة واحدة.</span></li><li><input type="checkbox" id="engineer-3"><span>غيّر شيئًا بالكتابة: <code>python3 robot.py last set "LED colour" purple</code>.</span></li><li><input type="checkbox" id="engineer-4"><span>قُد بلوحة المفاتيح: <code>python3 robot.py last drive</code> (الأسهم، المسافة = توقف، x = خروج). ⚠️</span></li><li><input type="checkbox" id="engineer-5"><span>افحص الواي فاي كمهندس شبكات: <code>python3 robot.py last wifi check</code>.</span></li><li><input type="checkbox" id="engineer-6"><span>افتح 📜 السجل في صفحة الويب: هذا ما يقوله الروبوت لنفسه وهو يعمل.</span></li></ol>
+        <div class="ws-how"><b>🧠 كيف يعمل؟</b> صفحة الويب والطرفية و Home Assistant تتكلم كلها اللغة الصغيرة نفسها مع الروبوت (REST عبر HTTP): عنوان لكل أمر مثل <code>/select/Demo mode/set?option=Off</code>.</div>
+        <div class="ws-ch"><b>🏆 تحدٍّ:</b> اكتب سكربتًا من 3 أسطر يجعل الروبوت يصفر، ثم يضيء بالبنفسجي، ثم يرقص.</div>
+      </div>
+      <h2 id="certificate">🎓 شهادة</h2>
+      <p class="ws-all" hidden><b>🎉 الشارات الاثنتا عشرة! أنت سيد الروبوتات.</b></p>
+      <p><label>اسمك (أسماؤكم): <input class="ws-name" type="text" maxlength="60" style="font:inherit;padding:4px 8px"></label>
+        <button class="ws-btn ws-print" type="button">🖨️ اطبع الشهادة</button></p>
+      <div class="ws-cert"><div style="font-size:40px">🤖🏆</div><h2>شهادة</h2><div class="who"></div>
+        <p>أنجز كل مهام ورشة روبوت ESP32-CAM وأصبح</p><p style="font-size:26px;font-weight:bold">⭐ سيد الروبوتات ⭐</p>
+        <div style="font-size:26px">👋🧰🌈🚗👀📷🐢📡🧪🤖🛣️🥊🧑‍💻</div><p class="ws-date"></p></div>
+      <h2 id="next" class="ws-next">للمضي أبعد</h2>
+      <ul class="ws-next"><li>كيف يفكر كل عرض، مع محاكاة: <a href="cam-plugin-v5-modes-ar.html">أوضاع العرض</a>.</li><li>ما على اللوحة ولماذا: <a href="cam-plugin-v5-hardware-ar.html">العتاد</a>.</li><li>من نقرة إلى العجلات، وكيف تضيف ميزتك الخاصة (وضع ديسكو): <a href="cam-plugin-v5-software-ar.html">البرنامج</a>.</li><li>كل شيء عن البرنامج الثابت و<code>launch.sh</code> و<code>robot.py</code>: <a href="cam-plugin-v5-esphome-ar.html">البرنامج الثابت والعروض</a>.</li></ul>
+<script>
+(function(){
+  var KEY='cpv5-workshop', st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var boxes=[].slice.call(document.querySelectorAll('.ws-steps input'));
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  function update(){
+    var n=0;
+    boxes.forEach(function(b){b.checked=!!st[b.id]; b.parentNode.classList.toggle('ok',b.checked); if(b.checked)n++;});
+    document.querySelector('.ws-meter i').style.width=(100*n/boxes.length)+'%';
+    document.querySelector('.ws-count').textContent=n+' / '+boxes.length;
+    var all=true;
+    [].forEach.call(document.querySelectorAll('.ws-m'),function(m){
+      var bs=m.querySelectorAll('.ws-steps input'), d=[].every.call(bs,function(b){return b.checked});
+      m.classList.toggle('done',d); var bd=document.querySelector('.ws-badges [data-m="'+m.id+'"]'); if(bd)bd.classList.toggle('on',d); if(!d)all=false;
+    });
+    document.querySelector('.ws-cert').classList.toggle('on',all);
+    document.querySelector('.ws-all').hidden=!all;
+  }
+  boxes.forEach(function(b){b.addEventListener('change',function(){st[b.id]=b.checked;save();update();
+    if(b.checked){var m=b.closest('.ws-m');if(m&&[].every.call(m.querySelectorAll('.ws-steps input'),function(x){return x.checked})){m.animate&&m.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:400})}}})});
+  document.querySelector('.ws-reset').addEventListener('click',function(){st={};save();update();});
+  var nm=document.querySelector('.ws-name'), who=document.querySelector('.ws-cert .who');
+  nm.value=st._name||''; who.textContent=nm.value||'\u00a0';
+  nm.addEventListener('input',function(){st._name=nm.value;save();who.textContent=nm.value||'\u00a0';});
+  document.querySelector('.ws-print').addEventListener('click',function(){window.print();});
+  document.querySelector('.ws-date').textContent=new Date().toLocaleDateString(document.documentElement.lang||undefined);
+  update();
+})();
+</script>
+
+</article>
+  </div>
+</div>
+
+<script src="cam-plugin-v5-widgets.js?v=5b747a01"></script>
+</body>
+</html>

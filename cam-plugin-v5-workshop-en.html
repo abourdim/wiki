@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32-CAM plugin board v5 &mdash; workshop: discover the robot - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="Wiki logo"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">The free personal knowledge base</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a href="cam-plugin-v5-workshop.html" class="lang-switch-btn" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-workshop-en.html" class="lang-switch-btn active" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-workshop-ar.html" class="lang-switch-btn" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5WorkshopEn"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5WorkshopEn)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="Search" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="index-en.html">Main page</a></li>
+      <li><a href="https://github.com/abourdim/wiki/commits/main">Recent changes</a></li>
+      <li><a href="random.html#en">Random page</a></li>
+    </ul>
+    <h3>Categories</h3>
+    <ul>
+      <li><a href="index-en.html">Networking</a></li>
+      <li><a href="index-en.html">Linux</a></li>
+      <li><a href="index-en.html">Windows</a></li>
+      <li><a href="index-en.html">Electronics</a></li>
+      <li><a href="index-en.html">ESP32</a></li>
+      <li><a href="index-en.html">micro:bit</a></li>
+    </ul>
+    <h3>Tools</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">View the configuration</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">View launch.sh</a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">Article</span>
+      <span>Discussion</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">ESP32-CAM plugin board v5 &mdash; workshop: discover the robot</h1>
+<style>
+.ws-bar{position:sticky;top:0;z-index:5;background:#fff;border:1px solid #c8ccd1;border-radius:10px;padding:10px 14px;margin:14px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ws-meter{flex:1;min-width:180px;height:14px;background:#eaecf0;border-radius:7px;overflow:hidden}.ws-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#36c,#00af89);transition:width .3s}
+.ws-badges{font-size:22px;letter-spacing:2px}.ws-badges span{opacity:.18;filter:grayscale(1);transition:all .3s}.ws-badges span.on{opacity:1;filter:none}
+.ws-m{border:1px solid #c8ccd1;border-radius:12px;padding:6px 16px 12px;margin:18px 0;background:#fbfbfd}
+.ws-m.done{border-color:#00af89;background:#f2fbf8}.ws-m h2{border:0;margin-top:10px}.ws-m h2 small{font-size:13px;color:#54595d;font-weight:normal}
+.ws-steps{list-style:none;padding:0;margin:8px 0}.ws-steps li{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-radius:8px}
+.ws-steps li:hover{background:#eef3ff}.ws-steps input{width:20px;height:20px;flex:none;margin-top:2px;cursor:pointer}
+.ws-steps li.ok span{color:#54595d;text-decoration:line-through;text-decoration-color:#00af8966}
+.ws-how,.ws-ch{border-radius:8px;padding:8px 12px;margin:8px 0}.ws-how{background:#eaf3ff}.ws-ch{background:#fff6e0}
+.ws-need{color:#54595d;font-size:14px}.ws-cert{display:none;border:4px double #36c;border-radius:16px;padding:24px;text-align:center;margin:20px 0}
+.ws-cert.on{display:block}.ws-cert h2{border:0;font-size:30px}.ws-cert .who{font-size:26px;font-weight:bold;border-bottom:2px dotted #36c;display:inline-block;min-width:240px;padding:4px}
+.ws-btn{border:1px solid #a2a9b1;border-radius:8px;background:#f8f9fa;padding:5px 12px;cursor:pointer;font:inherit}
+@media print{.sidebar,.top-bar,.ws-bar,.ws-m,.toc,.infobox,.hatnote,.ws-prep,.ws-next,h1,p,.mw-footer,footer,.cpw{display:none!important}.ws-cert.on{display:block!important;border-width:6px}}
+@media (prefers-color-scheme: dark){.ws-bar{background:#1c2128}.ws-m{background:#1c2128}.ws-m.done{background:#13261f}.ws-how{background:#18243a}.ws-ch{background:#2e2612}}
+</style>
+      <div class="infobox"><div class="infobox-title">Workshop</div><table>
+        <tr><th>Age</th><td>10 and up, teams of 2-3</td></tr><tr><th>Time</th><td>about 3 h 25 (or two sessions)</td></tr><tr><th>Missions</th><td>12, each with a badge</td></tr>
+        <tr><th>See also</th><td><a href="cam-plugin-v5-modes-en.html">Demos</a> &middot; <a href="cam-plugin-v5-esphome-en.html">Firmware</a></td></tr></table></div>
+      <p class="hatnote">A step-by-step workshop for young makers, <strong>10 years old and up</strong>, in teams of 2 or 3 per robot. Twelve missions take you through <em>everything</em> the robot can do: lights, sounds, driving, eyes, camera tricks, programming, Morse code, science experiments, demos that think by themselves, and a final tournament. Tick each step when you have done it: every finished mission wins a badge, and all twelve make you a <strong>Robot Master</strong>.</p>
+      <div class="toc"><div class="toc-title">Contents</div><ol><li><a href="#prep">For the teacher: before the workshop</a></li><li><a href="#wake">👋 Wake up the robot</a></li><li><a href="#parts">🧰 Test every part</a></li><li><a href="#lights">🌈 Light show</a></li><li><a href="#drive">🚗 First drive</a></li><li><a href="#eyes">👀 Robot eyes</a></li><li><a href="#camera">📷 Camera studio</a></li><li><a href="#turtle">🐢 Program the robot</a></li><li><a href="#morse">📡 Secret messages in Morse</a></li><li><a href="#lab">🧪 Science lab</a></li><li><a href="#demos">🤖 Robots that think by themselves</a></li><li><a href="#line">🛣️ Line-following race</a></li><li><a href="#sumo">🥊 Sumo tournament</a></li><li><a href="#engineer">🧑‍💻 Engineer's corner</a></li><li><a href="#certificate">🎓 Certificate</a></li><li><a href="#next">Going further</a></li></ol></div>
+      <h2 id="prep" class="ws-prep">🧑‍🏫 For the teacher: before the workshop</h2>
+      <ul class="ws-prep"><li>Charge every battery the evening before (the red charge LED D13 goes off, the green D15 lights).</li><li>Flash every robot with the same firmware and the classroom Wi-Fi (<code>./launch.sh</code>, steps 3 and 6 or 7). The board only knows 2.4&nbsp;GHz Wi-Fi.</li><li>Find all the robots in one go, even without looking at the OLEDs: <code>./launch.sh find</code>. Then <code>python3 robot.py &lt;address&gt; identify</code>: that robot beeps, stick its address on it.</li><li>Same settings everywhere: set one robot, <code>python3 robot.py &lt;address&gt; save class.json</code>, then <code>load class.json</code> on each of the others.</li><li>Check the Wi-Fi of the room: <code>./launch.sh doctor</code> (signal, losses, the calmest channel).</li><li>Clear a floor area, mark a start line, prepare: a torch, a few cups (cones), black tape for a line track, coloured paper, two robots for the Sumo ring (a 1&nbsp;m circle of tape).</li><li>Safety rule for everyone: <strong>the robot drives on the floor, not on the table</strong>. A ⚠️ in the page means the wheels turn. <em>Stop</em> stops everything.</li></ul>
+      <div class="ws-bar"><b>Your progress</b><div class="ws-meter"><i></i></div><b class="ws-count"></b>
+        <span class="ws-badges"><span data-m="wake" title="Wake up the robot">👋</span><span data-m="parts" title="Test every part">🧰</span><span data-m="lights" title="Light show">🌈</span><span data-m="drive" title="First drive">🚗</span><span data-m="eyes" title="Robot eyes">👀</span><span data-m="camera" title="Camera studio">📷</span><span data-m="turtle" title="Program the robot">🐢</span><span data-m="morse" title="Secret messages in Morse">📡</span><span data-m="lab" title="Science lab">🧪</span><span data-m="demos" title="Robots that think by themselves">🤖</span><span data-m="line" title="Line-following race">🛣️</span><span data-m="sumo" title="Sumo tournament">🥊</span><span data-m="engineer" title="Engineer's corner">🧑‍💻</span></span>
+        <button class="ws-btn ws-reset" type="button">↺ Start again</button></div>
+      <div class="ws-m" id="wake">
+        <h2>👋 1. Wake up the robot <small>· ~10 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the robot, a phone or a computer on the same Wi-Fi</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="boardmap"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="wake-1"><span>Switch the robot on. Watch the welcome show: a beep, the 4 RGB LEDs go red, green, blue, white, then the 16 LEDs of the two rings chase round.</span></li><li><input type="checkbox" id="wake-2"><span>Read the OLED screen: it shows pages one after the other (Wi-Fi and address, wheels, LEDs, time and temperature).</span></li><li><input type="checkbox" id="wake-3"><span>Click one of the three switches SW1-SW3: beep! The OLED shows the robot's address, like <code>192.168.1.19</code>.</span></li><li><input type="checkbox" id="wake-4"><span>Type that address in the browser of your phone or computer: the robot's own web page opens. It lives inside the robot!</span></li><li><input type="checkbox" id="wake-5"><span>At the top, pick your language with 🌐: English, Français or العربية.</span></li><li><input type="checkbox" id="wake-6"><span>Click the tabs one by one (🚗 Drive, 🎮 Demos, 🌈 Lights...): each tab is one family of controls. <em>All</em> shows everything.</span></li><li><input type="checkbox" id="wake-7"><span>Click ❓ Help (bottom left) and search for <em>eyes</em>. Then move your mouse on any control (or tap its <b>?</b>): a hint says what it does.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The robot is a small computer (an ESP32) with Wi-Fi. It is also a web server: your browser asks it for its page, and every button you press sends it a short message.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> On the board picture above, find the camera, the OLED, the two LED rings and the three switches. Then find them on the real robot.</div>
+      </div>
+      <div class="ws-m" id="parts">
+        <h2>🧰 2. Test every part <small>· ~10 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the 🧰 Test tab</p>
+        <ol class="ws-steps"><li><input type="checkbox" id="parts-1"><span>Open the 🧰 Test tab. Press <em>Test: all LEDs chase</em>: 8 yellow LEDs (right ring) and 8 green LEDs (left ring) light one after the other.</span></li><li><input type="checkbox" id="parts-2"><span>Press <em>Test: RGB colours</em>: the 4 RGB LEDs mix red, green and blue light.</span></li><li><input type="checkbox" id="parts-3"><span>Press <em>Test: buzzer beep</em>, then <em>Test: buzzer melody</em>.</span></li><li><input type="checkbox" id="parts-4"><span>Lift the robot in your hand, then press <em>Test: motors sequence</em>: each wheel turns forwards, then backwards. ⚠️</span></li><li><input type="checkbox" id="parts-5"><span>Hold a switch for 2 seconds: the robot runs its own self-test.</span></li><li><input type="checkbox" id="parts-6"><span>Look at the ❤️ Health tab: <em>Wi-Fi signal</em> (closer to 0 = stronger), <em>Uptime</em>, the chip's temperature.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The 16 LEDs are not wired to the ESP32 directly: two little chips (PCF8574) switch 8 LEDs each, and the ESP32 talks to them over two wires (I²C), like a tiny phone line.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Who in your team can say which test made which part work, without looking?</div>
+      </div>
+      <div class="ws-m" id="lights">
+        <h2>🌈 3. Light show <small>· ~15 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the 🌈 Lights and 💡 LED rings tabs</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="ledbar"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="lights-1"><span>In 🌈 Lights, pick a <em>LED colour</em>: purple, cyan, pink...</span></li><li><input type="checkbox" id="lights-2"><span>Open <em>RGB LEDs</em>: choose any colour and an effect (rainbow, police...).</span></li><li><input type="checkbox" id="lights-3"><span>Turn on <em>Headlight</em>: the 4 RGB LEDs go white. Turn it off.</span></li><li><input type="checkbox" id="lights-4"><span>In 💡 LED rings, try every <em>LED bar mode</em>: speed meter, chase, scanner, comet, ping-pong, twinkle...</span></li><li><input type="checkbox" id="lights-5"><span>Make the animation faster or slower with <em>LED bar step</em>.</span></li><li><input type="checkbox" id="lights-6"><span>Pick <em>Binary counter</em>: the LEDs count in binary, like a computer!</span></li><li><input type="checkbox" id="lights-7"><span>Pick <em>Manual</em>, then switch single LEDs on in 🔦 Single LEDs.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> Each ring is one number of 8 bits: 1 = LED on, 0 = LED off. Yellow ring + green ring = 16 bits. The animations just change that number 50 times a second.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> In Manual, show your age in binary on the yellow ring (Y1 = 1, Y2 = 2, Y3 = 4, Y4 = 8, Y5 = 16). 11 years = Y1 + Y2 + Y4.</div>
+      </div>
+      <div class="ws-m" id="drive">
+        <h2>🚗 4. First drive <small>· ~15 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the robot on the floor, 2 cups</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="joystick"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="drive-1"><span>Put the robot on the floor. In 🚗 Drive, press <em>Forward</em>: it drives for one second, then stops by itself (safety!). ⚠️</span></li><li><input type="checkbox" id="drive-2"><span>Try <em>Back</em>, <em>Left</em>, <em>Right</em>, and <em>Stop</em>.</span></li><li><input type="checkbox" id="drive-3"><span>Change <em>Speed</em> (20 to 100 %) and try the <em>Speed preset</em>: Slow 🐢, Normal, Turbo 🚀.</span></li><li><input type="checkbox" id="drive-4"><span>Press <em>Dance</em> 💃 ⚠️</span></li><li><input type="checkbox" id="drive-5"><span>Open the 🎮 Drive pad (bottom right): you see what the robot sees! Drag the blue knob to drive.</span></li><li><input type="checkbox" id="drive-6"><span>On a phone: try 📱 Tilt and steer by tilting the phone (it may need a setting, see Help).</span></li><li><input type="checkbox" id="drive-7"><span>Drive into something with <em>Switch = bumper stop</em> on: a switch touches it, the robot stops.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The joystick sends two numbers 6 times a second: X (turn) and Y (forward). The robot mixes them into a speed for each wheel. No message for 1 second? It stops: that is a watchdog.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Slalom: drive round the two cups and back to the start line, using only the camera picture of the Drive pad (don't look at the robot!).</div>
+      </div>
+      <div class="ws-m" id="eyes">
+        <h2>👀 5. Robot eyes <small>· ~10 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the 👀 Eyes tab, your hand</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="eyes"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="eyes-1"><span>In 👀 Eyes, turn on <em>OLED eyes</em>: the robot looks at you and blinks.</span></li><li><input type="checkbox" id="eyes-2"><span>Change <em>Eyes mood</em>: happy, angry, tired, surprised, love, sleepy. <em>Auto</em> picks the mood by itself.</span></li><li><input type="checkbox" id="eyes-3"><span>Turn on <em>Eyes follow motion</em> and move your hand slowly in front of the camera: the eyes follow it!</span></li><li><input type="checkbox" id="eyes-4"><span>If they look the wrong way, turn on <em>Eyes mirror</em>.</span></li><li><input type="checkbox" id="eyes-5"><span>Turn on <em>Peekaboo</em>: cover the camera with your hand, the eyes sleep. Take your hand away: surprise!</span></li><li><input type="checkbox" id="eyes-6"><span>In 🕐 Clock, turn on <em>Clock face</em>: every 20 s the eyes make room for the time.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The camera takes small pictures and the robot compares each one with the one before: where the picture changes, something moves. The eyes look there.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Make the robot look angry, then happy, without touching the page: only with your hand and Auto mood.</div>
+      </div>
+      <div class="ws-m" id="camera">
+        <h2>📷 6. Camera studio <small>· ~20 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> 📷 Studio (bottom right), a toy, coloured paper</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="m_camera"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="camera-1"><span>Open 📷 Studio: the live video from the robot.</span></li><li><input type="checkbox" id="camera-2"><span>Take a 📸 Photo, then tap it in the gallery to download it.</span></li><li><input type="checkbox" id="camera-3"><span>Try the fun filters: 🌡️ Thermal, 🌙 Night vision, ✏️ Edges, 💥 Comic, 🔮 Kaleido, 👻 Ghost... and 🎲 Surprise me.</span></li><li><input type="checkbox" id="camera-4"><span>🎯 Colour picker: tap a piece of coloured paper in the picture: the studio tells its colour, and 💡 Robot LEDs copies it!</span></li><li><input type="checkbox" id="camera-5"><span>Make a ⏺ Video of 10 seconds and 💾 save it.</span></li><li><input type="checkbox" id="camera-6"><span>Stop-motion: move a toy a little, ➕ Frame, again 10 times, then ▶ Play: it is alive!</span></li><li><input type="checkbox" id="camera-7"><span>Change the robot's own camera: <em>Camera effect</em> = Negative, then back to None.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> A picture is a grid of pixels, each with 3 numbers: red, green, blue. A filter is a little recipe that changes those numbers for every pixel, 10 times a second.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Make a 10-frame stop-motion film where a toy climbs onto the robot.</div>
+      </div>
+      <div class="ws-m" id="turtle">
+        <h2>🐢 7. Program the robot <small>· ~20 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the 🐢 Turtle tab, floor space</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="m_turtle"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="turtle-1"><span>In 🐢 Turtle, pick <em>Turtle example</em> = Square. Read the program: <code>REPEAT 4 [F30 R90]</code>.</span></li><li><input type="checkbox" id="turtle-2"><span>Press <em>Turtle: run</em> ⚠️ The robot draws a square on the floor. <em>Turtle status</em> says what it does.</span></li><li><input type="checkbox" id="turtle-3"><span>Write your own: <code>F50 R180 F50</code> (go, turn round, come back). Run it.</span></li><li><input type="checkbox" id="turtle-4"><span>Add sounds and pauses: <code>F20 BEEP W1000 B20 BEEP</code>.</span></li><li><input type="checkbox" id="turtle-5"><span>Try the Star, House and Spiral examples.</span></li><li><input type="checkbox" id="turtle-6"><span>Calibrate: run <code>R360</code>. Not exactly one turn? Change <em>Turtle degrees per second</em> and try again.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The robot has no wheel counter: it turns time into distance. 30 cm at 20 cm per second = 1.5 seconds of driving. That is why you calibrate!</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Write a program that draws the first letter of your name, and ends exactly where it started.</div>
+      </div>
+      <div class="ws-m" id="morse">
+        <h2>📡 8. Secret messages in Morse <small>· ~10 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the 📡 Morse tab, a friend</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="morse"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="morse-1"><span>In 📡 Morse, type <code>SOS</code> in <em>Morse text to send</em> and press <em>Morse: send</em>: beeps and white flashes!</span></li><li><input type="checkbox" id="morse-2"><span>Send your name. Make it faster or slower with <em>Morse speed</em>.</span></li><li><input type="checkbox" id="morse-3"><span>Turn on <em>Morse key (switch)</em>: now a switch is a Morse key. Short press = dot, long press = dash.</span></li><li><input type="checkbox" id="morse-4"><span>Key the letter E (one dot), then T (one dash). Read them on the OLED and in <em>Morse received</em>.</span></li><li><input type="checkbox" id="morse-5"><span><em>Morse: clear</em> wipes what you keyed.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> Morse code (1840s) turns each letter into short and long signals. The robot measures how long you press: shorter than a threshold = dot, longer = dash.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Send a secret word to another team's robot screen... with your switch only. Can they read it?</div>
+      </div>
+      <div class="ws-m" id="lab">
+        <h2>🧪 9. Science lab <small>· ~20 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the 🧪 Lab tab, a torch, coloured objects</p>
+        <ol class="ws-steps"><li><input type="checkbox" id="lab-1"><span>In 🧪 Lab, pick <em>Theremin 🎵</em>: wave your hand over the camera to play music with light.</span></li><li><input type="checkbox" id="lab-2"><span><em>Chameleon 🦎</em>: hold a red, then a green, then a blue object in front of the camera: the RGB LEDs copy its colour and the OLED names it.</span></li><li><input type="checkbox" id="lab-3"><span><em>Light logger 📈</em>: a graph of the light. Switch the room light off and on, shine the torch.</span></li><li><input type="checkbox" id="lab-4"><span><em>Binary quiz 🔢</em>: the yellow LEDs show a number in binary, click a switch that many times. 3 right answers = harder!</span></li><li><input type="checkbox" id="lab-5"><span><em>Game of Life 🧬</em>: cells live and die on the OLED. Click = start from a new camera picture.</span></li><li><input type="checkbox" id="lab-6"><span><em>Wi-Fi hunt 📡</em>: drive or carry the robot round the room: the LEDs and beeps say where the Wi-Fi is strongest.</span></li><li><input type="checkbox" id="lab-7"><span><em>QR code 🔳</em>: scan it with a phone: it opens the robot's page. Then set Lab mode back to Off.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The camera is a light sensor with 76&nbsp;800 little sensors. The Lab uses it as a light meter (theremin, logger), a colour sensor (chameleon) and a seed of random life (Game of Life).</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Wi-Fi hunt: find the best and the worst spot of the room. Who finds the worst?</div>
+      </div>
+      <div class="ws-m" id="demos">
+        <h2>🤖 10. Robots that think by themselves <small>· ~25 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> the 🎮 Demos tab, a torch, floor space</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="m_moth"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="demos-1"><span><em>Demo mode</em> = Explorer 🤖 ⚠️ It drives around, looks left and right, and backs off when it bumps. Stop with <em>Stop</em>.</span></li><li><input type="checkbox" id="demos-2"><span>Moth 🦋: darken the room a little, shine the torch: the robot turns to the light and drives to it, then does a happy wiggle.</span></li><li><input type="checkbox" id="demos-3"><span>Follow 👋: move your hand slowly to one side of the camera: the robot turns towards it.</span></li><li><input type="checkbox" id="demos-4"><span>Guard dog 🚨: put the robot on guard and walk in front of it: a growl, then barking, a photo of the intruder (CAUGHT YOU! on the OLED) and police lights. Try <em>Guard sound</em> = Bark, Siren or Both.</span></li><li><input type="checkbox" id="demos-5"><span>Change <em>Guard threshold</em>: lower = more sensitive. Can you sneak past very slowly?</span></li><li><input type="checkbox" id="demos-6"><span><em>Photo booth</em>: 3-2-1, flash, and your photo stays on the OLED!</span></li><li><input type="checkbox" id="demos-7"><span><em>Start in</em>: choose a demo that starts by itself when the robot is switched on.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> Each demo is a <em>state machine</em>: the robot is always in one state (look, turn, drive, back off...) and simple rules say when to jump to the next one, 10 times a second.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Guard dog challenge: each team tries to touch the robot without waking the dog. Fewest alarms wins!</div>
+      </div>
+      <div class="ws-m" id="line">
+        <h2>🛣️ 11. Line-following race <small>· ~20 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> black tape on a light floor (a loop), a strip across = finish line</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="m_line"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="line-1"><span>Make a loop of black tape on the floor (big curves, no sharp corners), and stick a short strip across it: the finish line.</span></li><li><input type="checkbox" id="line-2"><span>Put the robot on the line, camera looking at the tape. <em>Demo mode</em> = Line follower 🛣️ ⚠️</span></li><li><input type="checkbox" id="line-3"><span>Watch it steer: the more the line is to one side, the more it turns.</span></li><li><input type="checkbox" id="line-4"><span>Each time it crosses the finish strip, the OLED shows the lap time and the best lap.</span></li><li><input type="checkbox" id="line-5"><span>White tape on a dark floor? Turn on <em>Line follower: white line</em>.</span></li><li><input type="checkbox" id="line-6"><span>Change <em>Speed</em>: faster laps... until it loses the line!</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The camera finds the dark line in a strip of the picture. Line in the middle = straight on; line on the left = turn left, harder the further it is. That is a <em>proportional</em> controller.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Race: which team gets the best lap? Find the fastest Speed that still never loses the line.</div>
+      </div>
+      <div class="ws-m" id="sumo">
+        <h2>🥊 12. Sumo tournament <small>· ~15 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> two robots, a 1 m ring of tape</p>
+        <p class="ws-need">🖥️ Try it on the screen first:</p>
+      <div class="cpw" data-w="m_sumo"></div>
+        <ol class="ws-steps"><li><input type="checkbox" id="sumo-1"><span>Put two robots in the ring, facing away from each other.</span></li><li><input type="checkbox" id="sumo-2"><span>Both teams set <em>Demo mode</em> = Sumo 🥊 at the same time ⚠️ A 3-2-1 countdown on the OLED, then a 60-second round.</span></li><li><input type="checkbox" id="sumo-3"><span>Watch: the robot spins, stops to look for movement, aims and charges. When a switch touches the other robot, it pushes!</span></li><li><input type="checkbox" id="sumo-4"><span>The OLED counts the time and the pushes. At the end: a victory dance.</span></li><li><input type="checkbox" id="sumo-5"><span>A robot out of the ring loses the round. Play three rounds, swap the starting sides.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> Sumo mixes everything you met today: the camera finds movement, a state machine decides, the motors push, the switches feel the contact, the OLED keeps score.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Champion of the class: the team that wins the most rounds. Then try Speed = Turbo 🚀 for a super final!</div>
+      </div>
+      <div class="ws-m" id="engineer">
+        <h2>🧑‍💻 13. Engineer's corner <small>· ~15 min</small></h2>
+        <p class="ws-need">🧺 <b>You need:</b> a computer with the robot's files (ask the teacher)</p>
+        <ol class="ws-steps"><li><input type="checkbox" id="engineer-1"><span>In a terminal, in the <code>firmware</code> folder: <code>python3 robot.py find</code>. It finds your robot without its screen!</span></li><li><input type="checkbox" id="engineer-2"><span><code>python3 robot.py last identify</code>: your robot beeps. <code>python3 robot.py last status</code>: every value at once.</span></li><li><input type="checkbox" id="engineer-3"><span>Change something by typing: <code>python3 robot.py last set "LED colour" purple</code>.</span></li><li><input type="checkbox" id="engineer-4"><span>Drive with the keyboard: <code>python3 robot.py last drive</code> (arrows, space = stop, x = quit). ⚠️</span></li><li><input type="checkbox" id="engineer-5"><span>Check the Wi-Fi like a network engineer: <code>python3 robot.py last wifi check</code>.</span></li><li><input type="checkbox" id="engineer-6"><span>Open the 📜 Log on the web page: this is what the robot tells itself while it works.</span></li></ol>
+        <div class="ws-how"><b>🧠 How does it work?</b> The web page, the terminal and Home Assistant all speak the same little language to the robot (REST over HTTP): one address per control, like <code>/select/Demo mode/set?option=Off</code>.</div>
+        <div class="ws-ch"><b>🏆 Challenge:</b> Write a 3-line shell script that makes the robot beep, light purple, then dance.</div>
+      </div>
+      <h2 id="certificate">🎓 Certificate</h2>
+      <p class="ws-all" hidden><b>🎉 All twelve badges! You are a Robot Master.</b></p>
+      <p><label>Your name(s): <input class="ws-name" type="text" maxlength="60" style="font:inherit;padding:4px 8px"></label>
+        <button class="ws-btn ws-print" type="button">🖨️ Print the certificate</button></p>
+      <div class="ws-cert"><div style="font-size:40px">🤖🏆</div><h2>Certificate</h2><div class="who"></div>
+        <p>has completed every mission of the ESP32-CAM robot workshop and is now a</p><p style="font-size:26px;font-weight:bold">⭐ Robot Master ⭐</p>
+        <div style="font-size:26px">👋🧰🌈🚗👀📷🐢📡🧪🤖🛣️🥊🧑‍💻</div><p class="ws-date"></p></div>
+      <h2 id="next" class="ws-next">Going further</h2>
+      <ul class="ws-next"><li>How each demo thinks, with simulations: <a href="cam-plugin-v5-modes-en.html">the demo modes</a>.</li><li>What is on the board and why: <a href="cam-plugin-v5-hardware-en.html">the hardware</a>.</li><li>From a click to the wheels, and how to add your own feature (a Disco mode): <a href="cam-plugin-v5-software-en.html">the software</a>.</li><li>Everything about the firmware, <code>launch.sh</code> and <code>robot.py</code>: <a href="cam-plugin-v5-esphome-en.html">firmware &amp; demos</a>.</li></ul>
+<script>
+(function(){
+  var KEY='cpv5-workshop', st={};
+  try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  var boxes=[].slice.call(document.querySelectorAll('.ws-steps input'));
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+  function update(){
+    var n=0;
+    boxes.forEach(function(b){b.checked=!!st[b.id]; b.parentNode.classList.toggle('ok',b.checked); if(b.checked)n++;});
+    document.querySelector('.ws-meter i').style.width=(100*n/boxes.length)+'%';
+    document.querySelector('.ws-count').textContent=n+' / '+boxes.length;
+    var all=true;
+    [].forEach.call(document.querySelectorAll('.ws-m'),function(m){
+      var bs=m.querySelectorAll('.ws-steps input'), d=[].every.call(bs,function(b){return b.checked});
+      m.classList.toggle('done',d); var bd=document.querySelector('.ws-badges [data-m="'+m.id+'"]'); if(bd)bd.classList.toggle('on',d); if(!d)all=false;
+    });
+    document.querySelector('.ws-cert').classList.toggle('on',all);
+    document.querySelector('.ws-all').hidden=!all;
+  }
+  boxes.forEach(function(b){b.addEventListener('change',function(){st[b.id]=b.checked;save();update();
+    if(b.checked){var m=b.closest('.ws-m');if(m&&[].every.call(m.querySelectorAll('.ws-steps input'),function(x){return x.checked})){m.animate&&m.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:400})}}})});
+  document.querySelector('.ws-reset').addEventListener('click',function(){st={};save();update();});
+  var nm=document.querySelector('.ws-name'), who=document.querySelector('.ws-cert .who');
+  nm.value=st._name||''; who.textContent=nm.value||'\u00a0';
+  nm.addEventListener('input',function(){st._name=nm.value;save();who.textContent=nm.value||'\u00a0';});
+  document.querySelector('.ws-print').addEventListener('click',function(){window.print();});
+  document.querySelector('.ws-date').textContent=new Date().toLocaleDateString(document.documentElement.lang||undefined);
+  update();
+})();
+</script>
+
+</article>
+  </div>
+</div>
+
+<script src="cam-plugin-v5-widgets.js?v=5b747a01"></script>
+</body>
+</html>

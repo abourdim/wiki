@@ -93,7 +93,7 @@
 
       <p class="hatnote">لوحة v5 تخلف اللوحة الموصوفة في <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome</a> (الإصدار v4). تضيف موسّعَي I&sup2;C مع 16 LED، وأربع LED بألوان RGB، وطنّانًا، وثلاثة مفاتيح، وشاحن بطارية؛ لذلك لها برنامجها الثابت الخاص. كيف تعمل من الداخل: <a href="cam-plugin-v5-hardware-ar.html">العتاد</a> (الدارة كتلةً كتلة) و<a href="cam-plugin-v5-software-ar.html">البرنامج</a> (YAML وC++ وصفحة الويب، من النقرة إلى الفعل).</p>
       <div class="ambox ambox-notice"><strong>الحالة:</strong> حُمِّل البرنامج ويعمل على اللوحة (1.46&nbsp;ميغابايت، 39&nbsp;% من الذاكرة RAM، 80&nbsp;% من الذاكرة الوميضية). فُحص على اللوحة: الشاشة OLED، والموسّعان، وأضواء RGB، والطنّان، والمحرّكان واتجاههما، والكاميرا، وكشك الصور، وفحوص الإنتاج، وشاشة التحديث. يبقى تجريبه على الروبوت: السلحفاة والسومو والتتبّع وتتبّع الخط، ولعبة الاختباء، ومفتاح مورس، وضوء الليل، والقيادة بإمالة الهاتف، وأوضاع 🧪 المختبر.</div>
-      <div class="ambox"><strong>الجديد (30 نوفمبر &ndash; 1 ديسمبر 2026):</strong> <a href="#lab">🧪 مختبر</a> بأوضاع علوم ورياضيات (الثيرمين، الحرباء، مسجّل الضوء، البحث عن Wi-Fi، الساعة والاختبار الثنائيان، لعبة الحياة، رمز QR)؛ <a href="#demos">تتبّع الخط</a> و<em>Start in</em> (عرض يبدأ وحده عند التشغيل)؛ لوحة <a href="#page">❓ مساعدة</a> ومجموعات أوضح في صفحة الويب التي تعمل الآن دون إنترنت؛ العنوان على الشاشة بنقرة؛ <a href="#oled">شاشة تحديث</a>؛ اسم لكل لوحة (<code>esp32-cam-plugin-xxxxxx.local</code>)؛ <code>./launch.sh boards</code>؛ اختبارات على الحاسوب وفحوص GitHub؛ وعشرة إصلاحات من مراجعة للشيفرة (Stop، الأضواء، السرعة، ذاكرة الكاميرا). التفاصيل في <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">سجل الإصلاحات</a> (بالإنجليزية).</div>
+      <div class="ambox"><strong>الجديد (30 نوفمبر &ndash; 1 ديسمبر 2026):</strong> <a href="#lab">🧪 مختبر</a> بأوضاع علوم ورياضيات (الثيرمين، الحرباء، مسجّل الضوء، البحث عن Wi-Fi، الساعة والاختبار الثنائيان، لعبة الحياة، رمز QR)؛ <a href="#demos">تتبّع الخط</a> و<em>Start in</em> (عرض يبدأ وحده عند التشغيل)؛ لوحة <a href="#page">❓ مساعدة</a> ومجموعات أوضح في صفحة الويب التي تعمل الآن دون إنترنت؛ العنوان على الشاشة بنقرة؛ <a href="#oled">شاشة تحديث</a>؛ اسم لكل لوحة (<code>esp32-cam-plugin-xxxxxx.local</code>)؛ <code>./launch.sh boards</code>؛ اختبارات على الحاسوب وفحوص GitHub؛ وعشرة إصلاحات من مراجعة للشيفرة (Stop، الأضواء، السرعة، ذاكرة الكاميرا). التفاصيل في <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">سجل الإصلاحات</a> (بالإنجليزية). <strong>وأيضًا:</strong> الصفحة <a href="#page">بالإنجليزية والفرنسية والعربية مع تبويبات</a>، و<em>موفر الواي فاي</em>، و<a href="#robotpy">robot.py</a>: العثور على لوحة دون الشاشة، طبيب الواي فاي، التحكم في الروبوت دون متصفح. <a href="cam-plugin-v5-workshop-ar.html">🎓 ورشة: اكتشف الروبوت</a> (من 10 سنوات).</div>
 
       <div class="toc">
         <div class="toc-title">المحتويات</div>
@@ -104,6 +104,7 @@
           <li><a href="#kicad">ملفات KiCad والتصنيع</a></li>
           <li><a href="#build">اصنع لوحتك: المكوّنات واللوح الليزري والتكلفة</a></li>
           <li><a href="#launch">launch.sh: القائمة</a></li>
+          <li><a href="#robotpy">robot.py: الروبوت من الطرفية</a></li>
           <li><a href="#flash">التثبيت والتحميل يدويًا</a></li>
           <li><a href="#page">صفحة الويب</a></li>
           <li><a href="#tests">اختبار اللوحة واختبار الإنتاج</a></li>
@@ -189,7 +190,10 @@
 ./launch.sh compile      # or one step directly
 BOARD_IP=192.168.1.42 ./launch.sh ota
 ./launch.sh boards       # list the boards on the network
-./launch.sh pctest       # PC tests of the demo code</code></pre>
+./launch.sh pctest       # PC tests of the demo code
+./launch.sh find         # البحث عن اللوحات حتى دون الشاشة
+./launch.sh doctor       # طبيب الواي فاي
+./launch.sh control      # التحكم في الروبوت دون متصفح</code></pre>
       <table class="wikitable">
         <tr><th>#</th><th>الخيار</th><th>ما يفعله</th></tr>
         <tr><td>1</td><td>&#128269; Check install</td><td>Python 3.12 أو أحدث (أو <code>uv</code>)، البيئة الافتراضية، ESPHome 2026.7.3، PlatformIO ومجلده، منافذ USB، إعدادات Wi-Fi، برنامج حديث</td></tr>
@@ -207,10 +211,33 @@ BOARD_IP=192.168.1.42 ./launch.sh ota
         <tr><td>13</td><td>&#127981; Production test</td><td>يشغّل اختبار الإنتاج ويعرض PASS / FAIL</td></tr>
         <tr><td>14</td><td>&#127918; Demo mode</td><td>يبدأ عرضًا: Explorer، Moth، Guard dog، Follow، Turtle، Sumo، Line follower</td></tr>
         <tr><td>15</td><td>&#128267; Battery test</td><td>يبدأ <em>Max power</em>، ويسجّل حالة اللوحة كل 30&nbsp;ثانية في <code>battery_*.csv</code>، ويعرض المدة حين تتوقف عن الرد</td></tr>
-        <tr><td>16</td><td>&#128270; Find boards</td><td>يسرد كل <code>esp32-cam-plugin-xxxxxx</code> على الشبكة مع عنوانه (mDNS، حتى 4 محاولات: كثيرًا ما يفوّت ESP32 السؤال الأول)</td></tr>
+        <tr><td>16</td><td>&#128270; البحث عن اللوحات</td><td>دون النظر إلى الشاشة: أسماء mDNS، والبحث في كل الشبكة عن صفحة ويب اللوحة، وعنوان MAC (ينتهي الاسم بأرقامه الستة الأخيرة)، ونقطة الاتصال الاحتياطية للوحة لم تنضم إلى الواي فاي (مع كلمة سرها)</td></tr>
+        <tr><td>17</td><td>&#128246; طبيب الواي فاي</td><td>الإشارة، الحزم الضائعة، الردود البطيئة، إعادات التشغيل، الكاميرا؛ مراقبة كل ثانيتين (ملف CSV)؛ اختبار الراحة مقابل الفيديو؛ أهدأ قناة 2.4 غيغاهرتز؛ جعل روبوت يصفر؛ السجل دون مفتاح API</td></tr>
+        <tr><td>18</td><td>&#127899; التحكم في الروبوت</td><td>دون متصفح: حالة كل شيء، قائمة الإعدادات، القيادة بلوحة المفاتيح، العروض، صورة، التغييرات المباشرة، حفظ / تحميل الإعدادات (نفسها على كل روبوتات القسم)</td></tr>
       </table>
       <p>يحفظ PlatformIO أدواته في <code>~/.platformio-esphome</code>، لا في <code>~/.platformio</code> المشترك (انظر <a href="#traps">الفخاخ</a>).</p>
       <p>على Windows شغّله من Git Bash. يبحث عن Python حقيقي لـWindows (من python.org، لا اختصار المتجر)، ويشغّل esphome من دون المتغيّر <code>MSYSTEM</code> الذي يجعل البناء لا يُنتج شيئًا دون أن يقول ذلك.</p>
+
+      <h2 id="robotpy">robot.py: الروبوت من الطرفية</h2>
+      <p><a href="files/esp32_cam_plugin_v5/firmware/robot.py">robot.py</a> يتحدث إلى اللوحة كما تفعل صفحتها (طلبات REST نفسها): لا شيء يتغير في البرنامج الثابت، فقط مكتبة بايثون القياسية. القوائم 16 إلى 18 في <code>launch.sh</code> تستعمله، ويمكن استدعاؤه مباشرة. <code>last</code> = آخر لوحة استُعملت.</p>
+      <pre><code>python3 robot.py find                       # البحث عن اللوحات (دون الشاشة)
+python3 robot.py last identify              # هذا الروبوت يصفر ويحرّك مصابيحه
+python3 robot.py last status                # كل القيم، مجموعة بعد مجموعة
+python3 robot.py last set "Demo mode" moth  # اسم أو خيار، دون رموز تعبيرية أو أحرف كبيرة
+python3 robot.py last press "Test: buzzer beep"
+python3 robot.py last drive                 # الأسهم / WASD، الترك = توقف
+python3 robot.py last snap                  # صورة
+python3 robot.py last save class.json       # ثم load class.json على كل روبوت
+python3 robot.py last wifi check            # أو watch و video، و: robot.py channels</code></pre>
+      <h3>العثور على لوحة دون رؤية شاشتها</h3>
+      <p>أربع طرق تُجرَّب واحدة بعد الأخرى: الأسماء التي تعلنها اللوحات (mDNS، الذي يفوّته ESP32 أحيانًا)؛ كل عنوان في الشبكة يجيب على المنفذ 80 بصفحة اسمها <em>ESP32-CAM plugin xxxxxx</em>؛ عنوان MAC في جدول الحاسوب، لأن الاسم ينتهي بأرقامه الستة الأخيرة؛ ونقطة الاتصال <code>&hellip; fallback</code> التي تنشئها اللوحة حين لا تستطيع الانضمام إلى الواي فاي: يعطي <code>robot.py</code> حينها كلمة سرها (من <code>secrets.yaml</code>) والعنوان <code>192.168.4.1</code>. ومع عدة روبوتات على الطاولة، يخبرك <code>identify</code> أيها أيّ.</p>
+      <h3>طبيب الواي فاي</h3>
+      <ul>
+        <li><strong>check</strong>: إشارة اللوحة (أعلى من &minus;60&nbsp;dBm ممتازة، &minus;67 جيدة، &minus;72 متوسطة، وما دونها ضعيفة)، و20 ping، و10 طلبات ويب، والوقت منذ آخر إعادة تشغيل، وهل الكاميرا تعمل، ونصيحة لكل مشكلة.</li>
+        <li><strong>watch</strong>: سطر كل ثانيتين (الإشارة وزمن الرد)؛ يعلّم كل إعادة تشغيل وكل صمت؛ ويُحفظ كل شيء في ملف CSV. تجوّل بالروبوت في الغرفة لتجد المناطق الميتة.</li>
+        <li><strong>video</strong>: أزمنة الرد في الراحة ثم خلال 15 ثانية من الفيديو، مع عدد الصور في الثانية وسرعة البيانات: هل يخنق الفيديو الواي فاي؟</li>
+        <li><strong>channels</strong>: شبكات 2.4 غيغاهرتز المجاورة قناةً قناة، وأهدأ القنوات 1 و6 و11.</li>
+      </ul>
 
       <h2 id="flash">التثبيت والتحميل يدويًا</h2>
       <ol>
@@ -256,6 +283,9 @@ esphome upload esp32_cam_plugin.yaml --device esp32-cam-plugin-86384c.local</cod
 curl -X POST -d "" "http://192.168.1.42/button/Stop/press"
 curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code></pre>
       <p>يفتح <strong>Drive pad</strong> بملء الشاشة مع الكاميرا وعصا تحكّم و<em>Tilt</em>. لا تعطي المتصفحات حسّاس الحركة إلا لصفحات HTTPS: على Chrome في Android أضف <code>http://&lt;IP&gt;</code> في <code>chrome://flags</code> &larr; <em>Insecure origins treated as secure</em>؛ وعلى iPhone استعمل عصا التحكّم.</p>
+
+      <p><strong>اللغات والتبويبات.</strong> قائمة &#127760; أعلى الصفحة تختار English أو Fran&ccedil;ais أو العربية: الأسماء والخيارات والمساعدة والتلميحات ولوحة القيادة والاستوديو. يحتفظ البرنامج الثابت بالأسماء الإنجليزية (تستعملها عناوين REST)؛ و<code>page.js</code> يغيّر النص على الشاشة فقط. تبويب لكل مجموعة يُبقي الصفحة قصيرة؛ <em>الكل</em> يعيد الصفحة الطويلة؛ و&#128220; يُظهر السجل. يتذكر المتصفح اللغة والتبويب.</p>
+      <p><strong>موفر الواي فاي</strong> (في &#128247; الكاميرا، مفعّل افتراضيًا): حين تنزل الإشارة تحت &minus;70&nbsp;dBm (<em>واي فاي ضعيف</em> في &#10084;&#65039; الصحة) يخف الفيديو (جودة JPEG 25 أو أكثر، و400&times;296 كحد أقصى) لتبقى القيادة سلسة؛ وتعود إعداداتك فوق &minus;65&nbsp;dBm.</p>
 
       <h2 id="tests">اختبار اللوحة واختبار الإنتاج</h2>
       <p>عند التشغيل تصفر اللوحة، وتُظهر الأحمر / الأخضر / الأزرق / الأبيض على أضواء RGB، وتمرّر الضوء على الـ16 LED. ثم يمرّ <code>./launch.sh test</code> على قائمة تحقّق ويضغط أزرار &#129520; Test: تتابع LED، ألوان RGB، صفارة ولحن، تسلسل المحرّكات (كل عجلة وحدها ثم الاثنتان).</p>
@@ -333,7 +363,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>🧬 Game of Life</td><td>لعبة الحياة لكونواي على الشاشة 128&times;64، تبدأ من صورة الكاميرا، وتعيد البدء حين تموت أو تستقرّ. النقرة = صورة جديدة</td><td>قواعد بسيطة، حياة معقّدة</td></tr>
         <tr><td>🔳 QR code</td><td>امسحه بالهاتف لفتح صفحة اللوحة &mdash; أو، دون Wi-Fi، للانضمام إلى نقطة الاتصال</td><td>مرسوم داكنًا على فاتح كما تتوقّع الهواتف</td></tr>
       </table>
-      <p>الأدوات التي وراءها (النظام الثنائي، خطوة لعبة الحياة، كاشف الخط، النغمات، شريط Wi-Fi) في <code>demo_logic.h</code>، بلا شيفرة ESP32، وتُفحص على الحاسوب: <code>./launch.sh pctest</code> يشغّل 149 اختبارًا في ثوانٍ. ويشغّلها GitHub، مع <code>esphome config</code>، عند كل دفع.</p>
+      <p>الأدوات التي وراءها (النظام الثنائي، خطوة لعبة الحياة، كاشف الخط، النغمات، شريط Wi-Fi) في <code>demo_logic.h</code>، بلا شيفرة ESP32، وتُفحص على الحاسوب: <code>./launch.sh pctest</code> يشغّل 166 اختبارًا في ثوانٍ. ويشغّلها GitHub، مع <code>esphome config</code>، عند كل دفع.</p>
 
       <h2 id="turtle">السلحفاة: لغة قيادة صغيرة</h2>
       <p>اكتب برنامجًا في <em>Turtle program</em> واضغط <em>Turtle: run</em>. تفصل الأوامر مسافات أو فواصل أو أسطر جديدة؛ ويمكن لصق الرقم بالأمر (<code>F50</code>) أو فصله (<code>F 50</code>).</p>
@@ -397,6 +427,8 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <p>Forward كان يستدير يسارًا، وLeft كان يتقدّم: المحرّك A (J1) موصول بالعكس. <code>invert_left: "true"</code> أعلى ملف YAML يصحّح ذلك دون لمس الأسلاك.</p>
 
       <h2 id="troubleshooting">حلّ المشكلات</h2>
+      <h3>الواي فاي بطيء أو ينقطع</h3>
+      <p>شغّل <code>./launch.sh doctor</code>. إشارة تحت &minus;70&nbsp;dBm: قرّب الروبوت أو أضف مكرّرًا، وأبعد الهوائي عن المحركات والبطارية والمعادن؛ هوائي خارجي (موصل IPEX ونقل المقاومة 0&nbsp;&Omega;) يكسب 6 إلى 10&nbsp;dB. بطء مع الفيديو فقط: صغّر <em>حجم الفيديو</em> أو اترك <em>موفر الواي فاي</em> مفعّلًا. حزم ضائعة: قناة أهدأ (<code>robot.py channels</code>). لوحة تعيد التشغيل أثناء <em>القدرة القصوى</em>: جهد البطارية ينخفض، وليس الواي فاي.</p>
       <h3>لا فيديو على المنفذ 8080</h3>
       <p>مشاهد واحد في كل مرة: أغلق Drive pad أو التبويبات الأخرى. إذا بقيت الكاميرا معطّلة بعد التشغيل اضغط <em>Camera: retry init</em> وراقب <code>./launch.sh logs</code>؛ يجب أن يُظهر مسح I&sup2;C لناقل الكاميرا العنوان 0x30.</p>
       <h3>اللوحة تعيد التشغيل أثناء القيادة</h3>
@@ -404,12 +436,12 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <h3>تحذيرات &laquo;took a long time for an operation&raquo;</h3>
       <p>غالبًا من الشاشة: الصورة الكاملة تستغرق نحو 100&nbsp;ms على ناقل 100&nbsp;kHz. لا ضرر منها؛ ESPHome لا ينبّه إلا عندما تحطّم المدة رقمًا قياسيًا.</p>
       <h3>انتهاء مهلة التحميل</h3>
-      <p>اللوحة مطفأة، أو تعيد التشغيل، أو تغيّر عنوانها: انقر مفتاحًا واقرأه على الشاشة، أو شغّل <code>./launch.sh boards</code>. ظهور نقطة الاتصال الاحتياطية <code>esp32-cam-plugin-xxxxxx fallback</code> يعني أن كلمة مرور Wi-Fi خاطئة أو أن الشبكة 5&nbsp;GHz فقط. وإن رُفض التحديث بسبب كلمة المرور: استعمل <code>secrets.yaml</code> الذي حُمّلت به اللوحة.</p>
+      <p>اللوحة مطفأة، أو تعيد التشغيل، أو تغيّر عنوانها: انقر مفتاحًا واقرأه على الشاشة، أو شغّل <code>./launch.sh find</code> (دون الشاشة). ظهور نقطة الاتصال الاحتياطية <code>esp32-cam-plugin-xxxxxx fallback</code> يعني أن كلمة مرور Wi-Fi خاطئة أو أن الشبكة 5&nbsp;GHz فقط. وإن رُفض التحديث بسبب كلمة المرور: استعمل <code>secrets.yaml</code> الذي حُمّلت به اللوحة.</p>
       <h3><code>esp32-cam-plugin.local</code> لم يعد يجيب</h3>
       <p>منذ 30 نوفمبر 2026 صار اسم كل لوحة <code>esp32-cam-plugin-xxxxxx.local</code>، كي لا تشترك قاعة من الروبوتات في اسم واحد. تعرض الشاشة الاسم كاملًا. وقد يفوّت mDNS في ESP32 سؤالًا: أعد المحاولة، أو استعمل عنوان IP.</p>
 
       <hr>
-      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-modes-ar.html">v5 &mdash; كيف تعمل أوضاع العرض</a> &middot; <a href="cam-plugin-v5-hardware-ar.html">v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-software-ar.html">v5 &mdash; كيف يعمل البرنامج</a> &middot; <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome (v4)</a> &middot; <a href="cam-robot-esphome-ar.html">روبوت ESP32-CAM v2 &mdash; برنامج ESPHome</a> &middot; <a href="cam-robot-ar.html">روبوت ESP32-CAM</a></p>
+      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-workshop-ar.html">🎓 ورشة: اكتشف الروبوت</a> &middot; <a href="cam-plugin-v5-modes-ar.html">v5 &mdash; كيف تعمل أوضاع العرض</a> &middot; <a href="cam-plugin-v5-hardware-ar.html">v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-software-ar.html">v5 &mdash; كيف يعمل البرنامج</a> &middot; <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome (v4)</a> &middot; <a href="cam-robot-esphome-ar.html">روبوت ESP32-CAM v2 &mdash; برنامج ESPHome</a> &middot; <a href="cam-robot-ar.html">روبوت ESP32-CAM</a></p>
 
 </article>
   </div>

@@ -93,7 +93,7 @@
 
       <p class="hatnote">La carte v5 succ&egrave;de &agrave; celle de <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome</a> (rev v4). Elle ajoute deux extenseurs I&sup2;C avec 16 LED, quatre LED RGB, un buzzer, trois interrupteurs et un chargeur de batterie : elle a donc son propre firmware. Comment elle marche à l&rsquo;intérieur : <a href="cam-plugin-v5-hardware.html">le matériel</a> (le circuit, bloc par bloc) et <a href="cam-plugin-v5-software.html">le logiciel</a> (YAML, C++, page web, d&rsquo;un clic à l&rsquo;action).</p>
       <div class="ambox ambox-notice"><strong>&Eacute;tat :</strong> flash&eacute; et en fonctionnement sur la carte (1,46&nbsp;Mo, 39&nbsp;% de RAM, 80&nbsp;% de flash). V&eacute;rifi&eacute; sur la carte : OLED, les deux extenseurs, LED RGB, buzzer, les deux moteurs et leur sens, la cam&eacute;ra, le photomaton, les contr&ocirc;les de production, l'&eacute;cran de mise &agrave; jour. Reste &agrave; essayer sur le robot : Tortue, Sumo, Suivre et le suiveur de ligne, Coucou, la cl&eacute; Morse, la veilleuse, le pilotage par inclinaison et les modes 🧪 Lab.</div>
-      <div class="ambox"><strong>Nouveau (30 nov. &ndash; 1er d&eacute;c. 2026) :</strong> un <a href="#lab">🧪 Lab</a> de modes sciences et maths (th&eacute;r&eacute;mine, cam&eacute;l&eacute;on, enregistreur de lumi&egrave;re, chasse au Wi-Fi, horloge et quiz binaires, Jeu de la vie, QR code) ; un <a href="#demos">suiveur de ligne</a> et <em>Start in</em> (une d&eacute;mo qui d&eacute;marre seule &agrave; l'allumage) ; un panneau <a href="#page">❓ Aide</a> et des groupes plus clairs sur la page web, qui marche maintenant sans internet ; l'adresse sur l'OLED d'un clic ; un <a href="#oled">&eacute;cran de mise &agrave; jour</a> ; un nom par carte (<code>esp32-cam-plugin-xxxxxx.local</code>) ; <code>./launch.sh boards</code> ; des tests sur PC et des contr&ocirc;les GitHub ; et dix corrections issues d'une relecture du code (Stop, LED, vitesse, tampon cam&eacute;ra). D&eacute;tails dans <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">le journal des corrections</a> (en anglais).</div>
+      <div class="ambox"><strong>Nouveau (30 nov. &ndash; 1er d&eacute;c. 2026) :</strong> un <a href="#lab">🧪 Lab</a> de modes sciences et maths (th&eacute;r&eacute;mine, cam&eacute;l&eacute;on, enregistreur de lumi&egrave;re, chasse au Wi-Fi, horloge et quiz binaires, Jeu de la vie, QR code) ; un <a href="#demos">suiveur de ligne</a> et <em>Start in</em> (une d&eacute;mo qui d&eacute;marre seule &agrave; l'allumage) ; un panneau <a href="#page">❓ Aide</a> et des groupes plus clairs sur la page web, qui marche maintenant sans internet ; l'adresse sur l'OLED d'un clic ; un <a href="#oled">&eacute;cran de mise &agrave; jour</a> ; un nom par carte (<code>esp32-cam-plugin-xxxxxx.local</code>) ; <code>./launch.sh boards</code> ; des tests sur PC et des contr&ocirc;les GitHub ; et dix corrections issues d'une relecture du code (Stop, LED, vitesse, tampon cam&eacute;ra). D&eacute;tails dans <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">le journal des corrections</a> (en anglais). <strong>Et aussi :</strong> la page en <a href="#page">English / Fran&ccedil;ais / العربية avec des onglets</a>, l'<em>&Eacute;conomie Wi-Fi</em>, et <a href="#robotpy">robot.py</a> : trouver une carte sans OLED, docteur Wi-Fi, piloter le robot sans navigateur. <a href="cam-plugin-v5-workshop.html">🎓 Atelier : découvre le robot</a> (dès 10 ans).</div>
 
       <div class="toc">
         <div class="toc-title">Sommaire</div>
@@ -104,6 +104,7 @@
           <li><a href="#kicad">Fichiers KiCad et de production</a></li>
           <li><a href="#build">Fabriquer la sienne : composants, plaque laser et co&ucirc;t</a></li>
           <li><a href="#launch">launch.sh : le menu</a></li>
+          <li><a href="#robotpy">robot.py : le robot depuis un terminal</a></li>
           <li><a href="#flash">Installer &amp; flasher &agrave; la main</a></li>
           <li><a href="#page">La page web</a></li>
           <li><a href="#tests">Test de la carte et test de production</a></li>
@@ -189,7 +190,10 @@
 ./launch.sh compile      # ou une &eacute;tape directement
 BOARD_IP=192.168.1.42 ./launch.sh ota
 ./launch.sh boards       # liste les cartes sur le r&eacute;seau
-./launch.sh pctest       # tests sur PC du code des d&eacute;mos (sans carte)</code></pre>
+./launch.sh pctest       # tests sur PC du code des d&eacute;mos (sans carte)
+./launch.sh find         # trouver les cartes, m&ecirc;me sans OLED
+./launch.sh doctor       # docteur Wi-Fi
+./launch.sh control      # piloter le robot sans navigateur</code></pre>
       <table class="wikitable">
         <tr><th>#</th><th>Option</th><th>Ce qu'elle fait</th></tr>
         <tr><td>1</td><td>&#128269; Check install</td><td>Python 3.12+ (ou <code>uv</code>), le venv, ESPHome 2026.7.3, PlatformIO et son dossier, ports USB, r&eacute;glages Wi-Fi, firmware &agrave; jour</td></tr>
@@ -207,10 +211,33 @@ BOARD_IP=192.168.1.42 ./launch.sh ota
         <tr><td>13</td><td>&#127981; Production test</td><td>Lance le test de production et affiche PASS / FAIL</td></tr>
         <tr><td>14</td><td>&#127918; Demo mode</td><td>Lance une d&eacute;mo : Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Line follower</td></tr>
         <tr><td>15</td><td>&#128267; Battery test</td><td>Lance <em>Max power</em>, note l'&eacute;tat de la carte toutes les 30&nbsp;s dans <code>battery_*.csv</code>, affiche l'autonomie quand elle ne r&eacute;pond plus</td></tr>
-        <tr><td>16</td><td>&#128270; Find boards</td><td>Liste chaque <code>esp32-cam-plugin-xxxxxx</code> du r&eacute;seau avec son IP (mDNS, jusqu'&agrave; 4 essais : l'ESP32 rate souvent la premi&egrave;re question)</td></tr>
+        <tr><td>16</td><td>&#128270; Trouver les cartes</td><td>Sans regarder l'OLED : noms mDNS, recherche de la page web de la carte sur tout le r&eacute;seau, adresse MAC (le nom finit par ses 6 derniers chiffres), et le point d'acc&egrave;s de secours d'une carte qui n'a pas rejoint le Wi-Fi (avec son mot de passe)</td></tr>
+        <tr><td>17</td><td>&#128246; Docteur Wi-Fi</td><td>Signal, paquets perdus, r&eacute;ponses lentes, red&eacute;marrages, cam&eacute;ra ; surveillance toutes les 2&nbsp;s (fichier CSV) ; test au repos contre vid&eacute;o ; le canal 2,4&nbsp;GHz le plus calme ; faire biper un robot ; le journal sans cl&eacute; API</td></tr>
+        <tr><td>18</td><td>&#127899; Piloter le robot</td><td>Sans navigateur : &eacute;tat de tout, menu des r&eacute;glages, conduite au clavier, d&eacute;mos, photo, changements en direct, enregistrer / charger les r&eacute;glages (les m&ecirc;mes sur tous les robots d'une classe)</td></tr>
       </table>
       <p>PlatformIO range ses outils dans <code>~/.platformio-esphome</code>, pas dans le <code>~/.platformio</code> partag&eacute; (voir <a href="#traps">Pi&egrave;ges</a>).</p>
       <p>Sous Windows, lancez-le depuis Git Bash. Il cherche un vrai Python Windows (python.org, pas le raccourci du Store) et d&eacute;marre esphome sans la variable <code>MSYSTEM</code>, qui sinon fait que la compilation ne produit rien sans le dire.</p>
+
+      <h2 id="robotpy">robot.py : le robot depuis un terminal</h2>
+      <p><a href="files/esp32_cam_plugin_v5/firmware/robot.py">robot.py</a> parle &agrave; la carte comme sa page web (les m&ecirc;mes requ&ecirc;tes REST) : rien &agrave; changer dans le firmware, seulement la biblioth&egrave;que standard de Python. Les menus 16 &agrave; 18 de <code>launch.sh</code> l'utilisent ; on peut aussi l'appeler directement. <code>last</code> = la derni&egrave;re carte utilis&eacute;e.</p>
+      <pre><code>python3 robot.py find                       # trouver les cartes (pas besoin de l'OLED)
+python3 robot.py last identify              # ce robot bipe et fait d&eacute;filer ses LED
+python3 robot.py last status                # toutes les valeurs, groupe par groupe
+python3 robot.py last set "Demo mode" moth  # un nom ou une option, sans emoji ni majuscules
+python3 robot.py last press "Test: buzzer beep"
+python3 robot.py last drive                 # fl&egrave;ches / WASD, l&acirc;cher = stop
+python3 robot.py last snap                  # une photo
+python3 robot.py last save classe.json      # puis load classe.json sur chaque robot
+python3 robot.py last wifi check            # ou watch, video, et : robot.py channels</code></pre>
+      <h3>Trouver une carte sans voir son OLED</h3>
+      <p>Quatre fa&ccedil;ons, essay&eacute;es l'une apr&egrave;s l'autre : les noms annonc&eacute;s (mDNS, que l'ESP32 rate parfois) ; chaque adresse du r&eacute;seau qui r&eacute;pond sur le port 80 avec une page nomm&eacute;e <em>ESP32-CAM plugin xxxxxx</em> ; l'adresse MAC dans la table de l'ordinateur, puisque le nom finit par ses 6 derniers chiffres ; et le point d'acc&egrave;s <code>&hellip; fallback</code> qu'une carte cr&eacute;e quand elle ne peut pas rejoindre le Wi-Fi : <code>robot.py</code> donne alors son mot de passe (lu dans <code>secrets.yaml</code>) et l'adresse <code>192.168.4.1</code>. Avec plusieurs robots sur la table, <code>identify</code> dit lequel est lequel.</p>
+      <h3>Le docteur Wi-Fi</h3>
+      <ul>
+        <li><strong>check</strong> : signal de la carte (&gt; &minus;60&nbsp;dBm excellent, &minus;67 bon, &minus;72 moyen, en dessous faible), 20 pings, 10 requ&ecirc;tes web, temps depuis le dernier red&eacute;marrage, cam&eacute;ra en marche ou non, et un conseil pour chaque probl&egrave;me.</li>
+        <li><strong>watch</strong> : une ligne toutes les 2&nbsp;s (signal, temps de r&eacute;ponse) ; marque chaque red&eacute;marrage et chaque silence ; tout va dans un fichier CSV. Promenez le robot dans la pi&egrave;ce pour trouver les zones mortes.</li>
+        <li><strong>video</strong> : les temps de r&eacute;ponse au repos puis pendant 15&nbsp;s de vid&eacute;o, avec les images par seconde et le d&eacute;bit : la vid&eacute;o &eacute;touffe-t-elle le Wi-Fi ?</li>
+        <li><strong>channels</strong> : les r&eacute;seaux 2,4&nbsp;GHz voisins, canal par canal, et le plus calme de 1, 6 et 11.</li>
+      </ul>
 
       <h2 id="flash">Installer &amp; flasher &agrave; la main</h2>
       <ol>
@@ -256,6 +283,9 @@ esphome upload esp32_cam_plugin.yaml --device esp32-cam-plugin-86384c.local</cod
 curl -X POST -d "" "http://192.168.1.42/button/Stop/press"
 curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code></pre>
       <p>Le <strong>Drive pad</strong> s'ouvre en plein &eacute;cran avec la cam&eacute;ra, un joystick et <em>Tilt</em>. Les navigateurs ne donnent le capteur de mouvement qu'aux pages HTTPS : sur Chrome Android, ajoutez <code>http://&lt;IP&gt;</code> dans <code>chrome://flags</code> &rarr; <em>Insecure origins treated as secure</em> ; sur iPhone, utilisez le joystick.</p>
+
+      <p><strong>Langues et onglets.</strong> Le menu &#127760; en haut de la page choisit English, Fran&ccedil;ais ou العربية : noms, options, aide, bulles, manette et studio. Le firmware garde les noms anglais (les adresses REST les utilisent) ; <code>page.js</code> ne change que le texte &agrave; l'&eacute;cran. Un onglet par groupe garde la page courte ; <em>Tout</em> remet la longue page ; &#128220; montre le journal. Le navigateur se souvient de la langue et de l'onglet.</p>
+      <p><strong>&Eacute;conomie Wi-Fi</strong> (dans &#128247; Cam&eacute;ra, allum&eacute;e par d&eacute;faut) : quand le signal passe sous &minus;70&nbsp;dBm (<em>Wi-Fi faible</em> dans &#10084;&#65039; Sant&eacute;), la vid&eacute;o s'all&egrave;ge (qualit&eacute; JPEG 25 ou plus, 400&times;296 au plus) pour que la conduite reste fluide ; vos r&eacute;glages reviennent au-dessus de &minus;65&nbsp;dBm.</p>
 
       <h2 id="tests">Test de la carte et test de production</h2>
       <p>Au d&eacute;marrage, la carte bipe, montre rouge / vert / bleu / blanc sur les LED RGB et fait d&eacute;filer les 16 LED. <code>./launch.sh test</code> parcourt ensuite une liste de contr&ocirc;le et appuie sur les boutons &#129520; Test : chenillard, couleurs RGB, bip et m&eacute;lodie, s&eacute;quence moteurs (chaque roue seule, puis les deux).</p>
@@ -333,7 +363,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <tr><td>🧬 Game of Life</td><td>Le Jeu de la vie de Conway sur l'OLED 128&times;64, parti de l'image de la cam&eacute;ra. Il repart quand tout meurt ou se fige. Clic = nouvelle image</td><td>Des r&egrave;gles simples, une vie complexe</td></tr>
         <tr><td>🔳 QR code</td><td>&Agrave; scanner avec un t&eacute;l&eacute;phone pour ouvrir la page de la carte &mdash; ou, sans Wi-Fi, pour rejoindre son point d'acc&egrave;s</td><td>Dessin&eacute; fonc&eacute; sur clair, comme les t&eacute;l&eacute;phones l'attendent</td></tr>
       </table>
-      <p>Les outils derri&egrave;re (binaire, pas du Jeu de la vie, d&eacute;tecteur de ligne, notes, barre Wi-Fi) sont dans <code>demo_logic.h</code>, sans code ESP32, et v&eacute;rifi&eacute;s sur PC : <code>./launch.sh pctest</code> lance 149 tests en quelques secondes. GitHub les lance, ainsi que <code>esphome config</code>, &agrave; chaque push.</p>
+      <p>Les outils derri&egrave;re (binaire, pas du Jeu de la vie, d&eacute;tecteur de ligne, notes, barre Wi-Fi) sont dans <code>demo_logic.h</code>, sans code ESP32, et v&eacute;rifi&eacute;s sur PC : <code>./launch.sh pctest</code> lance 166 tests en quelques secondes. GitHub les lance, ainsi que <code>esphome config</code>, &agrave; chaque push.</p>
 
       <h2 id="turtle">Tortue : un petit langage de conduite</h2>
       <p>Tapez un programme dans <em>Turtle program</em> et appuyez sur <em>Turtle: run</em>. Les commandes sont s&eacute;par&eacute;es par des espaces, des virgules ou des retours &agrave; la ligne ; le nombre peut &ecirc;tre coll&eacute; &agrave; la commande (<code>F50</code>) ou non (<code>F 50</code>).</p>
@@ -397,6 +427,8 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    maison</code></pre>
       <p>Forward tournait &agrave; gauche, Left avan&ccedil;ait : le moteur A (J1) &eacute;tait c&acirc;bl&eacute; &agrave; l'envers. <code>invert_left: "true"</code> en haut du YAML corrige sans toucher aux fils.</p>
 
       <h2 id="troubleshooting">D&eacute;pannage</h2>
+      <h3>Le Wi-Fi rame ou d&eacute;croche</h3>
+      <p>Lancez <code>./launch.sh doctor</code>. Signal sous &minus;70&nbsp;dBm : rapprochez le robot ou ajoutez un r&eacute;p&eacute;teur, &eacute;loignez l'antenne des moteurs, de la batterie et du m&eacute;tal ; une antenne externe (connecteur IPEX et la r&eacute;sistance 0&nbsp;&Omega; d&eacute;plac&eacute;e) gagne 6 &agrave; 10&nbsp;dB. Lent seulement avec la vid&eacute;o : r&eacute;duisez <em>Taille vid&eacute;o</em> ou laissez l'<em>&Eacute;conomie Wi-Fi</em> allum&eacute;e. Paquets perdus : un canal plus calme (<code>robot.py channels</code>). Une carte qui red&eacute;marre pendant <em>Pleine puissance</em> : la tension de la batterie chute, ce n'est pas le Wi-Fi.</p>
       <h3>Pas de vid&eacute;o sur le port 8080</h3>
       <p>Un seul spectateur &agrave; la fois : fermez le Drive pad ou les autres onglets. Si la cam&eacute;ra reste en &eacute;chec apr&egrave;s le d&eacute;marrage, appuyez sur <em>Camera: retry init</em> et regardez <code>./launch.sh logs</code> ; le scan I&sup2;C du bus de la cam&eacute;ra doit montrer 0x30.</p>
       <h3>La carte red&eacute;marre en roulant</h3>
@@ -404,12 +436,12 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    maison</code></pre>
       <h3>Avertissements &laquo;&nbsp;took a long time for an operation&nbsp;&raquo;</h3>
       <p>Surtout l'OLED : une image compl&egrave;te prend environ 100&nbsp;ms sur le bus &agrave; 100&nbsp;kHz. Sans gravit&eacute; ; ESPHome ne pr&eacute;vient que quand la dur&eacute;e bat un record.</p>
       <h3>Le t&eacute;l&eacute;versement expire</h3>
-      <p>La carte est &eacute;teinte, red&eacute;marre ou a une nouvelle adresse : cliquez sur un interrupteur et lisez-la sur l'OLED, ou lancez <code>./launch.sh boards</code>. Son point d'acc&egrave;s de secours <code>esp32-cam-plugin-xxxxxx fallback</code> veut dire que le mot de passe Wi-Fi est faux ou que le r&eacute;seau est en 5&nbsp;GHz seulement. Une mise &agrave; jour refus&eacute;e pour son mot de passe : utilisez le <code>secrets.yaml</code> avec lequel la carte a &eacute;t&eacute; flash&eacute;e.</p>
+      <p>La carte est &eacute;teinte, red&eacute;marre ou a une nouvelle adresse : cliquez sur un interrupteur et lisez-la sur l'OLED, ou lancez <code>./launch.sh find</code> (sans OLED). Son point d'acc&egrave;s de secours <code>esp32-cam-plugin-xxxxxx fallback</code> veut dire que le mot de passe Wi-Fi est faux ou que le r&eacute;seau est en 5&nbsp;GHz seulement. Une mise &agrave; jour refus&eacute;e pour son mot de passe : utilisez le <code>secrets.yaml</code> avec lequel la carte a &eacute;t&eacute; flash&eacute;e.</p>
       <h3><code>esp32-cam-plugin.local</code> ne r&eacute;pond plus</h3>
       <p>Depuis le 30 nov. 2026, chaque carte s'appelle <code>esp32-cam-plugin-xxxxxx.local</code>, pour qu'une salle de robots ne partage pas un seul nom. L'OLED affiche le nom complet. Le mDNS de l'ESP32 rate parfois une question : r&eacute;essayez, ou utilisez l'IP.</p>
 
       <hr>
-      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-modes.html">v5 &mdash; comment marchent les modes démo</a> &middot; <a href="cam-plugin-v5-hardware.html">v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-software.html">v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome (v4)</a> &middot; <a href="cam-robot-esphome.html">Robot ESP32-CAM v2 &mdash; firmware ESPHome</a> &middot; <a href="cam-robot.html">Robot ESP32-CAM</a></p>
+      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-workshop.html">🎓 atelier : découvre le robot</a> &middot; <a href="cam-plugin-v5-modes.html">v5 &mdash; comment marchent les modes démo</a> &middot; <a href="cam-plugin-v5-hardware.html">v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-software.html">v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome (v4)</a> &middot; <a href="cam-robot-esphome.html">Robot ESP32-CAM v2 &mdash; firmware ESPHome</a> &middot; <a href="cam-robot.html">Robot ESP32-CAM</a></p>
 
 </article>
   </div>

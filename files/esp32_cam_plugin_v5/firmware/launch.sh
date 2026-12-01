@@ -4,7 +4,9 @@
 #   ./launch.sh            show the menu
 #   ./launch.sh <step>     run one step directly, for example: ./launch.sh compile
 #
-# Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery pctest boards help
+# Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery pctest boards
+#        doctor control find robot help
+#   ./launch.sh robot <board> <command>   any robot.py command, e.g. ./launch.sh robot last status
 #
 # Every command is printed (after a ▶) before it runs, so you can see
 # exactly what the computer is doing.
@@ -455,6 +457,7 @@ do_config() {
   need_esphome || return 1
   need_secrets || return 1
   ensure_keys
+  web_js || return 1
   local log rc
   log="$(mktemp)"
   show_cmd esphome config "$YAML"
@@ -471,11 +474,18 @@ do_config() {
   return $rc
 }
 
+# web_page.js = ESPHome's page script + drive.js (see make_web_js.py): rebuilt
+# from the installed ESPHome, so the page on the board always matches it
+web_js() {
+  "$(esphome_python)" make_web_js.py || { bad "Could not write web_page.js"; return 1; }
+}
+
 do_compile() {
   title "🛠️  Compile"
   need_esphome || return 1
   need_secrets || return 1
   ensure_keys
+  web_js || return 1
   info "The first time takes 5-15 minutes (PlatformIO downloads its tools). Time for a snack 🍪"
   esp_run compile "$YAML" || return 1
   local bin; bin="$(firmware_file)"
@@ -719,7 +729,70 @@ do_all() {
 do_help() {
   printf 'Usage: %s [step]\n\n' "$0"
   printf 'Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery pctest boards\n'
+  printf '       doctor control find robot   (robot = robot.py, e.g. %s robot last status)\n' "$0"
   printf 'Without a step, a menu is shown. Set BOARD_IP to skip typing the address, PORT to pick the USB port.\n'
+}
+
+# ---------------------------------------------------------------- robot.py: no browser needed
+robot() {   # robot <args>: run robot.py (ESPHome's Python, or any Python 3)
+  local py
+  py="$(esphome_python)"
+  command -v "$py" >/dev/null 2>&1 || [ -x "$py" ] || py="$(command -v python3 || command -v python)"
+  [ -n "$py" ] || { bad "Python is needed (step 2 installs it)"; return 1; }
+  show_cmd python robot.py "$@"
+  "$py" robot.py "$@"
+}
+
+do_find() {
+  title "🔎 Find the boards (no OLED needed)"
+  robot find
+}
+
+
+sub_menu() {   # sub_menu "title" "label|command" ... : a numbered list, Enter = back
+  local head="$1"; shift
+  local items=("$@") i c
+  while true; do
+    title "$head"
+    for i in "${!items[@]}"; do
+      printf '  %s%2d%s  %s\n' "$CYAN$BOLD" $((i + 1)) "$OFF" "${items[i]%%|*}"
+    done
+    printf '  %s 0%s  ↩️  Back\n\n' "$WHITE$BOLD" "$OFF"
+    read -r -p "${BOLD}  Pick a number: ${OFF}" c
+    case "$c" in ""|0|q|Q) return 0 ;; esac
+    if [[ "$c" =~ ^[0-9]+$ ]] && [ "$c" -ge 1 ] && [ "$c" -le ${#items[@]} ]; then
+      eval "${items[c - 1]#*|}"
+      pause
+    else
+      bad "Pick a number from the list"
+    fi
+  done
+}
+
+do_doctor() {
+  ask_board
+  sub_menu "📶 Wi-Fi doctor · $BOARD" \
+    "🩺 Quick check: signal, lost packets, slow answers, restarts, camera|robot \"\$BOARD\" wifi check" \
+    "👀 Watch: every 2 s, until Ctrl+C (walk the robot around; saved as CSV)|robot \"\$BOARD\" wifi watch" \
+    "🎥 Load test: idle vs video (does the camera choke the Wi-Fi?)|robot \"\$BOARD\" wifi video" \
+    "📻 Channels: which 2.4 GHz channel is calmest here|robot channels" \
+    "🔎 Find the boards (no OLED needed, spots a fallback hotspot)|robot find" \
+    "🔔 Identify: this robot beeps and chases its LEDs|robot \"\$BOARD\" identify" \
+    "📜 Live log of the board (no API key needed), Ctrl+C to stop|robot \"\$BOARD\" watch logs"
+}
+
+do_control() {
+  ask_board
+  sub_menu "🎛️  Control the robot (no browser) · $BOARD" \
+    "📋 Status: every value, group by group|robot \"\$BOARD\" status" \
+    "🎛️  Settings menu: pick a group, a control, a value|robot \"\$BOARD\" menu" \
+    "🎮 Drive with the keyboard (arrows / WASD)|robot \"\$BOARD\" drive" \
+    "🤖 Demo mode|do_demo" \
+    "📸 Take a photo|robot \"\$BOARD\" snap" \
+    "👀 Live changes, Ctrl+C to stop|robot \"\$BOARD\" watch" \
+    "💾 Save this board's settings to a file|read -r -p '  File name [settings.json]: ' f; robot \"\$BOARD\" save \"\${f:-settings.json}\"" \
+    "📥 Load settings from a file (same settings on every robot of a class)|read -r -p '  File name [settings.json]: ' f; robot \"\$BOARD\" load \"\${f:-settings.json}\"" \
+    "⌨️  Type a command (e.g. set \"Demo mode\" moth, press \"Test: buzzer beep\")|read -r -p '  robot.py $BOARD ' line; eval \"robot \\\"\\\$BOARD\\\" \$line\""
 }
 
 # ---------------------------------------------------------------- Menu
@@ -752,6 +825,8 @@ menu() {
     printf '  %s14%s  🎮 Demo mode\n'          "$YELLOW$BOLD"  "$OFF"
     printf '  %s15%s  🔋 Battery test (max power until power off)\n' "$GREEN$BOLD" "$OFF"
     printf '  %s16%s  🔎 Find boards on the network\n' "$CYAN$BOLD" "$OFF"
+    printf '  %s17%s  📶 Wi-Fi doctor  %s(signal, losses, channels, restarts)%s\n' "$YELLOW$BOLD" "$OFF" "$DIM" "$OFF"
+    printf '  %s18%s  🎛️  Control the robot  %s(settings, drive, photo, no browser)%s\n' "$MAGENTA$BOLD" "$OFF" "$DIM" "$OFF"
     printf '  %s 0%s  👋 Quit\n\n'             "$WHITE$BOLD"   "$OFF"
     local c
     read -r -p "${BOLD}  Pick a number: ${OFF}" c
@@ -759,7 +834,8 @@ menu() {
       1) do_check ;;   2) do_install ;; 3) do_wifi ;;  4) do_config ;;
       5) do_compile ;; 6) do_usb ;;     7) do_ota ;;   8) do_logs ;;
       9) do_open ;;   10) do_test ;;   11) do_clean ;; 12) do_all ;;
-      13) do_prodtest ;; 14) do_demo ;; 15) do_battery ;; 16) do_boards ;;
+      13) do_prodtest ;; 14) do_demo ;; 15) do_battery ;; 16) do_find ;;
+      17) do_doctor; continue ;; 18) do_control; continue ;;
       0|q|Q) printf '\n  👋 Bye! Have fun with your board!\n\n'; exit 0 ;;
       *) bad "Pick a number from the list" ;;
     esac
@@ -785,7 +861,11 @@ case "${1:-}" in
   demo)    do_demo ;;
   battery) do_battery ;;
   pctest)  run tests/run.sh ;;
-  boards)  do_boards ;;   # PC tests of demo_logic.h (Turtle, Morse, JPEG size)
+  boards)  do_boards ;;
+  find)    do_find ;;
+  doctor)  do_doctor ;;
+  control) do_control ;;
+  robot)   shift; robot "$@" ;;
   help|-h|--help) do_help ;;
   *) bad "Unknown step: $1"; do_help; exit 1 ;;
 esac

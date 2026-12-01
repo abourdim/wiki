@@ -5,6 +5,14 @@
 # ---------------------------------------------------------------- Switches
 # SW1 / SW2 / SW3 on GPIO0 (shared with the camera clock, see the header).
 binary_sensor:
+  # Weak Wi-Fi: below -70 dBm, back to good above -65 dBm (no flapping in
+  # between). With the "Wi-Fi saver" on, the camera then sends lighter frames.
+  - platform: template
+    id: wifi_weak
+    name: "Wi-Fi weak"
+    web_server: { sorting_group_id: g_health, sorting_weight: 1 }
+    icon: mdi:wifi-strength-1-alert
+    on_state: [script.execute: cam_apply]
   - platform: template
     id: sw_any
     name: "Switches SW1-SW3"
@@ -154,6 +162,14 @@ sensor:
     name: "Wi-Fi RSSI"
     web_server: { sorting_group_id: g_health, sorting_weight: 1 }
     update_interval: 10s
+    on_value:
+      - lambda: |-
+          const bool weak = id(wifi_weak).state ? x < -65 : x < -70;
+          if (!id(wifi_weak).has_state() || weak != id(wifi_weak).state) {
+            if (weak) ESP_LOGW("wifi", "Weak Wi-Fi (%.0f dBm): lighter video if the Wi-Fi saver is on", x);
+            else ESP_LOGI("wifi", "Wi-Fi good again (%.0f dBm)", x);
+            id(wifi_weak).publish_state(weak);
+          }
   - platform: uptime
     id: up
     name: "Uptime"            # drops to 0 after a brownout reset

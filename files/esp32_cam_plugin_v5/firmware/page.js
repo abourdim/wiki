@@ -1,0 +1,373 @@
+// page.js - languages (English, Français, العربية) and tabs for the board's web page.
+// make_web_js.py puts it before drive.js in web_page.js.
+//
+// Languages: the firmware keeps English names (the REST URLs use them). This file
+// swaps the text on the screen only: every text that is a key of T below is shown
+// in the chosen language, on the page (its shadow DOM too), in the Help, the hints,
+// the Drive pad and the Camera studio. A new or renamed control: add a line to T.
+// window.L("text") translates in code; window.L.en("texte") gives the English back.
+//
+// Tabs: one group of controls at a time (or All), the log folded behind a button.
+// The choice of language and tab is kept in the browser (localStorage).
+(function () {
+  "use strict";
+  // English key: [French, Arabic]
+  const T = {
+    // ---- groups
+    "🚗 Drive": ["🚗 Conduite", "🚗 القيادة"], "🎮 Demos": ["🎮 Démos", "🎮 العروض"], "👀 Eyes": ["👀 Yeux", "👀 العيون"],
+    "🐢 Turtle": ["🐢 Tortue", "🐢 السلحفاة"], "📡 Morse": ["📡 Morse", "📡 مورس"], "🕐 Clock": ["🕐 Horloge", "🕐 الساعة"],
+    "🧪 Lab": ["🧪 Labo", "🧪 المختبر"], "🌈 Lights": ["🌈 Lumières", "🌈 الأضواء"], "💡 LED bar": ["💡 Anneaux de LED", "💡 حلقات المصابيح"],
+    "🧰 Test": ["🧰 Test", "🧰 الاختبار"], "📷 Camera": ["📷 Caméra", "📷 الكاميرا"], "⚙️ Settings": ["⚙️ Réglages", "⚙️ الإعدادات"],
+    "❤️ Health": ["❤️ Santé", "❤️ الصحة"], "🔦 Single LEDs (bar mode Manual)": ["🔦 LED une par une (mode Manuel)", "🔦 المصابيح واحدًا واحدًا (الوضع اليدوي)"],
+    // ---- controls
+    "Forward": ["Avancer", "إلى الأمام"], "Back": ["Reculer", "إلى الخلف"], "Left": ["Gauche", "يسار"], "Right": ["Droite", "يمين"],
+    "Stop": ["Stop", "توقف"], "Dance": ["Danse", "رقصة"], "Speed": ["Vitesse", "السرعة"], "Speed preset": ["Vitesse rapide", "اختيار السرعة"],
+    "Switch = bumper stop": ["Bouton = pare-chocs", "الزر = مصد توقف"], "Drive X": ["Conduite X", "القيادة X"], "Drive Y": ["Conduite Y", "القيادة Y"],
+    "Drive timeout": ["Délai de sécurité", "مهلة الأمان"],
+    "Demo mode": ["Mode démo", "وضع العرض"], "Start in": ["Démarrer en", "البدء في"], "Line follower: white line": ["Suiveur : ligne blanche", "متتبع الخط: خط أبيض"],
+    "Guard threshold": ["Seuil du chien de garde", "حساسية كلب الحراسة"], "Guard sound": ["Son du chien de garde", "صوت كلب الحراسة"],
+    "Guard alarms": ["Alarmes du chien", "إنذارات الكلب"], "Photo booth": ["Photomaton", "كشك الصور"], "Photos taken": ["Photos prises", "الصور الملتقطة"],
+    "OLED eyes": ["Yeux OLED", "عيون الشاشة"], "Eyes mood": ["Humeur des yeux", "مزاج العيون"], "Eyes follow motion": ["Les yeux suivent", "العيون تتبع الحركة"],
+    "Eyes mirror": ["Yeux en miroir", "عيون معكوسة"], "Peekaboo": ["Coucou-caché", "الغميضة"],
+    "Turtle program": ["Programme Tortue", "برنامج السلحفاة"], "Turtle example": ["Exemple Tortue", "مثال للسلحفاة"],
+    "Turtle: run": ["Tortue : lancer", "السلحفاة: تشغيل"], "Turtle: stop": ["Tortue : arrêter", "السلحفاة: إيقاف"],
+    "Turtle cm per second": ["Tortue cm par seconde", "السلحفاة سم في الثانية"], "Turtle degrees per second": ["Tortue degrés par seconde", "السلحفاة درجة في الثانية"],
+    "Turtle status": ["État de la Tortue", "حالة السلحفاة"],
+    "Morse key (switch)": ["Manipulateur Morse (bouton)", "مفتاح مورس (الزر)"], "Morse text to send": ["Texte Morse à envoyer", "نص مورس للإرسال"],
+    "Morse: send": ["Morse : envoyer", "مورس: إرسال"], "Morse: clear": ["Morse : effacer", "مورس: مسح"], "Morse speed": ["Vitesse Morse", "سرعة مورس"],
+    "Morse received": ["Morse reçu", "مورس المستلم"],
+    "Clock face": ["Cadran", "وجه الساعة"], "Night light": ["Veilleuse", "ضوء الليل"], "Night light below": ["Veilleuse sous", "ضوء الليل تحت"],
+    "Lab mode": ["Mode labo", "وضع المختبر"],
+    "Status LEDs auto": ["LED d'état auto", "مصابيح الحالة تلقائيًا"], "LED colour": ["Couleur des LED", "لون المصابيح"], "RGB LEDs": ["LED RVB", "مصابيح RGB"],
+    "Headlight": ["Phare", "المصباح الأمامي"],
+    "LED bar mode": ["Mode des anneaux", "وضع الحلقات"], "LED bar step": ["Pas des anneaux", "خطوة الحلقات"],
+    "LED bar all on": ["Anneaux : tout allumer", "الحلقات: تشغيل الكل"], "LED bar all off": ["Anneaux : tout éteindre", "الحلقات: إطفاء الكل"],
+    "Test: all LEDs chase": ["Test : chenillard", "اختبار: مطاردة المصابيح"], "Test: RGB colours": ["Test : couleurs RVB", "اختبار: ألوان RGB"],
+    "Test: buzzer beep": ["Test : bip", "اختبار: صفارة"], "Test: buzzer melody": ["Test : mélodie", "اختبار: لحن"],
+    "Test: motors sequence": ["Test : moteurs", "اختبار: المحركات"], "Test: full self-test": ["Test : auto-test complet", "اختبار: فحص ذاتي كامل"],
+    "Production test": ["Test de production", "اختبار الإنتاج"], "Production test result": ["Résultat du test de production", "نتيجة اختبار الإنتاج"],
+    "Switches SW1-SW3": ["Boutons SW1-SW3", "الأزرار SW1-SW3"], "Switch clicks": ["Clics des boutons", "نقرات الأزرار"],
+    "Video size": ["Taille vidéo", "حجم الفيديو"], "Camera brightness": ["Luminosité caméra", "سطوع الكاميرا"], "Camera contrast": ["Contraste caméra", "تباين الكاميرا"],
+    "Camera saturation": ["Saturation caméra", "تشبع الكاميرا"], "Camera exposure": ["Exposition caméra", "تعريض الكاميرا"], "Camera effect": ["Effet caméra", "تأثير الكاميرا"],
+    "Camera white balance": ["Balance des blancs", "توازن الأبيض"], "Camera JPEG quality": ["Qualité JPEG caméra", "جودة JPEG للكاميرا"],
+    "Wi-Fi saver": ["Économie Wi-Fi", "موفر الواي فاي"], "Camera night boost": ["Boost nuit caméra", "تعزيز الليل للكاميرا"],
+    "Camera test pattern": ["Mire de test caméra", "نمط اختبار الكاميرا"], "Cam vertical flip": ["Caméra retournée", "قلب الكاميرا عموديًا"],
+    "Cam horizontal mirror": ["Caméra en miroir", "مرآة الكاميرا أفقيًا"], "OLED viewfinder": ["Viseur OLED", "عدسة الشاشة"],
+    "Light level": ["Niveau de lumière", "مستوى الضوء"], "Motion": ["Mouvement", "الحركة"], "Camera: retry init": ["Caméra : réessayer", "الكاميرا: إعادة المحاولة"],
+    "Restart": ["Redémarrer", "إعادة التشغيل"],
+    "Wi-Fi weak": ["Wi-Fi faible", "واي فاي ضعيف"], "Wi-Fi RSSI": ["Signal Wi-Fi", "إشارة الواي فاي"], "Uptime": ["Allumé depuis", "مدة التشغيل"],
+    "ESP32 temperature": ["Température ESP32", "حرارة ESP32"], "IP": ["IP", "IP"], "ESPHome version": ["Version ESPHome", "إصدار ESPHome"],
+    "Max power test: start": ["Test pleine puissance : départ", "اختبار القدرة القصوى: بدء"], "Max power: buzzer": ["Pleine puissance : buzzer", "القدرة القصوى: الصفارة"],
+    "Last max-power run": ["Dernier test pleine puissance", "آخر اختبار للقدرة القصوى"], "Max power test minutes": ["Minutes du test pleine puissance", "دقائق اختبار القدرة القصوى"],
+    // ---- options
+    "Pick one...": ["Choisis...", "اختر..."], "Square": ["Carré", "مربع"], "Triangle": ["Triangle", "مثلث"], "Star": ["Étoile", "نجمة"],
+    "House": ["Maison", "بيت"], "Spiral": ["Spirale", "حلزون"], "Zigzag": ["Zigzag", "متعرج"], "Auto": ["Auto", "تلقائي"], "Normal": ["Normal", "عادي"],
+    "Happy": ["Content", "سعيد"], "Angry": ["Fâché", "غاضب"], "Tired": ["Fatigué", "متعب"], "Surprised": ["Surpris", "متفاجئ"], "Love": ["Amoureux", "محب"],
+    "Sleepy": ["Endormi", "نعسان"], "Off": ["Arrêt", "إيقاف"], "Explorer 🤖": ["Explorateur 🤖", "المستكشف 🤖"], "Moth 🦋": ["Papillon 🦋", "الفراشة 🦋"],
+    "Guard dog 🚨": ["Chien de garde 🚨", "كلب الحراسة 🚨"], "Follow 👋": ["Suivre 👋", "التتبع 👋"], "Turtle 🐢": ["Tortue 🐢", "السلحفاة 🐢"],
+    "Sumo 🥊": ["Sumo 🥊", "سومو 🥊"], "Max power ⚡": ["Pleine puissance ⚡", "القدرة القصوى ⚡"], "Line follower 🛣️": ["Suiveur de ligne 🛣️", "متتبع الخط 🛣️"],
+    "Bark 🐶": ["Aboiement 🐶", "نباح 🐶"], "Siren 🚨": ["Sirène 🚨", "صفارة إنذار 🚨"], "Both": ["Les deux", "كلاهما"],
+    "Slow 🐢": ["Lent 🐢", "بطيء 🐢"], "Turbo 🚀": ["Turbo 🚀", "توربو 🚀"],
+    "Red": ["Rouge", "أحمر"], "Orange": ["Orange", "برتقالي"], "Yellow": ["Jaune", "أصفر"], "Green": ["Vert", "أخضر"], "Cyan": ["Cyan", "سماوي"],
+    "Blue": ["Bleu", "أزرق"], "Purple": ["Violet", "بنفسجي"], "Pink": ["Rose", "وردي"], "White": ["Blanc", "أبيض"],
+    "160x120 (fast)": ["160x120 (rapide)", "160x120 (سريع)"], "320x240 (normal)": ["320x240 (normal)", "320x240 (عادي)"],
+    "800x600 (sharp, slow)": ["800x600 (net, lent)", "800x600 (واضح، بطيء)"],
+    "None": ["Aucun", "بلا"], "Negative": ["Négatif", "سلبي"], "Black & white": ["Noir et blanc", "أبيض وأسود"], "Sepia": ["Sépia", "بني قديم"],
+    "Sunny": ["Soleil", "مشمس"], "Cloudy": ["Nuageux", "غائم"], "Office": ["Bureau", "مكتب"], "Home": ["Maison", "منزل"],
+    "Manual": ["Manuel", "يدوي"], "Speed meter": ["Compteur de vitesse", "عداد السرعة"], "Chase": ["Chenillard", "مطاردة"], "Scanner": ["Scanner", "ماسح"],
+    "Comet": ["Comète", "مذنب"], "Fill & empty": ["Remplir et vider", "ملء وتفريغ"], "Center out": ["Du centre", "من المركز"], "Alternate": ["Alterné", "متناوب"],
+    "Ping-pong": ["Ping-pong", "بينغ بونغ"], "Twinkle": ["Scintillement", "وميض"], "Binary counter": ["Compteur binaire", "عداد ثنائي"],
+    "Blink all": ["Tout clignote", "وميض الكل"], "Theremin 🎵": ["Thérémine 🎵", "الثيرمين 🎵"], "Chameleon 🦎": ["Caméléon 🦎", "الحرباء 🦎"],
+    "Light logger 📈": ["Enregistreur de lumière 📈", "مسجل الضوء 📈"], "Wi-Fi hunt 📡": ["Chasse au Wi-Fi 📡", "صيد الواي فاي 📡"],
+    "Binary clock ⏰": ["Horloge binaire ⏰", "ساعة ثنائية ⏰"], "Binary quiz 🔢": ["Quiz binaire 🔢", "مسابقة ثنائية 🔢"],
+    "Game of Life 🧬": ["Jeu de la vie 🧬", "لعبة الحياة 🧬"], "QR code 🔳": ["QR code 🔳", "رمز QR 🔳"],
+    // ---- the page itself
+    "PRESS": ["APPUYER", "اضغط"], "OTA Update": ["Mise à jour (fichier)", "تحديث (ملف)"], "Update": ["Mettre à jour", "تحديث"],
+    "Debug Log": ["Journal", "السجل"], "Time": ["Heure", "الوقت"], "Level": ["Niveau", "المستوى"], "Tag": ["Source", "المصدر"], "Message": ["Message", "الرسالة"],
+    "All": ["Tout", "الكل"], "📜 Log": ["📜 Journal", "📜 السجل"], "Language": ["Langue", "اللغة"],
+    // ---- Help and hints (drive.js)
+    "❓ Help": ["❓ Aide", "❓ مساعدة"], "❓ What does it do?": ["❓ Ça sert à quoi ?", "❓ ماذا يفعل؟"], "What does it do?": ["Ça sert à quoi ?", "ماذا يفعل؟"],
+    "Search: eyes, turtle, wheels...": ["Chercher : yeux, tortue, roues...", "ابحث: عيون، سلحفاة، عجلات..."], "Nothing found.": ["Rien trouvé.", "لم يُعثر على شيء."],
+    "Pick one to read what it does.": ["Choisis-en un pour lire ce qu'il fait.", "اختر واحدًا لتقرأ ما يفعله."], "Now:": ["Maintenant :", "الآن:"],
+    "Forward / Back / Left / Right": ["Avancer / Reculer / Gauche / Droite", "إلى الأمام / إلى الخلف / يسار / يمين"],
+    "Drive X / Drive Y": ["Conduite X / Conduite Y", "القيادة X / القيادة Y"], "Turtle: run / stop": ["Tortue : lancer / arrêter", "السلحفاة: تشغيل / إيقاف"],
+    "Morse: send / clear": ["Morse : envoyer / effacer", "مورس: إرسال / مسح"], "LED bar all on / off": ["Anneaux : tout allumer / éteindre", "الحلقات: تشغيل / إطفاء الكل"],
+    "🟡 Y1..Y8 / 🟢 G1..G8": ["🟡 Y1..Y8 / 🟢 G1..G8", "🟡 Y1..Y8 / 🟢 G1..G8"], "Test: ...": ["Test : ...", "اختبار: ..."],
+    "📷 Studio (button)": ["📷 Studio (bouton)", "📷 الاستوديو (زر)"],
+    "Camera brightness / contrast / saturation": ["Luminosité / contraste / saturation caméra", "سطوع / تباين / تشبع الكاميرا"],
+    "Cam vertical flip / horizontal mirror": ["Caméra retournée / en miroir", "قلب الكاميرا / مرآة"],
+    "Wi-Fi RSSI / Uptime / ESP32 temperature / IP / ESPHome version": ["Signal Wi-Fi / Allumé depuis / Température / IP / Version", "إشارة الواي فاي / مدة التشغيل / الحرارة / IP / الإصدار"],
+    "Last max-power run / Max power test minutes": ["Dernier test / minutes du test pleine puissance", "آخر اختبار / دقائق اختبار القدرة القصوى"],
+    "Science and maths on the board. Pick one; Off = the normal pages. Each mode:": ["Sciences et maths sur la carte. Choisis-en un ; Arrêt = les pages normales. Chaque mode :", "علوم ورياضيات على اللوحة. اختر واحدًا؛ إيقاف = الصفحات العادية. كل وضع:"],
+    "Light on the camera plays notes: wave your hand over it. Click = sound on/off.": ["La lumière sur la caméra joue des notes : passe ta main devant. Clic = son oui/non.", "الضوء على الكاميرا يعزف نغمات: لوّح بيدك أمامها. نقرة = تشغيل/إيقاف الصوت."],
+    "The RGB LEDs copy the colour you hold in front of the camera; the OLED names it.": ["Les LED RVB copient la couleur que tu montres à la caméra ; l'OLED dit son nom.", "مصابيح RGB تنسخ اللون الذي تضعه أمام الكاميرا؛ والشاشة تكتب اسمه."],
+    "A graph of the light level, like a lab instrument. Try a torch or your hand.": ["Un graphique du niveau de lumière, comme un instrument de labo. Essaie une lampe ou ta main.", "رسم بياني لمستوى الضوء مثل جهاز مختبر. جرّب مصباحًا أو يدك."],
+    "LEDs, colour and beeps show the Wi-Fi signal: drive around to find the router. Click = beeps on/off.": ["LED, couleur et bips montrent le signal Wi-Fi : roule pour trouver la box. Clic = bips oui/non.", "المصابيح واللون والصفير تُظهر إشارة الواي فاي: تجوّل لتجد الراوتر. نقرة = تشغيل/إيقاف الصفير."],
+    "Hours on the yellow LEDs, minutes on the green ones, in binary.": ["Les heures sur les LED jaunes, les minutes sur les vertes, en binaire.", "الساعات على المصابيح الصفراء والدقائق على الخضراء، بالنظام الثنائي."],
+    "The yellow LEDs show a number in binary: click that many times. 3 right = harder.": ["Les LED jaunes montrent un nombre en binaire : clique autant de fois. 3 justes = plus dur.", "المصابيح الصفراء تُظهر عددًا ثنائيًا: انقر بعدده. 3 إجابات صحيحة = أصعب."],
+    "Cells live and die on the OLED, starting from the camera picture. Click = new picture.": ["Des cellules vivent et meurent sur l'OLED, à partir de l'image de la caméra. Clic = nouvelle image.", "خلايا تعيش وتموت على الشاشة انطلاقًا من صورة الكاميرا. نقرة = صورة جديدة."],
+    "Scan it with a phone to open this page (or join the hotspot when there is no Wi-Fi).": ["Scanne-le avec un téléphone pour ouvrir cette page (ou rejoindre le point d'accès sans Wi-Fi).", "امسحه بالهاتف لفتح هذه الصفحة (أو للانضمام إلى نقطة الاتصال عند غياب الواي فاي)."],
+    "Drive for a moment (the Drive timeout). Press again to keep going.": ["Roule un moment (le délai de sécurité). Appuie encore pour continuer.", "يتحرك لحظة (مهلة الأمان). اضغط مجددًا للاستمرار."],
+    "Stops the wheels at once, and ends any demo.": ["Arrête les roues tout de suite et termine toute démo.", "يوقف العجلات فورًا وينهي أي عرض."],
+    "A 3 s wiggle with rainbow lights. ⚠️ The wheels turn.": ["Un trémoussement de 3 s avec des lumières arc-en-ciel. ⚠️ Les roues tournent.", "اهتزاز لمدة 3 ثوانٍ مع أضواء قوس قزح. ⚠️ العجلات تدور."],
+    "How fast the wheels turn, 20 to 100 %. Everything uses it.": ["La vitesse des roues, de 20 à 100 %. Tout l'utilise.", "سرعة دوران العجلات من 20 إلى 100 %. كل شيء يستخدمها."],
+    "Quick choice: Slow, Normal or Turbo.": ["Choix rapide : Lent, Normal ou Turbo.", "اختيار سريع: بطيء أو عادي أو توربو."],
+    "On: pressing a switch while driving stops the wheels (a bumper).": ["Oui : appuyer sur un bouton en roulant arrête les roues (un pare-chocs).", "مفعّل: الضغط على زر أثناء القيادة يوقف العجلات (مصد)."],
+    "Joystick numbers for your own page or Home Assistant: X turns, Y goes forward/back. The 🎮 Drive pad uses them.": ["Les nombres du joystick pour ta propre page ou Home Assistant : X tourne, Y avance/recule. La 🎮 manette les utilise.", "أرقام عصا التحكم لصفحتك الخاصة أو Home Assistant: X للدوران و Y للأمام/الخلف. 🎮 لوحة القيادة تستخدمها."],
+    "The robot plays by itself. ⚠️ Most demos move: put it on the floor. Stop ends any demo. Each demo:": ["Le robot joue tout seul. ⚠️ La plupart des démos bougent : pose-le par terre. Stop termine toute démo. Chaque démo :", "الروبوت يلعب وحده. ⚠️ معظم العروض تتحرك: ضعه على الأرض. توقف ينهي أي عرض. كل عرض:"],
+    "Drives around and sometimes stops to look left and right. A bump = back off and turn; bumped again soon = the other way; stuck in a corner = it backs off further and turns round.": ["Roule partout et s'arrête parfois pour regarder à gauche et à droite. Un choc = recule et tourne ; un autre choc vite = de l'autre côté ; coincé dans un coin = recule plus et fait demi-tour.", "يتجول ويتوقف أحيانًا لينظر يمينًا ويسارًا. اصطدام = يرجع ويدور؛ اصطدام آخر قريب = الاتجاه الآخر؛ عالق في زاوية = يرجع أكثر ويستدير."],
+    "Finds the brightest light in the camera picture, turns to it and drives to it. A tune and a happy wiggle when it gets there.": ["Trouve la lumière la plus forte dans l'image, se tourne vers elle et y va. Une mélodie et une danse de joie à l'arrivée.", "يجد أقوى ضوء في صورة الكاميرا، يستدير نحوه ويذهب إليه. لحن ورقصة فرح عند الوصول."],
+    "Watches the camera. A little movement = a warning growl; a real one = it barks (see Guard sound), takes the intruder's photo (\"CAUGHT YOU!\" on the OLED), police lights and a lunge.": ["Surveille la caméra. Un petit mouvement = un grognement ; un vrai = il aboie (voir Son du chien de garde), photographie l'intrus (« CAUGHT YOU! » sur l'OLED), gyrophare et un bond.", "يراقب الكاميرا. حركة صغيرة = زمجرة تحذير؛ حركة حقيقية = ينبح (انظر صوت كلب الحراسة)، يصوّر الدخيل (\"CAUGHT YOU!\" على الشاشة)، أضواء شرطة وقفزة."],
+    "Turns towards what moves in front of the camera (your hand), once two pictures in a row agree where it is.": ["Se tourne vers ce qui bouge devant la caméra (ta main), quand deux images de suite sont d'accord sur l'endroit.", "يستدير نحو ما يتحرك أمام الكاميرا (يدك) عندما تتفق صورتان متتاليتان على مكانه."],
+    "Runs the Turtle program (see 🐢 Turtle).": ["Lance le programme Tortue (voir 🐢 Tortue).", "يشغّل برنامج السلحفاة (انظر 🐢 السلحفاة)."],
+    "A 60 s round: spins, stops to look for the other robot moving, aims and charges; pushes while a switch touches it. Time and pushes on the OLED, a victory dance at the end.": ["Un combat de 60 s : tourne, s'arrête pour repérer l'autre robot qui bouge, vise et charge ; pousse tant qu'un bouton le touche. Temps et poussées sur l'OLED, danse de victoire à la fin.", "جولة 60 ثانية: يدور، يتوقف ليبحث عن الروبوت الآخر المتحرك، يصوّب ويهجم؛ يدفع ما دام زر يلمسه. الوقت والدفعات على الشاشة، ورقصة نصر في النهاية."],
+    "Battery test: everything on until the battery dies. Lift the robot.": ["Test de batterie : tout allumé jusqu'à ce que la batterie soit vide. Soulève le robot.", "اختبار البطارية: كل شيء يعمل حتى تفرغ البطارية. ارفع الروبوت."],
+    "Follows a tape line on the floor with the camera, steering smoothly; lost = it turns back to where the line was. A tape strip across the track = finish line: lap times on the OLED.": ["Suit une ligne de scotch au sol avec la caméra, en douceur ; perdue = il revient vers la ligne. Une bande en travers = ligne d'arrivée : temps des tours sur l'OLED.", "يتبع خطًا من الشريط اللاصق على الأرض بالكاميرا بسلاسة؛ إذا فقده = يعود إلى مكانه. شريط عرضي = خط النهاية: أزمنة اللفات على الشاشة."],
+    "A demo that starts by itself after you switch the board on, after a 5 s countdown. A click stops the countdown. Off = start still.": ["Une démo qui démarre toute seule à l'allumage, après un compte à rebours de 5 s. Un clic l'annule. Arrêt = démarrer immobile.", "عرض يبدأ وحده بعد تشغيل اللوحة، بعد عدّ تنازلي 5 ثوانٍ. نقرة توقف العدّ. إيقاف = البدء دون حركة."],
+    "On: follow a white line on a dark floor. Off: a dark line on a light floor.": ["Oui : suivre une ligne blanche sur un sol sombre. Non : une ligne sombre sur un sol clair.", "مفعّل: تتبع خطًا أبيض على أرضية داكنة. غير مفعّل: خطًا داكنًا على أرضية فاتحة."],
+    "Guard dog: how much of the picture (%) must change, two pictures in a row, to set off the alarm. Lower = more sensitive.": ["Chien de garde : quelle part de l'image (%) doit changer, deux images de suite, pour l'alarme. Plus bas = plus sensible.", "كلب الحراسة: كم من الصورة (%) يجب أن يتغير في صورتين متتاليتين لإطلاق الإنذار. أقل = أكثر حساسية."],
+    "What the guard dog does when it sees someone: barks like a small dog 🐶 (yap-yap, yap-yap-yap), a police siren 🚨, or both.": ["Ce que fait le chien de garde quand il voit quelqu'un : il aboie comme un petit chien 🐶 (wouaf-wouaf), une sirène de police 🚨, ou les deux.", "ما يفعله كلب الحراسة عندما يرى أحدًا: ينبح ككلب صغير 🐶 (هو-هو)، صفارة شرطة 🚨، أو كلاهما."],
+    "How many times the guard dog barked.": ["Combien de fois le chien a aboyé.", "كم مرة نبح كلب الحراسة."],
+    "3-2-1 countdown, flash, and the photo stays on the OLED.": ["Compte à rebours 3-2-1, flash, et la photo reste sur l'OLED.", "عدّ تنازلي 3-2-1، فلاش، وتبقى الصورة على الشاشة."],
+    "How many photos the booth took.": ["Combien de photos le photomaton a prises.", "كم صورة التقط الكشك."],
+    "Robot eyes on the OLED: they blink, look around and show a mood.": ["Des yeux de robot sur l'OLED : ils clignent, regardent autour et montrent une humeur.", "عيون روبوت على الشاشة: ترمش وتنظر حولها وتُظهر مزاجًا."],
+    "Auto picks the mood from what happens; or choose one.": ["Auto choisit l'humeur selon ce qui se passe ; ou choisis-en une.", "تلقائي يختار المزاج حسب ما يحدث؛ أو اختر واحدًا."],
+    "The eyes look at what moves in front of the camera.": ["Les yeux regardent ce qui bouge devant la caméra.", "العيون تنظر إلى ما يتحرك أمام الكاميرا."],
+    "Turn on if the eyes look away from your hand instead of at it.": ["Active-le si les yeux regardent à l'opposé de ta main.", "فعّله إذا كانت العيون تنظر بعيدًا عن يدك بدل النظر إليها."],
+    "Cover the camera with your hand: the eyes sleep. Take it away: surprise!": ["Cache la caméra avec ta main : les yeux dorment. Enlève-la : surprise !", "غطِّ الكاميرا بيدك: تنام العيون. أبعدها: مفاجأة!"],
+    "Commands: F30 (forward 30 cm), B10 (back), R90 / L90 (turn, degrees), W500 (wait, ms), BEEP, SPEED 50, REPEAT 4 [ ... ].": ["Commandes : F30 (avance 30 cm), B10 (recule), R90 / L90 (tourne, degrés), W500 (attend, ms), BEEP, SPEED 50, REPEAT 4 [ ... ].", "الأوامر: F30 (تقدم 30 سم)، B10 (رجوع)، R90 / L90 (دوران بالدرجات)، W500 (انتظار بالميلي ثانية)، BEEP، SPEED 50، REPEAT 4 [ ... ]."],
+    "Puts a ready program in the box: square, star, house...": ["Met un programme tout prêt dans la case : carré, étoile, maison...", "يضع برنامجًا جاهزًا في الخانة: مربع، نجمة، بيت..."],
+    "Runs the program, or stops it. ⚠️ The wheels turn.": ["Lance le programme ou l'arrête. ⚠️ Les roues tournent.", "يشغّل البرنامج أو يوقفه. ⚠️ العجلات تدور."],
+    "Calibration: time F100 at your Speed and set it so 100 cm is 100 cm.": ["Étalonnage : chronomètre F100 à ta Vitesse et règle pour que 100 cm fassent 100 cm.", "معايرة: قِس زمن F100 بسرعتك واضبطه حتى تصبح 100 سم فعلًا 100 سم."],
+    "Calibration: change it until R360 makes exactly one turn.": ["Étalonnage : change-le jusqu'à ce que R360 fasse exactement un tour.", "معايرة: غيّره حتى يدور R360 دورة واحدة بالضبط."],
+    "Running, done, or the mistake in the program.": ["En cours, fini, ou l'erreur dans le programme.", "يعمل، انتهى، أو الخطأ في البرنامج."],
+    "On: the switch is a Morse key. Short press = dot, long = dash. Letters appear on the OLED.": ["Oui : le bouton devient un manipulateur Morse. Appui court = point, long = trait. Les lettres s'affichent sur l'OLED.", "مفعّل: الزر يصبح مفتاح مورس. ضغطة قصيرة = نقطة، طويلة = شَرطة. تظهر الحروف على الشاشة."],
+    "The text the board sends with beeps and white flashes.": ["Le texte que la carte envoie en bips et en éclairs blancs.", "النص الذي ترسله اللوحة بالصفير وومضات بيضاء."],
+    "Send the text, or clear what the key received.": ["Envoie le texte, ou efface ce que le manipulateur a reçu.", "أرسل النص أو امسح ما استقبله المفتاح."],
+    "Words per minute, for sending and for reading the key.": ["Mots par minute, pour envoyer et pour lire le manipulateur.", "كلمات في الدقيقة للإرسال ولقراءة المفتاح."],
+    "What you keyed with the switch.": ["Ce que tu as tapé avec le bouton.", "ما كتبته بالزر."],
+    "With the eyes on, the time shows every 20 s (internet time).": ["Avec les yeux allumés, l'heure s'affiche toutes les 20 s (heure d'internet).", "عند تشغيل العيون يظهر الوقت كل 20 ثانية (وقت الإنترنت)."],
+    "A warm glow on the RGB LEDs when the room is dark.": ["Une lueur chaude sur les LED RVB quand la pièce est sombre.", "توهج دافئ على مصابيح RGB عندما تكون الغرفة مظلمة."],
+    "How dark it must be (light level) for the night light.": ["À quel point il doit faire sombre (niveau de lumière) pour la veilleuse.", "مدى الظلام اللازم (مستوى الضوء) لتشغيل ضوء الليل."],
+    "The RGB LEDs show the state: blue = no Wi-Fi, red = link lost, amber = driving, green = ready.": ["Les LED RVB montrent l'état : bleu = pas de Wi-Fi, rouge = liaison perdue, orange = en route, vert = prêt.", "مصابيح RGB تُظهر الحالة: أزرق = لا واي فاي، أحمر = انقطع الاتصال، كهرماني = يسير، أخضر = جاهز."],
+    "One-click colours for the RGB LEDs (turns the status colours off).": ["Des couleurs en un clic pour les LED RVB (coupe les couleurs d'état).", "ألوان بنقرة واحدة لمصابيح RGB (تُوقف ألوان الحالة)."],
+    "Any colour and effect (rainbow, police...) for the 4 RGB LEDs.": ["N'importe quelle couleur et effet (arc-en-ciel, police...) pour les 4 LED RVB.", "أي لون وتأثير (قوس قزح، شرطة...) لمصابيح RGB الأربعة."],
+    "All 4 RGB LEDs white.": ["Les 4 LED RVB en blanc.", "مصابيح RGB الأربعة باللون الأبيض."],
+    "Animation of the 16 LEDs: speed meter, chase, scanner... Manual = use the single LED switches.": ["Animation des 16 LED : compteur de vitesse, chenillard, scanner... Manuel = utilise les interrupteurs de chaque LED.", "حركة المصابيح الستة عشر: عداد السرعة، مطاردة، ماسح... يدوي = استعمل مفاتيح كل مصباح."],
+    "Animation speed: smaller = faster.": ["Vitesse de l'animation : plus petit = plus rapide.", "سرعة الحركة: أصغر = أسرع."],
+    "All 16 LEDs on or off (switches to Manual).": ["Les 16 LED allumées ou éteintes (passe en Manuel).", "تشغيل أو إطفاء المصابيح الستة عشر (ينتقل إلى اليدوي)."],
+    "Each LED alone, in LED bar mode Manual.": ["Chaque LED toute seule, en mode Manuel.", "كل مصباح وحده في الوضع اليدوي."],
+    "One test per part: LEDs, RGB colours, buzzer, motors (⚠️ the wheels turn), or all.": ["Un test par pièce : LED, couleurs RVB, buzzer, moteurs (⚠️ les roues tournent), ou tout.", "اختبار لكل قطعة: المصابيح، ألوان RGB، الصفارة، المحركات (⚠️ العجلات تدور)، أو الكل."],
+    "Checks every chip, the camera, PSRAM, Wi-Fi and temperature, then shows each part. PASS / FAIL on the OLED. ⚠️ The wheels turn.": ["Vérifie chaque puce, la caméra, la PSRAM, le Wi-Fi et la température, puis montre chaque pièce. PASS / FAIL sur l'OLED. ⚠️ Les roues tournent.", "يفحص كل شريحة والكاميرا وذاكرة PSRAM والواي فاي والحرارة ثم يُظهر كل قطعة. PASS / FAIL على الشاشة. ⚠️ العجلات تدور."],
+    "The last result, and what failed.": ["Le dernier résultat, et ce qui a échoué.", "آخر نتيجة وما الذي فشل."],
+    "On while a switch is pressed. Click = beep + the address on the OLED; hold 1-2.5 s = self-test; hold 3-10 s = production test.": ["Oui tant qu'un bouton est appuyé. Clic = bip + l'adresse sur l'OLED ; maintenir 1-2,5 s = auto-test ; maintenir 3-10 s = test de production.", "مفعّل ما دام زر مضغوطًا. نقرة = صفير + العنوان على الشاشة؛ ضغط 1-2.5 ث = فحص ذاتي؛ ضغط 3-10 ث = اختبار الإنتاج."],
+    "Clicks counted since the board started.": ["Les clics comptés depuis l'allumage.", "النقرات المحسوبة منذ تشغيل اللوحة."],
+    "The camera playground: live video, photos, videos, stop-motion, time-lapse, fun filters, colour picker. Bottom right of the page.": ["Le terrain de jeu de la caméra : vidéo en direct, photos, vidéos, stop-motion, time-lapse, filtres rigolos, pipette de couleur. En bas à droite de la page.", "ملعب الكاميرا: فيديو مباشر، صور، فيديوهات، تحريك إطار بإطار، تصوير بفاصل زمني، فلاتر مضحكة، منتقي الألوان. أسفل يمين الصفحة."],
+    "How many pixels the camera sends. Small = fast and smooth; big = sharp but slower (fewer pictures per second).": ["Combien de pixels la caméra envoie. Petit = rapide et fluide ; grand = net mais plus lent (moins d'images par seconde).", "كم بكسلًا ترسل الكاميرا. صغير = سريع وسلس؛ كبير = واضح لكن أبطأ (صور أقل في الثانية)."],
+    "From -2 to +2: lighter or darker, more or less contrast, more or less colour. Done by the camera chip itself.": ["De -2 à +2 : plus clair ou plus sombre, plus ou moins de contraste, plus ou moins de couleur. Fait par la puce de la caméra.", "من -2 إلى +2: أفتح أو أغمق، تباين أكثر أو أقل، ألوان أكثر أو أقل. تقوم به شريحة الكاميرا نفسها."],
+    "From -2 to +2: lets more or less light in. Try -2 in front of a window.": ["De -2 à +2 : laisse entrer plus ou moins de lumière. Essaie -2 devant une fenêtre.", "من -2 إلى +2: يُدخل ضوءًا أكثر أو أقل. جرّب -2 أمام نافذة."],
+    "The camera chip changes the colours: negative, black & white, red, green, blue, sepia. Every demo sees it too!": ["La puce de la caméra change les couleurs : négatif, noir et blanc, rouge, vert, bleu, sépia. Toutes les démos le voient aussi !", "شريحة الكاميرا تغيّر الألوان: سلبي، أبيض وأسود، أحمر، أخضر، أزرق، بني قديم. كل العروض تراها أيضًا!"],
+    "Makes white look white: Auto, or tell it the light (sunny, cloudy, office, home).": ["Rend le blanc bien blanc : Auto, ou dis-lui la lumière (soleil, nuageux, bureau, maison).", "يجعل الأبيض يبدو أبيض: تلقائي، أو أخبره بنوع الضوء (مشمس، غائم، مكتب، منزل)."],
+    "10 = best picture but big frames; 40 = small blocky frames that travel faster. Watch the 📷 Studio's fps change.": ["10 = la plus belle image mais lourde ; 40 = petites images en blocs qui voyagent plus vite. Regarde changer les ips du 📷 Studio.", "10 = أفضل صورة لكنها ثقيلة؛ 40 = صور صغيرة مربعة تنتقل أسرع. راقب تغيّر عدد الصور في الثانية في 📷 الاستوديو."],
+    "When the Wi-Fi is weak (Wi-Fi weak on), the video gets lighter (quality 25+, 400x296 at most) so driving stays smooth. Your settings come back with a good signal.": ["Quand le Wi-Fi est faible (Wi-Fi faible allumé), la vidéo s'allège (qualité 25+, 400x296 au plus) pour que la conduite reste fluide. Tes réglages reviennent avec un bon signal.", "عندما يكون الواي فاي ضعيفًا (واي فاي ضعيف مفعّل) يخف الفيديو (جودة 25+، و400x296 كحد أقصى) لتبقى القيادة سلسة. تعود إعداداتك مع إشارة جيدة."],
+    "More gain in the dark: brighter but grainy (like a phone at night).": ["Plus de gain dans le noir : plus clair mais granuleux (comme un téléphone la nuit).", "تضخيم أكبر في الظلام: أكثر إضاءة لكن محبّبة (مثل الهاتف ليلًا)."],
+    "The camera draws colour bars instead of the picture: handy to check the video works.": ["La caméra dessine des barres de couleur au lieu de l'image : pratique pour vérifier la vidéo.", "الكاميرا ترسم أشرطة ألوان بدل الصورة: مفيد للتأكد من عمل الفيديو."],
+    "Turn the picture if the camera is mounted upside down.": ["Retourne l'image si la caméra est montée à l'envers.", "اقلب الصورة إذا رُكّبت الكاميرا مقلوبة."],
+    "The camera picture on the OLED, in black and white.": ["L'image de la caméra sur l'OLED, en noir et blanc.", "صورة الكاميرا على الشاشة بالأبيض والأسود."],
+    "How bright it is, from the camera: 0 dark .. 100 bright.": ["La luminosité vue par la caméra : 0 sombre .. 100 clair.", "مدى السطوع كما تراه الكاميرا: 0 مظلم .. 100 ساطع."],
+    "How much the picture changes, in %.": ["Combien l'image change, en %.", "مقدار تغيّر الصورة بالنسبة المئوية."],
+    "Start the camera again if it failed at power-on.": ["Relance la caméra si elle a échoué à l'allumage.", "أعد تشغيل الكاميرا إذا فشلت عند التشغيل."],
+    "The wheels stop if no command comes for this long (safety).": ["Les roues s'arrêtent si aucune commande n'arrive pendant ce temps (sécurité).", "تتوقف العجلات إذا لم يصل أمر خلال هذه المدة (أمان)."],
+    "Restarts the board (the OLED says Restarting...).": ["Redémarre la carte (l'OLED affiche Restarting...).", "يعيد تشغيل اللوحة (تكتب الشاشة Restarting...)."],
+    "On below -70 dBm, off again above -65 dBm. Move the robot nearer the router, or away from metal.": ["Allumé sous -70 dBm, éteint au-dessus de -65 dBm. Rapproche le robot de la box, ou éloigne-le du métal.", "يُفعَّل تحت -70 dBm ويتوقف فوق -65 dBm. قرّب الروبوت من الراوتر أو أبعده عن المعادن."],
+    "How the board is doing, and its address.": ["Comment va la carte, et son adresse.", "حال اللوحة وعنوانها."],
+    "Battery test: every load on until the battery dies. Lift the robot. ⚠️ The wheels turn the whole time.": ["Test de batterie : toutes les charges allumées jusqu'à la fin de la batterie. Soulève le robot. ⚠️ Les roues tournent tout le temps.", "اختبار البطارية: كل الأحمال تعمل حتى تفرغ البطارية. ارفع الروبوت. ⚠️ العجلات تدور طوال الوقت."],
+    "Adds a 2 kHz tone to the battery test (more load).": ["Ajoute un son à 2 kHz au test de batterie (plus de charge).", "يضيف نغمة 2 كيلوهرتز إلى اختبار البطارية (حمل أكبر)."],
+    "The result of the last test, and the minutes of the one running.": ["Le résultat du dernier test, et les minutes de celui en cours.", "نتيجة آخر اختبار، ودقائق الاختبار الجاري."],
+    // ---- Drive pad, board view, Camera studio (drive.js)
+    "🎮 Drive pad": ["🎮 Manette", "🎮 لوحة القيادة"], "📷 Studio": ["📷 Studio", "📷 الاستوديو"], "KiCad 3D view": ["vue 3D KiCad", "عرض KiCad ثلاثي الأبعاد"],
+    "show": ["voir", "عرض"], "hide": ["cacher", "إخفاء"], "Top": ["Dessus", "الأعلى"], "Bottom": ["Dessous", "الأسفل"],
+    "🖼️ ESP32-CAM plugin v5": ["🖼️ Carte ESP32-CAM v5", "🖼️ لوحة ESP32-CAM v5"], "ESP32-CAM plugin v5 board, large": ["Carte ESP32-CAM v5, en grand", "لوحة ESP32-CAM v5 مكبّرة"],
+    "Drag the blue knob. X = turn, Y = forward/back. Speed slider applies.": ["Fais glisser le bouton bleu. X = tourner, Y = avancer/reculer. Le curseur Vitesse s'applique.", "اسحب المقبض الأزرق. X = دوران، Y = أمام/خلف. شريط السرعة يُطبَّق."],
+    "📱 Tilt": ["📱 Inclinaison", "📱 الإمالة"], "✕ Close": ["✕ Fermer", "✕ إغلاق"], "⏹ Stop": ["⏹ Stop", "⏹ توقف"], "⏸ Stop": ["⏸ Stop", "⏸ توقف"],
+    "Tilt on: hold the phone flat-ish, tilt forward to go, sideways to turn.": ["Inclinaison : tiens le téléphone presque à plat, penche-le en avant pour avancer, sur le côté pour tourner.", "الإمالة مفعّلة: أمسك الهاتف شبه مسطح، أمِله للأمام للتقدم وللجانب للدوران."],
+    "Motion sensor permission refused.": ["Capteur de mouvement refusé.", "رُفض إذن مستشعر الحركة."],
+    "Tilt needs a secure page. Android Chrome: chrome://flags →": ["L'inclinaison demande une page sécurisée. Android Chrome : chrome://flags →", "الإمالة تحتاج صفحة آمنة. أندرويد كروم: chrome://flags ←"],
+    "→ Relaunch.": ["→ Relancer.", "← إعادة التشغيل."], "iPhone: use the joystick.": ["iPhone : utilise le joystick.", "آيفون: استعمل عصا التحكم."],
+    "📷 Camera": ["📷 Caméra", "📷 الكاميرا"], "📸 Photo": ["📸 Photo", "📸 صورة"], "⏺ Video": ["⏺ Vidéo", "⏺ فيديو"], "📸 Capture": ["📸 Capturer", "📸 التقاط"],
+    "🎞 Stop-motion & time-lapse": ["🎞 Stop-motion et time-lapse", "🎞 تحريك إطار بإطار وفاصل زمني"], "➕ Frame": ["➕ Image", "➕ إطار"], "▶ Play": ["▶ Lire", "▶ تشغيل"],
+    "⏱ Time-lapse": ["⏱ Time-lapse", "⏱ فاصل زمني"], "⏹ Stop lapse": ["⏹ Arrêter le time-lapse", "⏹ إيقاف الفاصل الزمني"], "💾 Save video": ["💾 Enregistrer la vidéo", "💾 حفظ الفيديو"],
+    "🧅 Onion skin": ["🧅 Pelure d'oignon", "🧅 قشرة البصل"], "🙂 Normal": ["🙂 Normal", "🙂 عادي"], "🎲 Surprise me": ["🎲 Surprends-moi", "🎲 فاجئني"],
+    "🌡️ Thermal": ["🌡️ Thermique", "🌡️ حراري"], "🌙 Night vision": ["🌙 Vision de nuit", "🌙 رؤية ليلية"], "✏️ Edges": ["✏️ Contours", "✏️ الحواف"],
+    "🎨 Pop art": ["🎨 Pop art", "🎨 فن البوب"], "👾 Pixel": ["👾 Pixel", "👾 بكسل"], "💥 Comic": ["💥 BD", "💥 قصص مصورة"], "👻 Ghost": ["👻 Fantôme", "👻 شبح"],
+    "🔮 Kaleido": ["🔮 Kaléido", "🔮 مشكال"], "🪞 Mirror": ["🪞 Miroir", "🪞 مرآة"], "🏃 Motion": ["🏃 Mouvement", "🏃 الحركة"], "📊 Histogram": ["📊 Histogramme", "📊 المدرج التكراري"],
+    "🎯 Colour picker": ["🎯 Pipette", "🎯 منتقي الألوان"], "🔍 Zoom 1×": ["🔍 Zoom 1×", "🔍 تكبير 1×"], "↔ Mirror": ["↔ Miroir", "↔ مرآة"], "↕ Flip": ["↕ Retourner", "↕ قلب"],
+    "↺ Reset all": ["↺ Tout remettre", "↺ إعادة الكل"], "💡 Flash": ["💡 Flash", "💡 فلاش"], "💡 Robot LEDs": ["💡 LED du robot", "💡 مصابيح الروبوت"],
+    "📐 Video size": ["📐 Taille vidéo", "📐 حجم الفيديو"], "☀️ Brightness": ["☀️ Luminosité", "☀️ السطوع"], "◐ Contrast": ["◐ Contraste", "◐ التباين"],
+    "🎨 Saturation": ["🎨 Saturation", "🎨 التشبع"], "📷 Exposure": ["📷 Exposition", "📷 التعريض"], "🪄 Effect": ["🪄 Effet", "🪄 التأثير"],
+    "🌤 White bal.": ["🌤 Bal. blancs", "🌤 توازن الأبيض"], "🌙 Night boost": ["🌙 Boost nuit", "🌙 تعزيز ليلي"], "📺 Test bars": ["📺 Mire", "📺 أشرطة اختبار"],
+    "These change the robot's camera itself: the demos, the eyes and the Drive pad see it too. JPEG quality: watch the fps!": ["Ceci change la caméra du robot elle-même : les démos, les yeux et la manette le voient aussi. Qualité JPEG : regarde les ips !", "هذه تغيّر كاميرا الروبوت نفسها: العروض والعيون ولوحة القيادة تراها أيضًا. جودة JPEG: راقب عدد الصور في الثانية!"],
+    "Tap the picture to pick a colour 🎯": ["Touche l'image pour choisir une couleur 🎯", "المس الصورة لتختار لونًا 🎯"], "Tap the picture first.": ["Touche d'abord l'image.", "المس الصورة أولًا."],
+    "tap the picture": ["touche l'image", "المس الصورة"], "Back to normal.": ["Retour à la normale.", "عودة إلى الوضع العادي."],
+    "📷 Click! Saved in the gallery: tap it to download.": ["📷 Clic ! Enregistrée dans la galerie : touche-la pour la télécharger.", "📷 تك! حُفظت في المعرض: المسها لتنزيلها."],
+    "Recording… everything on the picture, filters too. Max 60 s.": ["Enregistrement… tout ce qui est sur l'image, filtres compris. 60 s max.", "تسجيل… كل ما في الصورة مع الفلاتر. 60 ثانية كحد أقصى."],
+    "Making the video…": ["Fabrication de la vidéo…", "صنع الفيديو…"], "💾 Your film is in the gallery!": ["💾 Ton film est dans la galerie !", "💾 فيلمك في المعرض!"],
+    "No frames to save yet.": ["Pas encore d'images à enregistrer.", "لا توجد إطارات للحفظ بعد."], "This browser can't make videos.": ["Ce navigateur ne sait pas faire de vidéos.", "هذا المتصفح لا يستطيع صنع الفيديو."],
+    "Move a toy a little, ➕ Frame, again and again, then ▶ Play: it's alive!": ["Bouge un jouet un peu, ➕ Image, encore et encore, puis ▶ Lire : il est vivant !", "حرّك لعبة قليلًا، ➕ إطار، مرة بعد مرة، ثم ▶ تشغيل: إنها حية!"],
+    "No video: the camera allows one viewer at a time. Close the Drive pad or other tabs, then reopen the studio.": ["Pas de vidéo : la caméra n'accepte qu'un spectateur à la fois. Ferme la manette ou les autres onglets, puis rouvre le studio.", "لا فيديو: الكاميرا تسمح بمشاهد واحد في كل مرة. أغلق لوحة القيادة أو التبويبات الأخرى ثم أعد فتح الاستوديو."],
+  };
+  const LANGS = { en: "English", fr: "Français", ar: "العربية" };
+  let lang = "en";
+  try { lang = localStorage.getItem("pg-lang") || ""; } catch (e) {}
+  if (!LANGS[lang]) lang = /^fr/i.test(navigator.language) ? "fr" : /^ar/i.test(navigator.language) ? "ar" : "en";
+  const col = lang === "fr" ? 0 : lang === "ar" ? 1 : -1;
+
+  const BACK = new Map();                                  // shown text -> English
+  if (col >= 0) for (const k in T) BACK.set(T[k][col], k);
+  function L(s) {
+    if (col < 0 || s == null) return s;
+    const t = String(s), k = t.trim();
+    if (k.startsWith("· ")) return "· " + L(k.slice(2));
+    const v = T[k];
+    return v ? t.replace(k, v[col]) : t;
+  }
+  L.en = (s) => { const k = String(s).trim(); return BACK.get(k) || k; };
+  L.lang = lang;
+  window.L = L;
+
+  // ---- swap the text on the screen (light DOM and the page's shadow roots)
+  const ATTRS = ["placeholder", "title", "aria-label"];
+  function swap(root) {
+    if (col < 0 || !root) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    for (let n = w.currentNode; n; n = w.nextNode()) {
+      if (n.nodeType === 3) {
+        const k = n.data.trim();
+        if (k && T[k] && n.parentNode && !/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)) n.data = n.data.replace(k, T[k][col]);
+      } else if (n.nodeType === 1) {
+        if (n.id === "col_logs" || n.nodeName === "ESP-LOG") { continue; }
+        for (const a of ATTRS) { const v = n.getAttribute && n.getAttribute(a); if (v && T[v.trim()]) n.setAttribute(a, T[v.trim()][col]); }
+        if (n.nodeName === "INPUT" && (n.type === "submit" || n.type === "button") && T[n.value]) n.value = T[n.value][col];
+      }
+    }
+  }
+  const watched = new WeakSet();
+  function watch(root) {
+    if (!root || watched.has(root)) return;
+    watched.add(root);
+    swap(root);
+    let pend = false;
+    new MutationObserver(() => {
+      if (pend) return;
+      pend = true;
+      requestAnimationFrame(() => { pend = false; swap(root); hook(); });
+    }).observe(root, { childList: true, subtree: true, characterData: true });
+  }
+
+  // ---- tabs and the folded log
+  const css = `
+  #pg-bar{position:sticky;top:0;z-index:9000;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;
+    background:var(--c-bg,#fff);border-bottom:1px solid #0002;font:14px system-ui}
+  #pg-bar button,#pg-bar select{border:1px solid #0003;border-radius:999px;padding:5px 11px;background:#f4f6f8;cursor:pointer;font:inherit;color:#222}
+  #pg-bar button.on{background:#1565c0;color:#fff;border-color:#1565c0}
+  #pg-bar .sp{flex:1}
+  @media (prefers-color-scheme: dark){#pg-bar{background:#1c2128}#pg-bar button,#pg-bar select{background:#2d333b;color:#e6e6e6;border-color:#444}}`;
+  let tab = "";
+  try { tab = localStorage.getItem("pg-tab") || ""; } catch (e) {}
+  let logOn = false;
+  try { logOn = localStorage.getItem("pg-log") === "1"; } catch (e) {}
+
+  function roots() {
+    const app = document.querySelector("esp-app");
+    const ar = app && app.shadowRoot;
+    const table = ar && ar.querySelector("esp-entity-table");
+    return { ar, sr: table && table.shadowRoot };
+  }
+
+  function apply() {                              // show one group (or all) and the log or not
+    const { ar, sr } = roots();
+    if (!sr) return;
+    let groups = [];
+    sr.querySelectorAll(".tab-header").forEach((h) => {
+      const name = L.en(h.textContent);
+      const box = h.nextElementSibling;
+      h.dataset.pg = name;
+      if (box && box.classList.contains("tab-container")) box.dataset.pg = name;
+      groups.push(name);
+    });
+    if (tab && tab !== "*" && !groups.includes(tab)) tab = groups[0] || "*";
+    if (!tab) tab = groups[0] || "*";
+    let st = sr.querySelector("#pg-style");
+    if (!st) { st = document.createElement("style"); st.id = "pg-style"; sr.appendChild(st); }
+    st.textContent = (tab === "*" ? "" : `[data-pg]:not([data-pg="${CSS.escape(tab)}"]){display:none!important}`) +
+      "input[type=range]{direction:ltr}";
+    if (ar) {
+      let s2 = ar.querySelector("#pg-style");
+      if (!s2) { s2 = document.createElement("style"); s2.id = "pg-style"; ar.appendChild(s2); }
+      s2.textContent = (logOn ? "" : "#col_logs{display:none!important}#col_entities{flex:1 1 100%!important;max-width:none!important;width:100%!important}") +
+        (tab === "*" || tab === "⚙️ Settings" ? "" : '#col_entities>.tab-header,#col_entities>form[action="/update"]{display:none!important}');
+    }
+    bar(groups);
+  }
+
+  let barEl = null, lastKey = "";
+  function bar(groups) {
+    const key = groups.join("|") + tab + logOn;
+    if (barEl && key === lastKey) return;
+    lastKey = key;
+    if (!barEl) {
+      barEl = document.createElement("div");
+      barEl.id = "pg-bar";
+      if (col === 1) barEl.dir = "rtl";
+      const app = document.querySelector("esp-app");
+      document.body.insertBefore(barEl, app || document.body.firstChild);
+    }
+    barEl.textContent = "";
+    const add = (label, on, fn) => {
+      const b = document.createElement("button");
+      b.textContent = label;
+      if (on) b.className = "on";
+      b.addEventListener("click", fn);
+      barEl.appendChild(b);
+    };
+    for (const g of groups) add(L(g), tab === g, () => { tab = g; save("pg-tab", g); apply(); scrollTo(0, 0); });
+    add(L("All"), tab === "*", () => { tab = "*"; save("pg-tab", "*"); apply(); });
+    const sp = document.createElement("span");
+    sp.className = "sp";
+    barEl.appendChild(sp);
+    add(L("📜 Log"), logOn, () => { logOn = !logOn; save("pg-log", logOn ? "1" : "0"); apply(); });
+    const sel = document.createElement("select");
+    sel.title = L("Language");
+    for (const k in LANGS) {
+      const o = document.createElement("option");
+      o.value = k; o.textContent = "🌐 " + LANGS[k]; o.selected = k === lang;
+      sel.appendChild(o);
+    }
+    sel.addEventListener("change", () => { save("pg-lang", sel.value); location.reload(); });
+    barEl.appendChild(sel);
+  }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function hook() {                               // the page builds itself bit by bit: follow it
+    const { ar, sr } = roots();
+    if (ar) watch(ar);
+    if (sr) { watch(sr); apply(); }
+  }
+
+  function start() {
+    const st = document.createElement("style");
+    st.textContent = css;
+    document.head.appendChild(st);
+    if (col === 1) {
+      document.documentElement.lang = "ar";
+      const s = document.createElement("style");      // Arabic: right to left, except sliders and the log
+      s.textContent = "#hp,#hp-tip,#dp,#cs,#bd{direction:rtl}";
+      document.head.appendChild(s);
+    } else if (col === 0) document.documentElement.lang = "fr";
+    watch(document.body);
+    let tries = 0;
+    const t = setInterval(() => { hook(); if (roots().sr && roots().sr.querySelector(".tab-header") || ++tries > 80) { clearInterval(t); hook(); } }, 250);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
