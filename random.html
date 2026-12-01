@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Random page - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<p style="padding:2em">&hellip; <a id="back" href="index.html">Wiki</a></p>
+<script>
+// Picks a random article from the index of the language given after # (fr, en or ar).
+(function () {
+  var lang = (location.hash || "").slice(1);
+  var index = lang === "en" ? "index-en.html" : lang === "ar" ? "index-ar.html" : "index.html";
+  document.getElementById("back").href = index;
+  fetch(index).then(function (r) { return r.text(); }).then(function (html) {
+    var doc = new DOMParser().parseFromString(html, "text/html");
+    var seen = {}, pages = [];
+    doc.querySelectorAll("article a[href$='.html']").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (/^(https?:|\/)/.test(h) || /^index/.test(h) || h === "random.html" || seen[h]) return;
+      seen[h] = 1; pages.push(h);
+    });
+    location.replace(pages.length ? pages[Math.floor(Math.random() * pages.length)] : index);
+  }).catch(function () { location.replace(index); });
+})();
+</script>
+</body>
+</html>
