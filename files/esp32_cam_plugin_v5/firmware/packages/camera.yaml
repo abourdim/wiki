@@ -59,6 +59,19 @@ esp32_camera:
         static uint32_t n = 0;
         if (++n % 50 == 0) ESP_LOGD("camera", "%s decode (background): %u ms", want_vf ? "1/2" : "1/4", (unsigned) demo::decode_ms);
 
+# The camera sometimes fails at power-on and the 3 quick retries at boot are not
+# always enough (it came back by hand 7 minutes later): keep trying every 30 s
+# for 20 minutes. Each try holds the main loop ~0.5 s.
+interval:
+  - interval: 30s
+    then:
+      - lambda: |-
+          static int tries = 0;
+          if (!id(cam_retry_done) || !id(cam).is_failed() || tries >= 40) return;
+          tries++;
+          ESP_LOGW("cam", "Camera still off: retry %d", tries);
+          id(cam_recover).execute();
+
 esp32_camera_web_server:
   - id: cam_stream
     port: 8080

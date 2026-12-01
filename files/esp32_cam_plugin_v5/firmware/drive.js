@@ -185,14 +185,28 @@
     window.addEventListener("deviceorientation", onTilt);
 
     // open / close: the camera stream allows one viewer, so it only runs while open
+    // no video: the camera may have failed at power-on (then "Camera: retry init"
+    // brings it back) or another page holds the one video viewer. Retry by itself.
+    let camTries = 0, camT = 0;
+    cam.addEventListener("load", () => { camTries = 0; });
+    cam.addEventListener("error", () => {
+      if (!dp.classList.contains("on") || !cam.getAttribute("src")) return;
+      camTries++;
+      info.textContent = (window.cpwL || ((t) => t))("No video: waking the camera up... (if it stays black, close the 📷 Studio or other tabs: one viewer at a time)");
+      if (camTries === 1 || camTries % 4 === 0)
+        fetch("/button/" + encodeURIComponent("Camera: retry init") + "/press", { method: "POST", body: "" }).catch(() => null);
+      clearTimeout(camT);
+      if (camTries <= 12) camT = setTimeout(() => { if (dp.classList.contains("on")) cam.src = `http://${location.hostname}:8080/?t=${Date.now()}`; }, 3000);
+    });
     btn.addEventListener("click", () => {
       dp.classList.add("on");
+      camTries = 0;
       cam.src = `http://${location.hostname}:8080/?t=${Date.now()}`;
       timer = setInterval(send, 160);
     });
     dp.querySelector("#dp-close").addEventListener("click", () => {
       stop(); tilt = false; tiltBtn.classList.remove("act");
-      clearInterval(timer); cam.src = ""; dp.classList.remove("on");
+      clearInterval(timer); clearTimeout(camT); cam.removeAttribute("src"); dp.classList.remove("on");
     });
     dp.querySelector("#dp-stop").addEventListener("click", stop);
     // Only while the pad is open: Stop also ends a running demo (battery test, Turtle, ...),
@@ -1002,7 +1016,13 @@
     function start() {
       on = true;
       root.classList.add("on");
-      img.onerror = () => say("No video: the camera allows one viewer at a time. Close the Drive pad or other tabs, then reopen the studio.");
+      let tries = 0;
+      img.onerror = () => {                               // camera off since power-on? wake it, try again
+        if (!on) return;
+        say("No video: the camera allows one viewer at a time. Close the Drive pad or other tabs, then reopen the studio.");
+        if (++tries === 1) fetch("/button/" + encodeURIComponent("Camera: retry init") + "/press", { method: "POST", body: "" }).catch(() => null);
+        if (tries <= 6) setTimeout(() => { if (on) img.src = `http://${location.hostname}:8080/?t=${Date.now()}`; }, 3000);
+      };
       img.src = `http://${location.hostname}:8080/?t=${Date.now()}`;
       readSettings();
       requestAnimationFrame(frame);
