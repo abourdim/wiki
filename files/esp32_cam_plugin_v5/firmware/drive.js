@@ -338,7 +338,7 @@
       ["OLED viewfinder", "The camera picture on the OLED, in black and white."],
       ["Light level", "How bright it is, from the camera: 0 dark .. 100 bright."],
       ["Motion", "How much the picture changes, in %."],
-      ["Camera: retry init", "Start the camera again if it failed at power-on."],
+      ["Camera: retry init", "Start the camera again if it failed at power-on. The robot also retries by itself every 30 s for 20 minutes, and the Drive pad and Studio press it when the video won't load."],
     ]],
     ["⚙️ Settings", [
       ["Drive timeout", "The wheels stop if no command comes for this long (safety)."],

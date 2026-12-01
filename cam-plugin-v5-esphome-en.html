@@ -416,7 +416,13 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <h2 id="traps">Traps met on the way</h2>
 
       <h3>The camera fails at boot, works a few seconds later</h3>
-      <p>At power-up the camera setup failed with <code>ESP_ERR_NOT_SUPPORTED</code> (&ldquo;Detected camera not supported&rdquo;), although an I&sup2;C scan of its bus found the OV2640 at 0x30. A second init a few seconds later worked. The firmware now retries up to three times after boot, resets the camera and both video servers out of their <em>failed</em> state and puts them back in the main loop. <em>Camera: retry init</em> does the same by hand.</p>
+      <p>At power-up the camera setup failed with <code>ESP_ERR_NOT_SUPPORTED</code> (&ldquo;Detected camera not supported&rdquo;), although an I&sup2;C scan of its bus found the OV2640 at 0x30. A second init a few seconds later worked. The firmware now retries three times in the first seconds after boot, then every 30&nbsp;s for 20 minutes (once it only came back 7 minutes after an update restart); each try resets the camera and both video servers out of their <em>failed</em> state and puts them back in the main loop. <em>Camera: retry init</em> does the same by hand, and the Drive pad and the 📷 Studio press it themselves when the video won&rsquo;t load.</p>
+
+      <h3>A Wi-Fi scan crashed the board</h3>
+      <p>The first Wi-Fi treasure scanned for a phone hotspot while connected (<code>esp_wifi_scan_start</code>). The board crashed twice: ESPHome reads every scan result itself (it uses scans to roam to a better access point). The treasure now listens instead: promiscuous mode on its own channel, keeping only the frames sent by the treasure. Nothing is sent, the channel never changes. <em>Last restart</em> said &ldquo;crash (software)&rdquo;, which is how we found it.</p>
+
+      <h3>The page showed some tabs late (12 seconds)</h3>
+      <p>The web server sends one control per pass of the main loop, and an OLED eyes frame holds that loop ~100&nbsp;ms on the 100&nbsp;kHz I&sup2;C bus: 110 controls took 12&nbsp;s, so 🐢 Turtle and 🧪 Lab (last in the list) often came late. The page now presses <em>Page opened</em> as it opens: the OLED animations pause 8&nbsp;s and everything arrives in about 3&nbsp;s. Its panels also wait 4&nbsp;s before polling.</p>
 
       <h3>Reading the switches on the camera clock pin</h3>
       <p>GPIO0 carries a 20&nbsp;MHz clock, so a plain digital read is useless. With the pad's input buffer enabled, the firmware samples it 200 times with a little jitter: any 1 means &ldquo;not pressed&rdquo;. If the camera failed, GPIO0 is switched to a plain input with pull-up so the switches still work.</p>
@@ -451,7 +457,7 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <h3>The Wi-Fi is slow or drops</h3>
       <p>Run <code>./launch.sh doctor</code>. Signal below &minus;70&nbsp;dBm: bring the robot closer or add a repeater, keep the antenna away from the motors, the battery and metal; an external antenna (IPEX connector and the 0&nbsp;&Omega; resistor moved) gains 6 to 10&nbsp;dB. Slow only with video: lower <em>Video size</em> or leave the <em>Wi-Fi saver</em> on. Lost packets: a calmer channel (<code>robot.py channels</code>). A board that restarts during <em>Max power</em>: the battery voltage drops, it is not the Wi-Fi.</p>
       <h3>No video on port 8080</h3>
-      <p>One viewer at a time: close the Drive pad or other tabs. If the camera stays failed after boot, press <em>Camera: retry init</em> and watch <code>./launch.sh logs</code>; the I&sup2;C scan of the camera bus should show 0x30.</p>
+      <p>One viewer at a time: close the Drive pad or other tabs. The camera retries by itself for 20 minutes after boot, and the page presses <em>Camera: retry init</em> when the video won&rsquo;t load. If it stays failed, press it and watch <code>./launch.sh logs</code>; the I&sup2;C scan of the camera bus should show 0x30.</p>
       <h3>The board reboots while driving</h3>
       <p>Uptime back at 0 is a brown-out reset: the motors pull the supply down. Add 220&ndash;470&nbsp;&micro;F plus 10&nbsp;&micro;F ceramic on +5&nbsp;V near the ESP32-CAM, or lower <em>Speed</em>.</p>
       <h3>&ldquo;took a long time for an operation&rdquo; warnings</h3>
