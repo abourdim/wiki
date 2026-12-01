@@ -75,7 +75,7 @@
           <tr><th>صفحة الويب</th><td>المنفذ 80، تعمل دون إنترنت: القيادة، العروض، 🧪 المختبر، الاختبارات، الأضواء، عرض ثلاثي الأبعاد للوحة، Drive pad، ❓ مساعدة</td></tr>
           <tr><th>الفيديو</th><td>MJPEG على المنفذ 8080، وصورة ثابتة على 8081</td></tr>
           <tr><th>الملفات</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>، <code>launch.sh</code>، <code>demo.h</code>، <code>demo_logic.h</code>، <code>drive.js</code>، <code>tests/</code></td></tr>
-          <tr><th>كيف تعمل</th><td><a href="cam-plugin-v5-hardware-ar.html">العتاد</a> &middot; <a href="cam-plugin-v5-software-ar.html">البرنامج</a></td></tr>
+          <tr><th>كيف تعمل</th><td><a href="cam-plugin-v5-hardware-ar.html">العتاد</a> &middot; <a href="cam-plugin-v5-software-ar.html">البرنامج</a> &middot; <a href="cam-plugin-v5-modes-ar.html">أوضاع العرض</a></td></tr>
           <tr><th>ملفات KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ ملفات التصنيع)</td></tr>
           <tr><th>التدريب</th><td><a href="bench/cam-plugin-v5.html#ar">منصة التجميع</a> (في المتصفح)</td></tr>
           <tr><th>الحالة</th><td><span class="status-tag pending">يعمل على اللوحة؛ بعض العروض لم تُجرَّب على الروبوت بعد</span></td></tr>
@@ -300,6 +300,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
 
       <h2 id="demos">العروض التوضيحية</h2>
       <p>اختر واحدًا في <em>Demo mode</em> (أو القائمة 14). <strong>Stop</strong> يوقف أي عرض، و<em>Demo mode</em> لا يُحفظ أبدًا: تبدأ اللوحة دائمًا ساكنة. وكل خطوة في العرض تغذّي مؤقّت المراقبة للقيادة: إذا تعطّل عرض توقّف المحرّكان من تلقاء نفسيهما (ويستمرّ العرض، فلا يُنهي توقّف قصير برنامج السلحفاة أو اختبار البطارية). العروض ليست متحكّمًا بها عن بُعد، فانقطاع الاتصال لا يوقفها. في المرة الأولى أبقِ العجلات مرفوعة.</p>
+      <p><strong>كيف يقرّر كل عرض ماذا يفعل</strong>، مع محاكاة لكلّ منها: <a href="cam-plugin-v5-modes-ar.html">صفحة أوضاع العرض</a>.</p>
       <table class="wikitable">
         <tr><th>العرض</th><th>ما يفعله</th><th>كيف يعمل</th></tr>
         <tr><td>&#129302; Explorer</td><td>يقود وحده ويستدير أحيانًا؛ إذا لمس مفتاح صغير شيئًا &larr; يرجع، يستدير، ويكمل</td><td>آلة حالات كل 100&nbsp;ms</td></tr>
@@ -408,7 +409,7 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <p>منذ 30 نوفمبر 2026 صار اسم كل لوحة <code>esp32-cam-plugin-xxxxxx.local</code>، كي لا تشترك قاعة من الروبوتات في اسم واحد. تعرض الشاشة الاسم كاملًا. وقد يفوّت mDNS في ESP32 سؤالًا: أعد المحاولة، أو استعمل عنوان IP.</p>
 
       <hr>
-      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-hardware-ar.html">v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-software-ar.html">v5 &mdash; كيف يعمل البرنامج</a> &middot; <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome (v4)</a> &middot; <a href="cam-robot-esphome-ar.html">روبوت ESP32-CAM v2 &mdash; برنامج ESPHome</a> &middot; <a href="cam-robot-ar.html">روبوت ESP32-CAM</a></p>
+      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-modes-ar.html">v5 &mdash; كيف تعمل أوضاع العرض</a> &middot; <a href="cam-plugin-v5-hardware-ar.html">v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-software-ar.html">v5 &mdash; كيف يعمل البرنامج</a> &middot; <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome (v4)</a> &middot; <a href="cam-robot-esphome-ar.html">روبوت ESP32-CAM v2 &mdash; برنامج ESPHome</a> &middot; <a href="cam-robot-ar.html">روبوت ESP32-CAM</a></p>
 
 </article>
   </div>

@@ -100,16 +100,35 @@
               <li><a href="#flow-ota">Une mise à jour du firmware</a></li>
             </ol>
           </li>
+          <li><a href="#trace">Un clic, suivi à travers le vrai code</a></li>
           <li><a href="#timing">Le temps : boucles et deux cœurs</a></li>
           <li><a href="#safety">Sécurité : ce qui arrête les roues</a></li>
           <li><a href="#saved">Ce qui est gardé après un redémarrage</a></li>
+          <li><a href="#memory">Où tout est rangé : flash et RAM</a></li>
           <li><a href="#build">Du YAML à la carte qui tourne</a></li>
           <li><a href="#rest">Piloter la carte depuis un script</a></li>
+          <li><a href="#feature">Crée ta propre fonction : le mode Disco 🪩</a>
+            <ol>
+              <li><a href="#f-plan">0. Le plan : qui possède quoi ?</a></li>
+              <li><a href="#f-logic">1. La logique d&rsquo;abord : demo_logic.h</a></li>
+              <li><a href="#f-test">2. Teste-la sur ton ordinateur</a></li>
+              <li><a href="#f-state">3. L&rsquo;état : packages/state.yaml</a></li>
+              <li><a href="#f-controls">4. Les commandes : packages/controls.yaml</a></li>
+              <li><a href="#f-scripts">5. Démarrer et arrêter : packages/scripts.yaml</a></li>
+              <li><a href="#f-loop">6. Le rythme : packages/loops.yaml</a></li>
+              <li><a href="#f-page">7. La page OLED : packages/display.yaml</a></li>
+              <li><a href="#f-help">8. Le panneau d&rsquo;aide : drive.js</a></li>
+              <li><a href="#f-check">9. Vérifier, compiler, flasher, tester</a></li>
+              <li><a href="#f-pitfalls">Les pièges (tous rencontrés sur cette carte)</a></li>
+              <li><a href="#f-next">À toi</a></li>
+            </ol>
+          </li>
         </ol>
       </div>
 
       <h2 id="esphome">Ce qu&rsquo;ESPHome fait d&rsquo;un fichier YAML</h2>
       <div class="cpw" data-w="pipeline"></div>
+
 
       <p>ESPHome est un générateur de code. Le fichier YAML ne tourne pas sur la carte : il <em>décrit</em> la carte. À la compilation, ESPHome le lit, le vérifie et écrit un programme C++ complet pour l&rsquo;ESP32, que PlatformIO compile ensuite en <code>firmware.bin</code>.</p>
       <ul>
@@ -352,7 +371,8 @@ return true;                              // 200 zéros : un interrupteur tient 
         <li><strong><code>tone(out, hz)</code>.</strong> Règle la fréquence PWM du buzzer à 50&nbsp;%, et s&rsquo;en souvient pour après une mélodie.</li>
       </ul>
 
-            <div class="cpw" data-w="turtle"></div>
+
+      <div class="cpw" data-w="turtle"></div>
       <div class="cpw" data-w="morse"></div>
       <div class="cpw" data-w="dither"></div>
       <div class="cpw" data-w="eyes"></div>
@@ -374,6 +394,7 @@ return true;                              // 200 zéros : un interrupteur tient 
 
       <h3 id="flow-forward">Le bouton Forward</h3>
       <div class="cpw" data-w="clickflow"></div>
+
 
       
       <ol>
@@ -399,6 +420,7 @@ return true;                              // 200 zéros : un interrupteur tient 
       <h3 id="flow-pad">Le joystick du Drive pad</h3>
       <div class="cpw" data-w="joystick"></div>
 
+
       <ol>
         <li>Bouger le bouton donne x, y entre &minus;100 et 100 (arrondis à 5). L&rsquo;inclinaison fait pareil à partir de l&rsquo;angle du téléphone.</li>
         <li>Toutes les 160&nbsp;ms, <code>drive.js</code> envoie <code>POST /number/Drive%20X/set?value=x</code> et pareil pour Y.</li>
@@ -417,6 +439,7 @@ return true;                              // 200 zéros : un interrupteur tient 
 
       <h3 id="flow-led">Une LED de la barre</h3>
       <div class="cpw" data-w="ledbar"></div>
+
 
       <ol>
         <li>Avec <em>LED bar mode</em> sur Manual, l&rsquo;interrupteur <em>🟡 Y3 · D7</em> envoie <code>POST /light/%F0%9F%9F%A1%20Y3%20%C2%B7%20D7/turn_on</code>.</li>
@@ -463,8 +486,14 @@ return true;                              // 200 zéros : un interrupteur tient 
         <li>Au démarrage, <code>ota_done</code> est vrai : « Updated » et l&rsquo;heure de compilation pendant 5&nbsp;s, puis il est effacé.</li>
       </ol>
 
+      <h2 id="trace">Un clic, suivi à travers le vrai code</h2>
+      <p>Le schéma au-dessus montre les grandes étapes. Celui-ci ouvre le capot : chaque étape est le <strong>vrai code</strong> qui s&rsquo;exécute, pris dans le navigateur, le réseau, les sources C++ d&rsquo;ESPHome lui-même (version 2026.7.3), le YAML et le C++ de ce projet, et même le <code>main.cpp</code> qu&rsquo;ESPHome a généré pour cette carte. À droite, les variables dans la mémoire de l&rsquo;ESP32 changent au fil des étapes ; en bas, ce qu&rsquo;on verrait avec une capture réseau, un log ou un oscilloscope.</p>
+      <div class="cpw" data-w="codetrace"></div>
+
       <h2 id="timing">Le temps : boucles et deux cœurs</h2>
       <div class="cpw" data-w="mainloop"></div>
+      <div class="cpw" data-w="timeline"></div>
+
 
       <ul>
         <li><strong>Le cœur 1</strong> fait tourner la boucle principale d&rsquo;ESPHome : le <code>loop()</code> de chaque composant, chaque interval, chaque automatisation, les réponses du serveur web. Une chose à la fois.</li>
@@ -475,6 +504,7 @@ return true;                              // 200 zéros : un interrupteur tient 
 
       <h2 id="safety">Sécurité : ce qui arrête les roues</h2>
       <div class="cpw" data-w="watchdog"></div>
+
 
       <ol>
         <li><strong>Au démarrage :</strong> moteurs <code>ALWAYS_OFF</code>, <code>stop_all</code> lancé, Demo mode démarre toujours sur Off.</li>
@@ -488,6 +518,11 @@ return true;                              // 200 zéros : un interrupteur tient 
 
       <h2 id="saved">Ce qui est gardé après un redémarrage</h2>
       <p>ESPHome garde des valeurs dans la flash de l&rsquo;ESP32 (NVS), au plus une fois par minute ici. Gardés : Speed, Drive timeout, les réglages et textes de la Tortue et du Morse, les seuils, le mode et le pas de la barre, Start in, Eyes mood, la plupart des interrupteurs (<code>RESTORE_DEFAULT_ON/OFF</code>), et les drapeaux du test de batterie et de la mise à jour. Jamais gardés, exprès : Demo mode, Lab mode, Drive X/Y, la clé Morse, le viseur, le phare, et <code>speed_override</code>. Une carte qui redémarre ne se met jamais à rouler toute seule, sauf par <em>Start in</em>.</p>
+
+      <h2 id="memory">Où tout est rangé : flash et RAM</h2>
+      <p>L&rsquo;ESP32-CAM a trois sortes de mémoire. La <strong>flash</strong> (4&nbsp;Mo) garde le programme et les réglages quand le courant est coupé. La <strong>RAM</strong> (320&nbsp;Ko dans l&rsquo;ESP32) contient les variables pendant que ça tourne. La <strong>PSRAM</strong> (4&nbsp;Mo, une puce à part sur le module) est une RAM plus lente pour les gros morceaux : les images de la caméra. La disposition de la flash ci-dessous est le vrai <code>partitions.csv</code> de ce firmware. Touche un bloc.</p>
+      <div class="cpw" data-w="memmap"></div>
+      <div class="cpw" data-w="ota"></div>
 
       <h2 id="build">Du YAML à la carte qui tourne</h2>
       <ol>
@@ -509,13 +544,274 @@ curl -X POST -d "" "$B/button/Stop/press"
 curl "$B/sensor/Light%20level"                             # lire une valeur (JSON)
 curl -N "$B/events"                                        # voir chaque changement en direct</code></pre>
 
+      <h2 id="feature">Crée ta propre fonction : le mode Disco 🪩</h2>
+      <p>À toi d&rsquo;ajouter quelque chose. Le <strong>mode Disco</strong> est un interrupteur sur la page web : le buzzer bat la mesure, les LED RGB changent de couleur à chaque temps, les deux anneaux de LED s&rsquo;allument du milieu vers l&rsquo;extérieur et reviennent, l&rsquo;OLED affiche le tempo, et si tu veux, le robot remue ses roues en rythme. Un curseur <em>Disco BPM</em> règle la vitesse. <em>Stop</em> l&rsquo;arrête, comme tout le reste.</p>
+      <p>Il touche presque toutes les couches du firmware : c&rsquo;est une bonne carte de la façon dont une fonction se construit. Chaque ligne ci-dessous a été vérifiée : appliquée à une copie de ce firmware, les tests PC passent (174 vérifications) et <code>esphome config</code> l&rsquo;accepte.</p>
+      <div class="ambox ambox-notice"><strong>Avant de commencer :</strong> fais une copie du dossier <code>firmware/</code> (ou une branche git) pour toujours pouvoir revenir en arrière. Avance par petites étapes et lance la vérification après chacune.</div>
+
+      <h3 id="f-plan">0. Le plan : qui possède quoi ?</h3>
+      <p>La carte a quelques ressources partagées. Un nouveau mode doit les <em>emprunter</em> poliment et les rendre, sinon deux modes se battent pour les mêmes LED :</p>
+      <table class="wikitable">
+        <tr><th>Ressource</th><th>Comment un mode l&rsquo;emprunte</th><th>Comment il la rend</th></tr>
+        <tr><td>LED RGB</td><td><code>leds_take</code> (coupe les couleurs d&rsquo;état, en comptant)</td><td><code>leds_give_back</code> (un par emprunt !)</td></tr>
+        <tr><td>Les 16 LED des anneaux (le firmware les appelle la « LED bar »)</td><td><code>bar_paused = true</code>, puis écrire soi-même les 16 LED et tenir <code>bar_mask</code> à jour</td><td><code>bar_mask = -1</code> et <code>bar_paused = false</code> : l&rsquo;animation redessine les 16</td></tr>
+        <tr><td>Buzzer</td><td><code>id(buzzer).play("…")</code> ou <code>demo::tone()</code></td><td><code>demo::tone(id(buzzer_out), 0)</code></td></tr>
+        <tr><td>Roues</td><td>seulement par le script <code>drive</code>, pour que Speed, la rampe, le chien de garde et Stop marchent encore</td><td><code>drive(0, 0)</code>, ou simplement arrêter d&rsquo;envoyer</td></tr>
+        <tr><td>OLED</td><td>une page, choisie par la boucle propriétaire de 160&nbsp;ms dans <code>loops.yaml</code></td><td>la boucle choisit une autre page quand tu t&rsquo;arrêtes</td></tr>
+      </table>
+      <p>Et une règle : <strong>Stop (<code>stop_all</code>) doit l&rsquo;arrêter</strong>. La carte ci-dessous montre les fichiers qui changent. Touche-en un.</p>
+      <div class="cpw" data-w="filemap"></div>
+
+      <h3 id="f-logic">1. La logique d&rsquo;abord : <code>demo_logic.h</code></h3>
+      <p>Commence par la partie qui n&rsquo;a pas besoin d&rsquo;ESP32 : les calculs. Combien dure un temps à 120 BPM ? Quelles LED s&rsquo;allument au temps numéro 5 ? Quelle couleur ? Ça va dans <code>demo_logic.h</code>, dans <code>namespace demo</code>, juste après les outils du Lab. Pas d&rsquo;en-tête ESP32, pas d&rsquo;<code>id()</code> : des nombres en entrée, des nombres en sortie. C&rsquo;est ce qui permet de le tester sur un ordinateur.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 demo_logic.h · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter après <code>}  // namespace lab</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#90a4ae">}  // namespace lab</span>
+// ---- Disco mode: the beat, the LED bar and the colours (tested on a PC)
+namespace disco {
+// One beat in ms for a tempo in beats per minute (kept within 40 .. 240 BPM)
+inline uint32_t beat_ms(float bpm) {
+  bpm = std::max(40.0f, std::min(240.0f, bpm));
+  return (uint32_t) (60000.0f / bpm);
+}
+// LED bar for beat n: grows from the middle out, then shrinks back (16 bits)
+inline uint16_t bar(uint32_t n) {
+  const int p = n % 14, w = p &lt; 8 ? p : 14 - p;   // 0 1 2 .. 7 6 5 .. 1
+  uint16_t m = 0;
+  for (int k = 0; k &lt;= w; k++) m |= (1u &lt;&lt; (7 - k)) | (1u &lt;&lt; (8 + k));
+  return m;
+}
+// Colour of beat n: a 6-colour wheel (r, g, b from 0 to 1)
+inline void color(uint32_t n, float &amp;r, float &amp;g, float &amp;b) {
+  static const float c[6][3] = {{1, 0, 0}, {1, 0.5f, 0}, {1, 1, 0}, {0, 1, 0}, {0, 0.4f, 1}, {0.7f, 0, 1}};
+  r = c[n % 6][0]; g = c[n % 6][1]; b = c[n % 6][2];
+}
+}  // namespace disco</code></pre>
+      <p><code>bar()</code> marche comme un miroir : le bit 7 (la dernière LED jaune) et le bit 8 (la première verte) s&rsquo;allument d&rsquo;abord, et chaque temps ajoute une LED de plus sur chaque anneau, jusqu&rsquo;aux 16, puis redescend.</p>
+
+      <h3 id="f-test">2. Teste-la sur ton ordinateur</h3>
+      <p>Ajoute une fonction de test dans <code>tests/test_demo_logic.cpp</code> et appelle-la depuis <code>main()</code>. Chaque <code>CHECK</code> est un fait dont tu es sûr :</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 tests/test_demo_logic.cpp · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter avant <code>int main() {</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>static void test_disco() {
+  namespace d = demo::disco;
+  CHECK(d::beat_ms(120) == 500);            // 120 BPM = 2 beats a second
+  CHECK(d::beat_ms(10) == 1500);            // too slow: kept at 40 BPM
+  CHECK(d::beat_ms(1000) == 250);           // too fast: kept at 240 BPM
+  CHECK(d::bar(0) == 0x0180);               // the two middle LEDs
+  CHECK(d::bar(7) == 0xFFFF);               // all 16 at the top of the bounce
+  CHECK(d::bar(8) == d::bar(6));            // then back down
+  CHECK(d::bar(14) == d::bar(0));           // and round again
+  float r, g, b;
+  d::color(6, r, g, b);
+  CHECK(r == 1 &amp;&amp; g == 0 &amp;&amp; b == 0);        // the wheel repeats every 6 beats
+}
+<span style="color:#90a4ae">int main() {</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 tests/test_demo_logic.cpp · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter avant <code>std::printf(&quot;%s: %d checks</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  test_disco();
+<span style="color:#90a4ae">std::printf(&quot;%s: %d checks</span></code></pre>
+      <pre><code>./launch.sh pctest
+PASS: 174 checks, 0 failed</code></pre>
+      <p>Casse-la exprès (remplace <code>14</code> par <code>13</code> dans <code>bar()</code>) et relance : le test te dit quelle ligne est fausse en une seconde, au lieu de trois minutes de compilation et d&rsquo;un robot qui a juste l&rsquo;air bizarre.</p>
+
+      <h3 id="f-state">3. L&rsquo;état : <code>packages/state.yaml</code></h3>
+      <p>Trois globals à la fin du fichier : est-ce que Disco tourne, combien de temps depuis le début, et quand tombe le prochain. Aucune n&rsquo;est sauvegardée (pas de <code>restore_value</code>) : après un redémarrage, la carte est silencieuse.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/state.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter à la fin</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  - id: disco_on           # Disco mode is running (it holds the RGB LEDs and the LED bar)
+    type: bool
+    initial_value: &quot;false&quot;
+  - id: disco_beat         # beats since Disco mode started
+    type: uint32_t
+    initial_value: &quot;0&quot;
+  - id: disco_next         # millis() of the next beat
+    type: uint32_t
+    initial_value: &quot;0&quot;</code></pre>
+
+      <h3 id="f-controls">4. Les commandes : <code>packages/controls.yaml</code></h3>
+      <p>Deux interrupteurs dans la liste <code>switch:</code> (avant l&rsquo;interrupteur pare-chocs) et un curseur à la fin de la liste <code>number:</code>. <code>sorting_group_id: g_demo</code> les met dans la carte 🎮 Demos ; <code>sorting_weight</code> fixe l&rsquo;ordre dedans (1 à 7 sont pris). <code>restore_mode: ALWAYS_OFF</code> : Disco ne démarre jamais tout seul après un redémarrage.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/controls.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter avant <code># Micro switches as bumpers</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  # Disco mode: a beat on the buzzer, colours on the RGB LEDs, the LED bar
+  # bouncing. Never saved: the board always starts quiet.
+  - platform: template
+    id: disco_sw
+    name: &quot;Disco mode 🪩&quot;
+    web_server: { sorting_group_id: g_demo, sorting_weight: 8 }
+    icon: mdi:disco-ball
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - script.execute: disco_start
+    turn_off_action:
+      - script.execute: disco_stop
+  - platform: template
+    id: disco_wiggle
+    name: &quot;Disco: wiggle the wheels&quot;
+    web_server: { sorting_group_id: g_demo, sorting_weight: 10 }
+    icon: mdi:human-handsup
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+<span style="color:#90a4ae"># Micro switches as bumpers</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/controls.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter avant <code>select:</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  - platform: template
+    id: disco_bpm
+    name: &quot;Disco BPM&quot;
+    web_server: { sorting_group_id: g_demo, sorting_weight: 9 }
+    icon: mdi:metronome
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 60
+    max_value: 180
+    step: 5
+    initial_value: 120
+<span style="color:#90a4ae">select:</span></code></pre>
+
+      <h3 id="f-scripts">5. Démarrer et arrêter : <code>packages/scripts.yaml</code></h3>
+      <p>Deux scripts à la fin du fichier. <code>disco_start</code> coupe le Lab (il utilise les mêmes LED), met en pause l&rsquo;animation des anneaux et emprunte les LED RGB. <code>disco_stop</code> rend exactement ce qui a été pris. Les deux commencent par une garde (<code>if (id(disco_on)) return;</code>) : les appeler deux fois ne fait pas de mal.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/scripts.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter à la fin</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  # ------------------------------------------------------------ Disco mode
+  - id: disco_start
+    mode: single
+    then:
+      - lambda: |-
+          if (id(disco_on)) return;
+          if (id(lab_mode) != demo::LAB_OFF) {       // the Lab uses the same LEDs: one at a time
+            auto c = id(lab_sel).make_call(); c.set_option(&quot;Off&quot;); c.perform();
+          }
+          id(disco_on) = true;
+          id(disco_beat) = 0;
+          id(disco_next) = millis();
+          id(bar_paused) = true;                     // the LED bar animation waits: Disco draws the bar
+          id(leds_take).execute();                   // borrow the RGB LEDs (given back in disco_stop)
+          id(test_msg) = &quot;Disco!&quot;;
+  - id: disco_stop
+    then:
+      - lambda: |-
+          if (!id(disco_on)) return;
+          id(disco_on) = false;
+          demo::tone(id(buzzer_out), 0);
+          id(bar_mask) = -1;                         // the LED bar animation rewrites all 16 LEDs
+          id(bar_paused) = false;
+          id(leds_give_back).execute();
+          if (id(disco_wiggle).state) id(drive).execute(0.0f, 0.0f);
+          id(test_msg) = &quot;Ready&quot;;</code></pre>
+      <p>Puis apprends-le à <code>stop_all</code>, une ligne dans son lambda. <code>turn_off()</code> sur l&rsquo;interrupteur lance son <code>turn_off_action</code> : <code>disco_stop</code> s&rsquo;exécute et la page web montre l&rsquo;interrupteur éteint :</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/scripts.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">modifier</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">-           id(drive_x) = 0; id(drive_y) = 0;</span>
+<span style="color:#2e7d32">+           if (id(disco_on)) id(disco_sw).turn_off();       // Stop ends Disco mode too (runs disco_stop)</span>
+<span style="color:#2e7d32">+           id(drive_x) = 0; id(drive_y) = 0;</span></code></pre>
+
+      <h3 id="f-loop">6. Le rythme : <code>packages/loops.yaml</code></h3>
+      <p>Un nouvel interval toutes les 20&nbsp;ms (avant le compteur Max power). La plupart du temps, il regarde juste l&rsquo;heure et s&rsquo;en va. Sur un temps, il joue un tic, règle la couleur, met à jour les LED des anneaux (seulement celles qui changent : chacune est une écriture I&sup2;C) et redessine la page OLED.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter avant <code># Max power test: count minutes</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  # Disco mode: one beat every 60000 / BPM ms (demo::disco in demo_logic.h)
+  - interval: 20ms
+    then:
+      - lambda: |-
+          if (!id(disco_on)) return;
+          const uint32_t now = millis();
+          // wheels: wiggle on the beat, resent every 20 ms so the drive watchdog
+          // (&quot;Drive timeout&quot;) never stops them while Disco runs, and Stop still does
+          if (id(disco_wiggle).state)
+            id(drive).execute(id(disco_beat) % 2 ? 0.6f : -0.6f, 0.0f);
+          if ((int32_t) (now - id(disco_next)) &lt; 0) return;
+          const uint32_t n = id(disco_beat)++;
+          id(disco_next) = now + demo::disco::beat_ms(id(disco_bpm).state);
+          // sound: a short tick, a higher one on the first beat of every 4
+          id(buzzer).play(n % 4 == 0 ? &quot;d1:d=32,o=7,b=200:c&quot; : &quot;d2:d=32,o=6,b=200:c&quot;);
+          // colour
+          float r, g, b;
+          demo::disco::color(n, r, g, b);
+          auto c = id(rgb_chain).turn_on();
+          c.set_effect(&quot;None&quot;); c.set_rgb(r, g, b); c.set_brightness(0.8); c.set_transition_length(0);
+          c.perform();
+          // LED bar: write only the LEDs that change (one I2C write each)
+          const uint32_t m = demo::disco::bar(n);
+          const uint32_t ch = id(bar_mask) &lt; 0 ? 0xFFFF : (m ^ (uint32_t) id(bar_mask));
+          for (int i = 0; i &lt; 16; i++) {
+            if (!(ch &amp; (1u &lt;&lt; i))) continue;
+            auto *l = i &lt; 8 ? id(bar_y)[i] : id(bar_g)[i - 8];
+            auto lc = (m &amp; (1u &lt;&lt; i)) ? l-&gt;turn_on() : l-&gt;turn_off();
+            lc.perform();
+          }
+          id(bar_mask) = (int) m;
+          if (id(oled).get_active_page() == id(page_disco)) id(oled).update();
+<span style="color:#90a4ae"># Max power test: count minutes</span></code></pre>
+      <p>Pourquoi <code>(int32_t) (now - id(disco_next)) &lt; 0</code> et pas <code>now &lt; disco_next</code> ? <code>millis()</code> repasse à 0 au bout de 49 jours ; la soustraction marche encore à travers ce saut.</p>
+      <p>Pourquoi renvoyer <code>drive</code> toutes les 20&nbsp;ms pendant le balancement ? Le chien de garde arrête les roues quand aucune commande n&rsquo;arrive pendant <em>Drive timeout</em> (1&nbsp;s). À 60 BPM, un temps dure exactement 1&nbsp;s : une commande par temps serait coupée de temps en temps.</p>
+      <p>Trois petits changements dans le même fichier font connaître Disco au reste du firmware :</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">modifier</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">-           else if (id(lab_mode) != demo::LAB_OFF) want = id(page_lab);</span>
+<span style="color:#2e7d32">+           else if (id(disco_on)) want = id(page_disco);</span>
+<span style="color:#2e7d32">+           else if (id(lab_mode) != demo::LAB_OFF) want = id(page_lab);</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">modifier</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">- p == id(page_ota) || p == id(page_lab)) continue;</span>
+<span style="color:#2e7d32">+ p == id(page_ota) || p == id(page_lab) || p == id(page_disco)) continue;</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">modifier</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">- demo::morse::sending_index &gt;= 0 || id(lab_leds)) return;</span>
+<span style="color:#2e7d32">+ demo::morse::sending_index &gt;= 0 || id(lab_leds) || id(disco_on)) return;</span></code></pre>
+      <ul>
+        <li><strong>Propriétaire de l&rsquo;OLED :</strong> pendant Disco, sa page gagne (après Max power et Morse, avant le Lab).</li>
+        <li><strong>Rotation des pages :</strong> chaque page de <code>display.yaml</code> fait partie de la rotation de 4&nbsp;s sauf si elle est sautée ici. Oublie cette ligne et la page Disco apparaît toutes les quelques secondes quand Disco est éteint.</li>
+        <li><strong>Veilleuse :</strong> elle prendrait les LED RGB dans le noir, en pleine fête.</li>
+      </ul>
+
+      <h3 id="f-page">7. La page OLED : <code>packages/display.yaml</code></h3>
+      <p>Avant <code>page_health</code>. <code>it</code>, c&rsquo;est l&rsquo;écran : <code>print</code>, <code>printf</code>, <code>circle</code>, <code>filled_circle</code>&hellip; L&rsquo;OLED de 0,91&Prime; ne fait que 32 pixels de haut, d&rsquo;où le test <code>get_height()</code>.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/display.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter avant <code>- id: page_health</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>      - id: page_disco
+        lambda: |-
+          const uint32_t n = id(disco_beat);
+          it.print(64, 0, id(f12), TextAlign::TOP_CENTER, &quot;DISCO&quot;);
+          it.printf(64, 16, id(f12), TextAlign::TOP_CENTER, &quot;%d BPM&quot;, (int) id(disco_bpm).state);
+          if (it.get_height() &gt; 32)
+            for (int i = 0; i &lt; 4; i++) {            // 4 dots: where we are in the bar of 4
+              if (i == (int) ((n + 3) % 4)) it.filled_circle(34 + i * 20, 48, 6);
+              else it.circle(34 + i * 20, 48, 6);
+            }
+<span style="color:#90a4ae">- id: page_health</span></code></pre>
+
+      <h3 id="f-help">8. Le panneau d&rsquo;aide : <code>drive.js</code></h3>
+      <p>Trois lignes dans la liste <code>HELP</code>, dans le groupe 🎮 Demos, après <em>Photos taken</em>. Le premier texte doit être le nom exact de l&rsquo;entité, pour que la recherche du panneau la trouve.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 drive.js · <span style="color:#b0bec5;font-weight:400" dir="auto">ajouter après <code>[&quot;Photos taken&quot;, &quot;How many photos the booth took.&quot;],</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#90a4ae">[&quot;Photos taken&quot;, &quot;How many photos the booth took.&quot;],</span>
+      [&quot;Disco mode 🪩&quot;, &quot;A party: a beat on the buzzer, colours on the RGB LEDs, the LED rings bouncing. Stop ends it.&quot;],
+      [&quot;Disco BPM&quot;, &quot;Disco speed in beats per minute (60–180). 120 = two beats a second.&quot;],
+      [&quot;Disco: wiggle the wheels&quot;, &quot;In Disco mode the robot also dances left and right on the beat. Off by default.&quot;],</code></pre>
+
+      <h3 id="f-check">9. Vérifier, compiler, flasher, tester</h3>
+      <pre><code>./launch.sh pctest     # les calculs : PASS: 174 checks
+./launch.sh config     # le YAML : chaque id, option et indentation
+./launch.sh compile    # le C++ dans les lambdas (≈ 3 min la première fois)
+./launch.sh ota        # par Wi-Fi (ou : ./launch.sh flash, par USB)
+./launch.sh logs       # le regarder tourner</code></pre>
+      <p>Chaque étape attrape des erreurs différentes : <code>pctest</code> la logique, <code>config</code> un id mal écrit ou une mauvaise indentation, <code>compile</code> une faute de C++ dans un lambda (l&rsquo;erreur pointe vers ta ligne YAML, grâce à <code>#line</code>). Ensuite, essaie sur le robot avec la liste ci-dessous. Elle se souvient de tes coches dans ce navigateur.</p>
+      <div class="cpw" data-w="checklist"></div>
+
+      <h3 id="f-pitfalls">Les pièges (tous rencontrés sur cette carte)</h3>
+      <ul>
+        <li><strong>Emprunt de LED déséquilibré :</strong> chaque <code>leds_take</code> a besoin d&rsquo;exactement un <code>leds_give_back</code>, même quand Stop t&rsquo;interrompt. Sinon les couleurs d&rsquo;état ne reviennent jamais.</li>
+        <li><strong>Commander les moteurs directement :</strong> n&rsquo;appelle jamais <code>id(motor_a).turn_on()</code> depuis un mode. Passe par <code>drive</code>, sinon la boucle de conduite l&rsquo;annule 40&nbsp;ms plus tard, et ni le chien de garde ni Stop ne te protègent plus.</li>
+        <li><strong>Un lambda lent :</strong> plus de quelques ms gèle la page, l&rsquo;OLED et les roues. Pas de <code>delay()</code> dans un lambda : utilise un script avec <code>- delay:</code>, ou un interval qui regarde l&rsquo;heure, comme la boucle du rythme.</li>
+        <li><strong><code>id(x)</code> est déjà un pointeur :</strong> <code>id(qr)</code>, pas <code>&amp;id(qr)</code>.</li>
+        <li><strong>Un paramètre de script appelé <code>on</code></strong> est lu par YAML comme <code>true</code>. Appelle-le <code>all_on</code>.</li>
+        <li><strong>Une mélodie coupe une note :</strong> <code>rtttl.play</code> coupe le buzzer à la fin. <code>demo::tone</code> se souvient de la note et la remet.</li>
+        <li><strong>Sauvegarder trop souvent :</strong> <code>restore_value: true</code> sur une valeur qui change chaque seconde use la flash. Les réglages oui, les compteurs non.</li>
+        <li><strong>Des emojis dans les noms :</strong> ça marche sur la page, mais dans une URL REST il faut les encoder : <code>/switch/Disco%20mode%20%F0%9F%AA%A9/turn_on</code>.</li>
+      </ul>
+
+      <h3 id="f-next">À toi</h3>
+      <ul>
+        <li><strong>🚓 Course-poursuite :</strong> comme Disco, mais rouge/bleu avec une sirène à deux tons grâce à <code>demo::tone</code>. Quelles ressources doit-il emprunter ?</li>
+        <li><strong>⏱️ Métronome :</strong> juste le rythme et les anneaux de LED, sans couleurs : quelles lignes de Disco peux-tu enlever ?</li>
+        <li><strong>🎲 Dé :</strong> un clic sur l&rsquo;interrupteur tire 1 à 6 sur les anneaux et l&rsquo;OLED (regarde comment <code>sw_click_action</code> traite les modes Lab).</li>
+      </ul>
+
       <hr>
-      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-hardware.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; firmware ESPHome &amp; démos</a></p>
+      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-modes.html">v5 &mdash; comment marchent les modes démo</a> &middot; <a href="cam-plugin-v5-hardware.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; firmware ESPHome &amp; démos</a></p>
 
 </article>
   </div>
 </div>
 
-<script src="cam-plugin-v5-widgets.js?v=b8d078ac"></script>
+<script src="cam-plugin-v5-widgets.js?v=5b747a01"></script>
 </body>
 </html>

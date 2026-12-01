@@ -75,7 +75,7 @@
           <tr><th>Page web</th><td>Port 80, marche sans internet : conduite, d&eacute;mos, 🧪 Lab, tests, LED, vue 3D de la carte, Drive pad, ❓ Aide</td></tr>
           <tr><th>Vid&eacute;o</th><td>MJPEG sur le port 8080, photo sur 8081</td></tr>
           <tr><th>Fichiers</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> : <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>demo_logic.h</code>, <code>drive.js</code>, <code>tests/</code></td></tr>
-          <tr><th>Fonctionnement</th><td><a href="cam-plugin-v5-hardware.html">Matériel</a> &middot; <a href="cam-plugin-v5-software.html">Logiciel</a></td></tr>
+          <tr><th>Fonctionnement</th><td><a href="cam-plugin-v5-hardware.html">Matériel</a> &middot; <a href="cam-plugin-v5-software.html">Logiciel</a> &middot; <a href="cam-plugin-v5-modes.html">Modes démo</a></td></tr>
           <tr><th>Fichiers KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ fichiers de production)</td></tr>
           <tr><th>Entra&icirc;nement</th><td><a href="bench/cam-plugin-v5.html#fr">Banc d'assemblage</a> (dans le navigateur)</td></tr>
           <tr><th>&Eacute;tat</th><td><span class="status-tag pending">tourne sur la carte ; quelques d&eacute;mos &agrave; essayer sur le robot</span></td></tr>
@@ -300,6 +300,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
 
       <h2 id="demos">D&eacute;mos</h2>
       <p>Choisissez-en une dans <em>Demo mode</em> (ou menu 14). <strong>Stop</strong> arr&ecirc;te toute d&eacute;mo, et <em>Demo mode</em> n'est jamais sauvegard&eacute; : la carte d&eacute;marre toujours immobile. Chaque pas de d&eacute;mo nourrit le chien de garde de la conduite : si une d&eacute;mo se bloque, les moteurs s'arr&ecirc;tent d'eux-m&ecirc;mes (la d&eacute;mo continue : un court blocage ne peut pas finir un programme Tortue ou un test de batterie). Les d&eacute;mos ne sont pas t&eacute;l&eacute;command&eacute;es : une perte de liaison ne les arr&ecirc;te pas. La premi&egrave;re fois, gardez les roues en l'air.</p>
+      <p><strong>Comment chaque démo décide quoi faire</strong>, avec une simulation de chacune : <a href="cam-plugin-v5-modes.html">la page des modes démo</a>.</p>
       <table class="wikitable">
         <tr><th>D&eacute;mo</th><th>Ce qu'elle fait</th><th>Comment</th></tr>
         <tr><td>&#129302; Explorer</td><td>Roule seule, tourne de temps en temps ; un micro-interrupteur touch&eacute; &rarr; recule, tourne, repart</td><td>Machine &agrave; &eacute;tats toutes les 100&nbsp;ms</td></tr>
@@ -408,7 +409,7 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    maison</code></pre>
       <p>Depuis le 30 nov. 2026, chaque carte s'appelle <code>esp32-cam-plugin-xxxxxx.local</code>, pour qu'une salle de robots ne partage pas un seul nom. L'OLED affiche le nom complet. Le mDNS de l'ESP32 rate parfois une question : r&eacute;essayez, ou utilisez l'IP.</p>
 
       <hr>
-      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-hardware.html">v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-software.html">v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome (v4)</a> &middot; <a href="cam-robot-esphome.html">Robot ESP32-CAM v2 &mdash; firmware ESPHome</a> &middot; <a href="cam-robot.html">Robot ESP32-CAM</a></p>
+      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-modes.html">v5 &mdash; comment marchent les modes démo</a> &middot; <a href="cam-plugin-v5-hardware.html">v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-software.html">v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome (v4)</a> &middot; <a href="cam-robot-esphome.html">Robot ESP32-CAM v2 &mdash; firmware ESPHome</a> &middot; <a href="cam-robot.html">Robot ESP32-CAM</a></p>
 
 </article>
   </div>

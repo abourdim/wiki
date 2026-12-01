@@ -75,7 +75,7 @@
           <tr><th>Web page</th><td>Port 80, works without internet: driving, demos, 🧪 Lab, tests, LEDs, 3D view of the board, Drive pad, ❓ Help</td></tr>
           <tr><th>Video</th><td>MJPEG on port 8080, snapshot on 8081</td></tr>
           <tr><th>Files</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>demo_logic.h</code>, <code>drive.js</code>, <code>tests/</code></td></tr>
-          <tr><th>How it works</th><td><a href="cam-plugin-v5-hardware-en.html">Hardware</a> &middot; <a href="cam-plugin-v5-software-en.html">Software</a></td></tr>
+          <tr><th>How it works</th><td><a href="cam-plugin-v5-hardware-en.html">Hardware</a> &middot; <a href="cam-plugin-v5-software-en.html">Software</a> &middot; <a href="cam-plugin-v5-modes-en.html">Modes</a></td></tr>
           <tr><th>KiCad files</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ production files)</td></tr>
           <tr><th>Practice</th><td><a href="bench/cam-plugin-v5.html#en">Assembly bench</a> (in the browser)</td></tr>
           <tr><th>Status</th><td><span class="status-tag pending">runs on the board; some demos still to try on the robot</span></td></tr>
@@ -300,6 +300,7 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
 
       <h2 id="demos">Demos</h2>
       <p>Pick one in <em>Demo mode</em> (or menu 14). <strong>Stop</strong> ends any demo, and <em>Demo mode</em> is never saved: the board always starts still. Every demo step feeds the drive watchdog: if a demo hangs, the motors stop by themselves (the demo itself goes on, so a short stall can't end a Turtle program or a battery test). The demos are not remote controlled, so a lost link does not stop them. Keep the wheels off the desk the first time.</p>
+      <p><strong>How each demo decides what to do</strong>, with a simulation of each one: <a href="cam-plugin-v5-modes-en.html">the demo modes page</a>.</p>
       <table class="wikitable">
         <tr><th>Demo</th><th>What it does</th><th>How it works</th></tr>
         <tr><td>&#129302; Explorer</td><td>Drives alone, turns now and then; a micro switch hit &rarr; back up, turn, go on</td><td>State machine every 100&nbsp;ms</td></tr>
@@ -408,7 +409,7 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <p>Since 30 Nov 2026 each board is <code>esp32-cam-plugin-xxxxxx.local</code>, so a room of robots don&rsquo;t share one name. The OLED shows the full name. mDNS on the ESP32 sometimes misses a question: try again, or use the IP.</p>
 
       <hr>
-      <p class="hatnote">Related articles: <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-software-en.html">v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation (v4)</a> &middot; <a href="cam-robot-esphome-en.html">ESP32-CAM Robot v2 &mdash; ESPHome firmware</a> &middot; <a href="cam-robot-en.html">ESP32-CAM Robot</a></p>
+      <p class="hatnote">Related articles: <a href="cam-plugin-v5-modes-en.html">v5 &mdash; how the demo modes work</a> &middot; <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-software-en.html">v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation (v4)</a> &middot; <a href="cam-robot-esphome-en.html">ESP32-CAM Robot v2 &mdash; ESPHome firmware</a> &middot; <a href="cam-robot-en.html">ESP32-CAM Robot</a></p>
 
 </article>
   </div>

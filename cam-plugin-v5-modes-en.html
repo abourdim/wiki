@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESP32-CAM plugin board v5 &mdash; how the demo modes work - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="Wiki logo"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">The free personal knowledge base</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <a href="cam-plugin-v5-modes.html" class="lang-switch-btn" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-modes-en.html" class="lang-switch-btn active" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-modes-ar.html" class="lang-switch-btn" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5ModesEn"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5ModesEn)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="Search" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="index-en.html">Main page</a></li>
+      <li><a href="#">Recent changes</a></li>
+      <li><a href="#">Random page</a></li>
+    </ul>
+    <h3>Categories</h3>
+    <ul>
+      <li><a href="index-en.html">Networking</a></li>
+      <li><a href="index-en.html">Linux</a></li>
+      <li><a href="index-en.html">Windows</a></li>
+      <li><a href="index-en.html">Electronics</a></li>
+      <li><a href="index-en.html">ESP32</a></li>
+      <li><a href="index-en.html">micro:bit</a></li>
+    </ul>
+    <h3>Tools</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">View the configuration</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">View launch.sh</a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">Article</span>
+      <span>Discussion</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">ESP32-CAM plugin board v5 &mdash; how the demo modes work</h1>
+
+      <div class="infobox">
+        <div class="infobox-title">Demo modes, v5</div>
+        <table>
+          <tr><th>Where</th><td>Web page, 🎮 Demos card, <em>Demo mode</em></td></tr>
+          <tr><th>Code</th><td><code>packages/loops.yaml</code> (one tick every 100&nbsp;ms), <code>demo.h</code> (camera), <code>demo_logic.h</code> (maths, tested on a PC)</td></tr>
+          <tr><th>Sensors</th><td>the camera, the 3 switches on GPIO0</td></tr>
+          <tr><th>Modes</th><td>Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Max power, Line follower</td></tr>
+          <tr><th>See also</th><td><a href="cam-plugin-v5-software-en.html">Software</a> &middot; <a href="cam-plugin-v5-hardware-en.html">Hardware</a> &middot; <a href="cam-plugin-v5-esphome-en.html">Firmware &amp; demos</a></td></tr>
+        </table>
+      </div>
+
+      <p class="hatnote">How does a small robot with one camera and three switches decide what to do? This page opens each demo mode of the <a href="cam-plugin-v5-esphome-en.html">ESP32-CAM plugin board v5</a>: what it senses, how it decides, and what it does. Every simulation below runs the <strong>same rules as the firmware</strong>, with the same numbers. Put the real robot on the floor next to your screen and compare!</p>
+
+      <div class="toc">
+        <div class="toc-title">Contents</div>
+        <ol>
+          <li><a href="#ideas">The big ideas</a></li>
+          <li><a href="#camera">The camera as a sensor</a></li>
+          <li><a href="#explorer">Explorer 🤖</a></li>
+          <li><a href="#moth">Moth 🦋</a></li>
+          <li><a href="#guard">Guard dog 🚨</a></li>
+          <li><a href="#follow">Follow 👋</a></li>
+          <li><a href="#sumo">Sumo 🥊</a></li>
+          <li><a href="#line">Line follower 🛣️</a></li>
+          <li><a href="#turtle">Turtle 🐢</a></li>
+          <li><a href="#maxpower">Max power ⚡</a></li>
+        </ol>
+      </div>
+
+      <h2 id="ideas">The big ideas</h2>
+      <h3>A tick every 100 ms</h3>
+      <p>Ten times a second, the firmware runs one <strong>tick</strong> of the chosen mode. A tick is short: look at the sensors, maybe change what the robot is doing, send a drive command, done. Nothing waits inside a tick, so the web page, the OLED and the LEDs keep working at the same time.</p>
+      <h3>State machines: boxes and arrows</h3>
+      <p>Each mode is a <strong>state machine</strong>. The robot is always in exactly one <em>state</em> (a box: FORWARD, TURN, LOOK&hellip;). Each state says what to do <em>now</em> and when to move to another box (an arrow: &ldquo;after 3 s&rdquo;, &ldquo;bump!&rdquo;, &ldquo;light seen&rdquo;). In the simulations, the current box lights up orange and the arrow flashes when the robot follows it. In the code, the state is just a number, <code>demo_state</code>, and the time it started, <code>demo_t0</code>.</p>
+      <h3>Every move goes through <code>drive(x, y)</code></h3>
+      <p>A mode never touches the motors. It calls <code>drive(x, y)</code>, exactly like the web page&rsquo;s buttons. So the <strong>Speed</strong> slider applies, the <strong>ramp</strong> starts the wheels gently (0 to full in 0.4&nbsp;s), and the <strong>watchdog</strong> stops them if the mode stops sending for more than 1&nbsp;s. Stop ends every mode.</p>
+      <h3>Stand still to look</h3>
+      <p>The camera sees <em>change</em>. While the robot moves, the whole picture changes, so it can&rsquo;t tell a hand from the room going by. That&rsquo;s why the camera modes stop, wait for a picture taken <em>after</em> stopping, decide, move a little, and stop again.</p>
+      <h3>Two pictures in a row</h3>
+      <p>A camera is noisy: a lamp flickers, a shadow passes. One odd picture is often wrong. Guard dog and Follow wait until <strong>two pictures in a row</strong> agree before they act. That small rule removes most false alarms.</p>
+
+      <h2 id="camera">The camera as a sensor</h2>
+      <p>The robot has no light sensor and no distance sensor: the camera does all of it. A background task on the second core decodes each picture into a small grey image (128&nbsp;&times;&nbsp;64) and measures three things:</p>
+      <ul>
+        <li><strong>The bright spot</strong> (Moth): the brightest pixel of each column. If the brightest is not at least 40 above the average, there is no light. Otherwise the columns within 25 of the brightest form the spot: <code>x</code> is its centre (&minus;1 = far left, 1 = far right) and <code>wide</code> how much of the width it covers.</li>
+        <li><strong>The motion grid</strong> (Guard dog, Follow, Sumo): the picture cut into 32&nbsp;&times;&nbsp;16 cells, each the average of 4&nbsp;&times;&nbsp;4 pixels, compared with the previous picture. A cell that changed by more than 18 counts as &ldquo;changed&rdquo;. The share of changed cells is the change %; their centre says where the movement is.</li>
+        <li><strong>The light level</strong> (night light, Peekaboo): read from the camera&rsquo;s own exposure and gain. A dark room needs a long exposure.</li>
+      </ul>
+      <div class="cpw" data-w="m_camera"></div>
+
+      <h2 id="explorer">Explorer 🤖</h2>
+      <p>The simplest mode, and the best to start with. The robot drives straight ahead for 3 to 8&nbsp;s, then turns for 0.25&ndash;0.7&nbsp;s in a random direction, and goes on. One time in four, instead of turning, it gets curious: it stops and <strong>looks around</strong> (left 0.3&nbsp;s, right 0.6&nbsp;s, back left 0.3&nbsp;s, a pause).</p>
+      <div class="cpw" data-w="m_explorer"></div>
+      <ul>
+        <li><strong>A bump</strong> (a micro switch hits something): back up 0.6&nbsp;s, then turn 0.4&ndash;0.9&nbsp;s.</li>
+        <li><strong>Bumped again within 3&nbsp;s:</strong> that side is blocked too, so it turns the <em>other</em> way.</li>
+        <li><strong>3 bumps within 6&nbsp;s:</strong> it must be in a corner. Back up a full second, then turn 1.0&ndash;1.4&nbsp;s: about half a turn.</li>
+      </ul>
+      <p>Explorer remembers the times of its last two bumps (<code>bump1</code>, <code>bump2</code>): that tiny memory is enough to recognise &ldquo;again&rdquo; and &ldquo;a corner&rdquo;.</p>
+
+      <h2 id="moth">Moth 🦋</h2>
+      <p>A moth flies to the light. The robot does the same, one small step at a time. It needs a lamp or a torch in a not-too-bright room.</p>
+      <div class="cpw" data-w="m_moth"></div>
+      <ol>
+        <li><strong>LOOK:</strong> stand still and wait for a picture taken after the stop (about every 150&nbsp;ms).</li>
+        <li>Light off to one side (<code>|x| &gt; 0.15</code>): <strong>TURN</strong> towards it for 80&nbsp;+&nbsp;|x|&nbsp;&times;&nbsp;280&nbsp;ms. Far to the side = a longer turn.</li>
+        <li>Light nearly ahead: <strong>STEP</strong> forward for 0.5&nbsp;s at 70&nbsp;%.</li>
+        <li>No light in the picture: <strong>SEARCH</strong>, turning 450&nbsp;ms towards the side where it was last seen.</li>
+        <li>The light fills more than half the picture, near the middle: <strong>ARRIVED</strong>. A tune, a happy wiggle, a 3&nbsp;s rest, then look again.</li>
+      </ol>
+      <p>Look &rarr; turn a bit &rarr; look &rarr; step &rarr; look: this &ldquo;measure, act a little, measure again&rdquo; loop is how many robots find things.</p>
+
+      <h2 id="guard">Guard dog 🚨</h2>
+      <p>Put the robot on a table facing the door and choose Guard dog. You have 5&nbsp;s to walk away. Then it watches the motion grid, standing still.</p>
+      <div class="cpw" data-w="m_guard"></div>
+      <ul>
+        <li><strong>A small movement</strong> (more than half the <em>Guard threshold</em>, one picture): a warning <strong>growl</strong>, at most every 4&nbsp;s.</li>
+        <li><strong>Two pictures in a row</strong> over the threshold (15&nbsp;% by default): <strong>alarm</strong>. It takes the intruder&rsquo;s photo (the next picture, before it moves, so it isn&rsquo;t blurred), barks or plays the siren (the saved <em>Guard sound</em> select: Bark 🐶, Siren 🚨 or Both), flashes the police lights, lunges forward and back, and shows the photo on the OLED for 5&nbsp;s with &ldquo;CAUGHT YOU!&rdquo;. Then 8&nbsp;s of rest.</li>
+        <li><strong>A lamp that flickers</strong> changes the whole picture for one picture only: the two-pictures rule ignores it. Try it above with &ldquo;1 picture is enough&rdquo; and see the false alarms.</li>
+      </ul>
+      <p>A piezo buzzer can only make notes, not noise. So how does it bark? Each &ldquo;yap&rdquo; is a very fast slide from a high note down to a low one:</p>
+      <div class="cpw" data-w="m_sound"></div>
+
+      <h2 id="follow">Follow 👋</h2>
+      <p>Stand in front of the robot and wave your hand to one side: it turns towards you. Wave straight in front: it comes closer.</p>
+      <div class="cpw" data-w="m_follow"></div>
+      <ol>
+        <li><strong>WATCH:</strong> stand still for 0.7&nbsp;s (the picture settles), then read the motion grid. The centre of the changed cells gives <code>x</code>.</li>
+        <li><code>x</code> says <em>left</em> (&lt;&nbsp;&minus;0.25), <em>ahead</em> or <em>right</em> (&gt;&nbsp;0.25). <strong>Two pictures in a row must agree</strong> on the side.</li>
+        <li>Left or right: <strong>TURN</strong> towards it for 120&nbsp;+&nbsp;|x|&nbsp;&times;&nbsp;300&nbsp;ms. Ahead and strong enough: <strong>STEP</strong> forward 350&nbsp;ms.</li>
+        <li>After moving, the grid is <strong>reset</strong>: the robot&rsquo;s own movement changed the whole picture, so the old picture can&rsquo;t be compared with the new one.</li>
+      </ol>
+
+      <h2 id="sumo">Sumo 🥊</h2>
+      <p>Two robots in a ring (a circle of tape on the floor), each trying to push the other out. &ldquo;SUMO in 3..2..1&rdquo;, then a 60&nbsp;s round. The OLED shows the time left and the number of pushes.</p>
+      <div class="cpw" data-w="m_sumo"></div>
+      <ul>
+        <li><strong>SPIN</strong> on the spot for 0.8&ndash;1.8&nbsp;s, then <strong>LOOK</strong>: stop for 0.7&nbsp;s and watch the motion grid.</li>
+        <li>Something moved: <strong>AIM</strong> (turn by its x) and <strong>CHARGE</strong> for 0.8&ndash;1.2&nbsp;s. Nothing moved: a short dash (0.3&ndash;0.7&nbsp;s), maybe it&rsquo;s still.</li>
+        <li>A micro switch touches the opponent: <strong>PUSH</strong> at full speed (Sumo always runs at 100&nbsp;%) as long as the switch stays pressed, plus 0.8&nbsp;s. Each new contact counts as a push.</li>
+        <li>At the end: &ldquo;SUMO over: N pushes!&rdquo;, the win tune and a victory dance.</li>
+      </ul>
+      <p>Note: the robot cannot see the edge of the ring. In a real match it can push itself out too!</p>
+
+      <h2 id="line">Line follower 🛣️</h2>
+      <p>Stick black tape on a light floor (or white tape on a dark floor, with the <em>white line</em> switch) and the robot follows it. The camera looks at the bottom 12 rows of the picture: that&rsquo;s the floor just ahead.</p>
+      <div class="cpw" data-w="m_line"></div>
+      <ul>
+        <li><strong>Finding the tape</strong> (<code>lab::line_find</code>): in those rows, the dark columns are the tape, if the contrast is at least 40 and the tape is narrower than half the picture (wider = a shadow). <code>x</code> = the middle of the tape, &minus;1 left to 1 right.</li>
+        <li><strong>Steering = 0.8&nbsp;&times;&nbsp;x + 0.5&nbsp;&times;&nbsp;(change of x since the last picture).</strong> The first part (P, proportional) turns towards the tape. The second (D, derivative) brakes the turn when the tape is already coming back to the middle. Without it the robot overshoots and zig-zags. Compare P and PD above: watch the red graph.</li>
+        <li><strong>Slower in bends:</strong> forward speed = 0.45&nbsp;&times;&nbsp;(1&nbsp;&minus;&nbsp;0.5&nbsp;&times;&nbsp;|x|).</li>
+        <li><strong>A gap</strong> shorter than 0.35&nbsp;s: carry on slowly. <strong>Lost:</strong> turn at once towards the side it was last seen on.</li>
+        <li><strong>Laps:</strong> a strip of tape <em>across</em> the track is the finish line. When most of the bottom rows suddenly change together, that&rsquo;s the strip. The first crossing says &ldquo;GO!&rdquo;, each next one &ldquo;Lap N: 12.3&nbsp;s (best 11.9)&rdquo;.</li>
+      </ul>
+
+      <h2 id="turtle">Turtle 🐢</h2>
+      <p>Turtle runs a little program typed on the web page: <code>REPEAT 4 [F30 R90]</code> draws a square. Try the interpreter on the <a href="cam-plugin-v5-software-en.html#cpp">software page</a>. But how does a robot with no wheel sensors know it has gone 30&nbsp;cm? It <strong>doesn&rsquo;t</strong>: it drives for the time that 30&nbsp;cm should take.</p>
+      <div class="cpw" data-w="m_turtle"></div>
+      <ul>
+        <li>Time = distance &divide; <em>Turtle cm per second</em> (or angle &divide; <em>degrees per second</em>). Measure yours: run <code>F100</code> and time it.</li>
+        <li><code>SPEED n</code> makes the moves slower or faster, so they last longer or shorter to cover the same distance.</li>
+        <li>+ half the speed-up time: the wheels need 0.4&nbsp;s to reach full speed, so at 60&nbsp;% they lose about 120&nbsp;ms. Then a 250&nbsp;ms stop between steps.</li>
+        <li>The motors run straight from the battery: with a tired battery the same time goes less far. Measure again when the battery is low!</li>
+      </ul>
+
+      <h2 id="maxpower">Max power ⚡</h2>
+      <p>Not a game: a battery test. Everything is switched on (camera and decoding, all LEDs, the OLED all white, the wheels at the Speed slider changing direction every 5&nbsp;s: forward, left, right, back) until the battery is empty. Lift the robot or put it on a stand!</p>
+      <div class="cpw" data-w="m_maxpower"></div>
+      <p>How can it report the result if the battery is dead? Every minute, the minute counter is saved to flash. At the next power-on, the board reads the <em>reset reason</em>: a power-on means the battery died; a brown-out in the first 5 minutes means the motors pulled the voltage down (not a battery result); anything else (a restart, an update) only interrupted the test. The result shows on the OLED and the web page: &ldquo;Last max-power run&rdquo;.</p>
+
+      <hr>
+      <p class="hatnote">Related articles: <a href="cam-plugin-v5-software-en.html">ESP32-CAM plugin board v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-esphome-en.html">v5 &mdash; ESPHome firmware &amp; demos</a></p>
+
+</article>
+  </div>
+</div>
+
+<script src="cam-plugin-v5-widgets.js?v=5b747a01"></script>
+</body>
+</html>

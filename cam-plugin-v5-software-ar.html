@@ -100,16 +100,35 @@
               <li><a href="#flow-ota">تحديث البرنامج الثابت</a></li>
             </ol>
           </li>
+          <li><a href="#trace">نقرة واحدة، نتتبّعها في الشيفرة الحقيقية</a></li>
           <li><a href="#timing">التوقيت: الحلقات والنواتان</a></li>
           <li><a href="#safety">السلامة: ما الذي يوقف العجلات</a></li>
           <li><a href="#saved">ما يُحفظ بعد إعادة التشغيل</a></li>
+          <li><a href="#memory">أين يُحفظ كل شيء: الفلاش والذاكرة</a></li>
           <li><a href="#build">من YAML إلى لوحة تعمل</a></li>
           <li><a href="#rest">التحكّم باللوحة من سكربت</a></li>
+          <li><a href="#feature">ابنِ ميزتك الخاصة: وضع الديسكو 🪩</a>
+            <ol>
+              <li><a href="#f-plan">0. الخطة: من يملك ماذا؟</a></li>
+              <li><a href="#f-logic">1. المنطق أولًا: demo_logic.h</a></li>
+              <li><a href="#f-test">2. اختبرها على حاسوبك</a></li>
+              <li><a href="#f-state">3. الحالة: packages/state.yaml</a></li>
+              <li><a href="#f-controls">4. عناصر التحكّم: packages/controls.yaml</a></li>
+              <li><a href="#f-scripts">5. البدء والإيقاف: packages/scripts.yaml</a></li>
+              <li><a href="#f-loop">6. الإيقاع: packages/loops.yaml</a></li>
+              <li><a href="#f-page">7. صفحة الشاشة: packages/display.yaml</a></li>
+              <li><a href="#f-help">8. لوحة المساعدة: drive.js</a></li>
+              <li><a href="#f-check">9. افحص، ابنِ، حمّل، جرّب</a></li>
+              <li><a href="#f-pitfalls">المزالق (كلها صادفناها على هذه اللوحة)</a></li>
+              <li><a href="#f-next">دورك</a></li>
+            </ol>
+          </li>
         </ol>
       </div>
 
       <h2 id="esphome">ماذا يفعل ESPHome بملف YAML</h2>
       <div class="cpw" data-w="pipeline"></div>
+
 
       <p>ESPHome مولّد شيفرة. ملف YAML لا يعمل على اللوحة: إنه <em>يصف</em> اللوحة. عند البناء يقرؤه ESPHome ويفحصه ويكتب برنامج C++ كاملًا لـ ESP32، ثم يبنيه PlatformIO في الملف <code>firmware.bin</code>.</p>
       <ul>
@@ -352,7 +371,8 @@ return true;                              // 200 zeros: a switch holds the line 
         <li><strong><code>tone(out, hz)</code>.</strong> يضبط تردد PWM للطنّان ومستواه 50&nbsp;%، ويتذكّره لما بعد اللحن.</li>
       </ul>
 
-            <div class="cpw" data-w="turtle"></div>
+
+      <div class="cpw" data-w="turtle"></div>
       <div class="cpw" data-w="morse"></div>
       <div class="cpw" data-w="dither"></div>
       <div class="cpw" data-w="eyes"></div>
@@ -374,6 +394,7 @@ return true;                              // 200 zeros: a switch holds the line 
 
       <h3 id="flow-forward">زرّ Forward</h3>
       <div class="cpw" data-w="clickflow"></div>
+
 
       
       <ol>
@@ -399,6 +420,7 @@ return true;                              // 200 zeros: a switch holds the line 
       <h3 id="flow-pad">عصا التحكم في Drive pad</h3>
       <div class="cpw" data-w="joystick"></div>
 
+
       <ol>
         <li>تحريك المقبض يعطي x وy بين &minus;100 و100 (مقرّبين إلى مضاعفات 5). والإمالة تفعل الشيء نفسه من زاوية الهاتف.</li>
         <li>كل 160&nbsp;ms يرسل <code>drive.js</code> الطلب <code>POST /number/Drive%20X/set?value=x</code> ومثله لـ Y.</li>
@@ -417,6 +439,7 @@ return true;                              // 200 zeros: a switch holds the line 
 
       <h3 id="flow-led">مصباح واحد من الشريط</h3>
       <div class="cpw" data-w="ledbar"></div>
+
 
       <ol>
         <li>مع <em>LED bar mode</em> على Manual، يرسل المفتاح <em>🟡 Y3 · D7</em> الطلب <code>POST /light/%F0%9F%9F%A1%20Y3%20%C2%B7%20D7/turn_on</code>.</li>
@@ -463,8 +486,14 @@ return true;                              // 200 zeros: a switch holds the line 
         <li>عند الإقلاع يكون <code>ota_done</code> صحيحًا: «Updated» ووقت البناء مدة 5&nbsp;s، ثم يُمحى.</li>
       </ol>
 
+      <h2 id="trace">نقرة واحدة، نتتبّعها في الشيفرة الحقيقية</h2>
+      <p>المخطط أعلاه يُظهر الخطوات الكبرى. أما هذا فيفتح الغطاء: كل خطوة هي <strong>الشيفرة الحقيقية</strong> التي تُنفَّذ، مأخوذة من المتصفح، ومن الشبكة، ومن مصادر C++ في ESPHome نفسه (الإصدار 2026.7.3)، ومن YAML وC++ في هذا المشروع، بل ومن ملف <code>main.cpp</code> الذي ولّده ESPHome لهذه اللوحة. على الجانب تتغيّر المتغيّرات في ذاكرة ESP32 مع كل خطوة؛ وفي الأسفل ما كنت ستراه بالتقاط الشبكة أو بالسجلّ أو بمرسمة الذبذبات.</p>
+      <div class="cpw" data-w="codetrace"></div>
+
       <h2 id="timing">التوقيت: الحلقات والنواتان</h2>
       <div class="cpw" data-w="mainloop"></div>
+      <div class="cpw" data-w="timeline"></div>
+
 
       <ul>
         <li><strong>النواة 1</strong> تشغّل الحلقة الرئيسية لـ ESPHome: ‏<code>loop()</code> لكل مكوّن، وكل فاصل زمني، وكل أتمتة، ومعالجات خادم الويب. شيء واحد في كل مرة.</li>
@@ -475,6 +504,7 @@ return true;                              // 200 zeros: a switch holds the line 
 
       <h2 id="safety">السلامة: ما الذي يوقف العجلات</h2>
       <div class="cpw" data-w="watchdog"></div>
+
 
       <ol>
         <li><strong>عند الإقلاع:</strong> المحرّكان <code>ALWAYS_OFF</code>، ويُشغَّل <code>stop_all</code>، وDemo mode يبدأ دائمًا على Off.</li>
@@ -488,6 +518,11 @@ return true;                              // 200 zeros: a switch holds the line 
 
       <h2 id="saved">ما يُحفظ بعد إعادة التشغيل</h2>
       <p>يحفظ ESPHome القيم في فلاش ESP32 (NVS)، مرة في الدقيقة على الأكثر هنا. المحفوظ: Speed، وDrive timeout، وإعدادات السلحفاة ومورس ونصوصهما، والعتبات، ووضع الشريط وخطوته، وStart in، وEyes mood، ومعظم المفاتيح (<code>RESTORE_DEFAULT_ON/OFF</code>)، وأعلام اختبار البطارية والتحديث. ما لا يُحفظ أبدًا، عن قصد: Demo mode، وLab mode، وDrive X/Y، ومفتاح مورس، والعدسة، والمصباح الأمامي، و<code>speed_override</code>. اللوحة التي تعيد التشغيل لا تبدأ السير وحدها أبدًا، إلا عبر <em>Start in</em>.</p>
+
+      <h2 id="memory">أين يُحفظ كل شيء: الفلاش والذاكرة</h2>
+      <p>لوحدة ESP32-CAM ثلاثة أنواع من الذاكرة. <strong>الفلاش</strong> (4&nbsp;MB) يحفظ البرنامج والإعدادات حين تنقطع الكهرباء. و<strong>RAM</strong> (‏320&nbsp;KB داخل ESP32) تحمل المتغيّرات أثناء العمل. و<strong>PSRAM</strong> (‏4&nbsp;MB، شريحة منفصلة على الوحدة) ذاكرة أبطأ للأشياء الكبيرة: صور الكاميرا. توزيع الفلاش أدناه هو ملف <code>partitions.csv</code> الحقيقي لهذا البناء. المس أيّ كتلة.</p>
+      <div class="cpw" data-w="memmap"></div>
+      <div class="cpw" data-w="ota"></div>
 
       <h2 id="build">من YAML إلى لوحة تعمل</h2>
       <ol>
@@ -509,13 +544,274 @@ curl -X POST -d "" "$B/button/Stop/press"
 curl "$B/sensor/Light%20level"                             # read a value (JSON)
 curl -N "$B/events"                                        # watch every change live</code></pre>
 
+      <h2 id="feature">ابنِ ميزتك الخاصة: وضع الديسكو 🪩</h2>
+      <p>حان دورك لتضيف شيئًا. <strong>وضع الديسكو</strong> مفتاح في صفحة الويب: يدقّ الطنّان إيقاعًا، وتغيّر مصابيح RGB لونها مع كل نبضة، وتضيء حلقتا المصابيح من الوسط إلى الخارج ثم تعودان، وتعرض الشاشة الإيقاع، وإن شئت يهزّ الروبوت عجلاته مع الإيقاع. وشريط تمرير <em>Disco BPM</em> يضبط السرعة. و<em>Stop</em> يوقفه كما يوقف كل شيء.</p>
+      <p>إنه يلمس كل طبقات البرنامج الثابت تقريبًا، لذلك هو خريطة جيدة لطريقة بناء ميزة. كل سطر أدناه فُحص: بعد تطبيقه على نسخة من هذا البرنامج نجحت اختبارات الحاسوب (174 فحصًا) وقبله <code>esphome config</code>.</p>
+      <div class="ambox ambox-notice"><strong>قبل أن تبدأ:</strong> انسخ مجلد <code>firmware/</code> (أو أنشئ فرعًا في git) لتستطيع الرجوع دائمًا. تقدّم بخطوات صغيرة وشغّل الفحص بعد كلٍّ منها.</div>
+
+      <h3 id="f-plan">0. الخطة: من يملك ماذا؟</h3>
+      <p>في اللوحة أشياء مشتركة. على الوضع الجديد أن <em>يستعيرها</em> بأدب ثم يعيدها، وإلا تشاجر وضعان على المصابيح نفسها:</p>
+      <table class="wikitable">
+        <tr><th>الشيء</th><th>كيف يستعيره الوضع</th><th>كيف يعيده</th></tr>
+        <tr><td>مصابيح RGB</td><td><code>leds_take</code> (يطفئ ألوان الحالة، مع العدّ)</td><td><code>leds_give_back</code> (واحد لكل استعارة!)</td></tr>
+        <tr><td>مصابيح الحلقتين الـ16 (يسمّيها البرنامج «LED bar»)</td><td><code>bar_paused = true</code>، ثم اكتب المصابيح الـ16 بنفسك وحدّث <code>bar_mask</code></td><td><code>bar_mask = -1</code> و<code>bar_paused = false</code>: يعيد التحريك رسم الـ16</td></tr>
+        <tr><td>الطنّان</td><td><code>id(buzzer).play("…")</code> أو <code>demo::tone()</code></td><td><code>demo::tone(id(buzzer_out), 0)</code></td></tr>
+        <tr><td>العجلات</td><td>عبر سكربت <code>drive</code> فقط، حتى يبقى Speed والتدرّج وكلب الحراسة وStop تعمل</td><td><code>drive(0, 0)</code>، أو ببساطة توقّف عن الإرسال</td></tr>
+        <tr><td>الشاشة</td><td>صفحة تختارها حلقة المالك كل 160&nbsp;ms في <code>loops.yaml</code></td><td>تختار الحلقة صفحة أخرى حين تتوقف</td></tr>
+      </table>
+      <p>وقاعدة واحدة: <strong>يجب أن ينهيه Stop (<code>stop_all</code>)</strong>. الخريطة أدناه تُظهر الملفات التي تتغيّر. المس أحدها.</p>
+      <div class="cpw" data-w="filemap"></div>
+
+      <h3 id="f-logic">1. المنطق أولًا: <code>demo_logic.h</code></h3>
+      <p>ابدأ بالجزء الذي لا يحتاج إلى ESP32: الحساب. كم تدوم النبضة بسرعة 120 BPM؟ أيّ المصابيح تضيء في النبضة رقم 5؟ وأيّ لون؟ هذه تذهب إلى <code>demo_logic.h</code> داخل <code>namespace demo</code>، بعد أدوات المختبر مباشرة. لا ترويسة ESP32 ولا <code>id()</code>: أرقام تدخل وأرقام تخرج. هذا ما يجعلها قابلة للاختبار على حاسوب.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 demo_logic.h · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف بعد <code>}  // namespace lab</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#90a4ae">}  // namespace lab</span>
+// ---- Disco mode: the beat, the LED bar and the colours (tested on a PC)
+namespace disco {
+// One beat in ms for a tempo in beats per minute (kept within 40 .. 240 BPM)
+inline uint32_t beat_ms(float bpm) {
+  bpm = std::max(40.0f, std::min(240.0f, bpm));
+  return (uint32_t) (60000.0f / bpm);
+}
+// LED bar for beat n: grows from the middle out, then shrinks back (16 bits)
+inline uint16_t bar(uint32_t n) {
+  const int p = n % 14, w = p &lt; 8 ? p : 14 - p;   // 0 1 2 .. 7 6 5 .. 1
+  uint16_t m = 0;
+  for (int k = 0; k &lt;= w; k++) m |= (1u &lt;&lt; (7 - k)) | (1u &lt;&lt; (8 + k));
+  return m;
+}
+// Colour of beat n: a 6-colour wheel (r, g, b from 0 to 1)
+inline void color(uint32_t n, float &amp;r, float &amp;g, float &amp;b) {
+  static const float c[6][3] = {{1, 0, 0}, {1, 0.5f, 0}, {1, 1, 0}, {0, 1, 0}, {0, 0.4f, 1}, {0.7f, 0, 1}};
+  r = c[n % 6][0]; g = c[n % 6][1]; b = c[n % 6][2];
+}
+}  // namespace disco</code></pre>
+      <p><code>bar()</code> تعمل كالمرآة: يضيء البتّ 7 (آخر مصباح أصفر) والبتّ 8 (أول أخضر) أولًا، وتضيف كل نبضة مصباحًا آخر في كل حلقة حتى الـ16 كلها، ثم تعود.</p>
+
+      <h3 id="f-test">2. اختبرها على حاسوبك</h3>
+      <p>أضف دالة اختبار إلى <code>tests/test_demo_logic.cpp</code> واستدعها من <code>main()</code>. كل <code>CHECK</code> حقيقة أنت متأكّد منها:</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 tests/test_demo_logic.cpp · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف قبل <code>int main() {</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>static void test_disco() {
+  namespace d = demo::disco;
+  CHECK(d::beat_ms(120) == 500);            // 120 BPM = 2 beats a second
+  CHECK(d::beat_ms(10) == 1500);            // too slow: kept at 40 BPM
+  CHECK(d::beat_ms(1000) == 250);           // too fast: kept at 240 BPM
+  CHECK(d::bar(0) == 0x0180);               // the two middle LEDs
+  CHECK(d::bar(7) == 0xFFFF);               // all 16 at the top of the bounce
+  CHECK(d::bar(8) == d::bar(6));            // then back down
+  CHECK(d::bar(14) == d::bar(0));           // and round again
+  float r, g, b;
+  d::color(6, r, g, b);
+  CHECK(r == 1 &amp;&amp; g == 0 &amp;&amp; b == 0);        // the wheel repeats every 6 beats
+}
+<span style="color:#90a4ae">int main() {</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 tests/test_demo_logic.cpp · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف قبل <code>std::printf(&quot;%s: %d checks</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  test_disco();
+<span style="color:#90a4ae">std::printf(&quot;%s: %d checks</span></code></pre>
+      <pre dir="ltr"><code>./launch.sh pctest
+PASS: 174 checks, 0 failed</code></pre>
+      <p>اكسرها عمدًا (غيّر <code>14</code> إلى <code>13</code> في <code>bar()</code>) وأعد التشغيل: يخبرك الاختبار بالسطر الخطأ في ثانية واحدة، بدل ثلاث دقائق من البناء وروبوت يبدو غريبًا فحسب.</p>
+
+      <h3 id="f-state">3. الحالة: <code>packages/state.yaml</code></h3>
+      <p>ثلاثة متغيّرات عامة في آخر الملف: هل الديسكو يعمل، وكم نبضة مرّت، ومتى النبضة التالية. لا شيء منها يُحفظ (بلا <code>restore_value</code>): بعد إعادة التشغيل تكون اللوحة هادئة.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/state.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف في آخر الملف</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  - id: disco_on           # Disco mode is running (it holds the RGB LEDs and the LED bar)
+    type: bool
+    initial_value: &quot;false&quot;
+  - id: disco_beat         # beats since Disco mode started
+    type: uint32_t
+    initial_value: &quot;0&quot;
+  - id: disco_next         # millis() of the next beat
+    type: uint32_t
+    initial_value: &quot;0&quot;</code></pre>
+
+      <h3 id="f-controls">4. عناصر التحكّم: <code>packages/controls.yaml</code></h3>
+      <p>مفتاحان في قائمة <code>switch:</code> (قبل مفتاح المصدّ) وشريط تمرير في آخر قائمة <code>number:</code>. يضعها <code>sorting_group_id: g_demo</code> في بطاقة 🎮 Demos، ويحدّد <code>sorting_weight</code> ترتيبها داخلها (من 1 إلى 7 محجوزة). و<code>restore_mode: ALWAYS_OFF</code>: لا يبدأ الديسكو وحده أبدًا بعد إعادة التشغيل.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/controls.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف قبل <code># Micro switches as bumpers</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  # Disco mode: a beat on the buzzer, colours on the RGB LEDs, the LED bar
+  # bouncing. Never saved: the board always starts quiet.
+  - platform: template
+    id: disco_sw
+    name: &quot;Disco mode 🪩&quot;
+    web_server: { sorting_group_id: g_demo, sorting_weight: 8 }
+    icon: mdi:disco-ball
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    turn_on_action:
+      - script.execute: disco_start
+    turn_off_action:
+      - script.execute: disco_stop
+  - platform: template
+    id: disco_wiggle
+    name: &quot;Disco: wiggle the wheels&quot;
+    web_server: { sorting_group_id: g_demo, sorting_weight: 10 }
+    icon: mdi:human-handsup
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+<span style="color:#90a4ae"># Micro switches as bumpers</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/controls.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف قبل <code>select:</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  - platform: template
+    id: disco_bpm
+    name: &quot;Disco BPM&quot;
+    web_server: { sorting_group_id: g_demo, sorting_weight: 9 }
+    icon: mdi:metronome
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 60
+    max_value: 180
+    step: 5
+    initial_value: 120
+<span style="color:#90a4ae">select:</span></code></pre>
+
+      <h3 id="f-scripts">5. البدء والإيقاف: <code>packages/scripts.yaml</code></h3>
+      <p>سكربتان في آخر الملف. ‏<code>disco_start</code> يطفئ المختبر (يستعمل المصابيح نفسها)، ويوقف تحريك الحلقتين مؤقتًا، ويستعير مصابيح RGB. و<code>disco_stop</code> يعيد بالضبط ما أُخذ. كلاهما يبدأ بحارس (<code>if (id(disco_on)) return;</code>) فلا ضرر إن استُدعيا مرتين.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/scripts.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف في آخر الملف</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  # ------------------------------------------------------------ Disco mode
+  - id: disco_start
+    mode: single
+    then:
+      - lambda: |-
+          if (id(disco_on)) return;
+          if (id(lab_mode) != demo::LAB_OFF) {       // the Lab uses the same LEDs: one at a time
+            auto c = id(lab_sel).make_call(); c.set_option(&quot;Off&quot;); c.perform();
+          }
+          id(disco_on) = true;
+          id(disco_beat) = 0;
+          id(disco_next) = millis();
+          id(bar_paused) = true;                     // the LED bar animation waits: Disco draws the bar
+          id(leds_take).execute();                   // borrow the RGB LEDs (given back in disco_stop)
+          id(test_msg) = &quot;Disco!&quot;;
+  - id: disco_stop
+    then:
+      - lambda: |-
+          if (!id(disco_on)) return;
+          id(disco_on) = false;
+          demo::tone(id(buzzer_out), 0);
+          id(bar_mask) = -1;                         // the LED bar animation rewrites all 16 LEDs
+          id(bar_paused) = false;
+          id(leds_give_back).execute();
+          if (id(disco_wiggle).state) id(drive).execute(0.0f, 0.0f);
+          id(test_msg) = &quot;Ready&quot;;</code></pre>
+      <p>ثم علّم <code>stop_all</code> به، بسطر واحد في كتلة lambda الخاصة به. ‏<code>turn_off()</code> على المفتاح يشغّل <code>turn_off_action</code>، فيعمل <code>disco_stop</code> وتُظهر صفحة الويب المفتاح مطفأً:</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/scripts.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">عدّل</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">-           id(drive_x) = 0; id(drive_y) = 0;</span>
+<span style="color:#2e7d32">+           if (id(disco_on)) id(disco_sw).turn_off();       // Stop ends Disco mode too (runs disco_stop)</span>
+<span style="color:#2e7d32">+           id(drive_x) = 0; id(drive_y) = 0;</span></code></pre>
+
+      <h3 id="f-loop">6. الإيقاع: <code>packages/loops.yaml</code></h3>
+      <p>فاصل زمني جديد كل 20&nbsp;ms (قبل عدّاد Max power). في معظم الوقت ينظر إلى الساعة ويعود. وعند النبضة يعزف نقرة، ويضبط اللون، ويحدّث مصابيح الحلقتين (التي تتغيّر فقط: كلّ منها كتابة I&sup2;C)، ويعيد رسم صفحة الشاشة.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف قبل <code># Max power test: count minutes</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>  # Disco mode: one beat every 60000 / BPM ms (demo::disco in demo_logic.h)
+  - interval: 20ms
+    then:
+      - lambda: |-
+          if (!id(disco_on)) return;
+          const uint32_t now = millis();
+          // wheels: wiggle on the beat, resent every 20 ms so the drive watchdog
+          // (&quot;Drive timeout&quot;) never stops them while Disco runs, and Stop still does
+          if (id(disco_wiggle).state)
+            id(drive).execute(id(disco_beat) % 2 ? 0.6f : -0.6f, 0.0f);
+          if ((int32_t) (now - id(disco_next)) &lt; 0) return;
+          const uint32_t n = id(disco_beat)++;
+          id(disco_next) = now + demo::disco::beat_ms(id(disco_bpm).state);
+          // sound: a short tick, a higher one on the first beat of every 4
+          id(buzzer).play(n % 4 == 0 ? &quot;d1:d=32,o=7,b=200:c&quot; : &quot;d2:d=32,o=6,b=200:c&quot;);
+          // colour
+          float r, g, b;
+          demo::disco::color(n, r, g, b);
+          auto c = id(rgb_chain).turn_on();
+          c.set_effect(&quot;None&quot;); c.set_rgb(r, g, b); c.set_brightness(0.8); c.set_transition_length(0);
+          c.perform();
+          // LED bar: write only the LEDs that change (one I2C write each)
+          const uint32_t m = demo::disco::bar(n);
+          const uint32_t ch = id(bar_mask) &lt; 0 ? 0xFFFF : (m ^ (uint32_t) id(bar_mask));
+          for (int i = 0; i &lt; 16; i++) {
+            if (!(ch &amp; (1u &lt;&lt; i))) continue;
+            auto *l = i &lt; 8 ? id(bar_y)[i] : id(bar_g)[i - 8];
+            auto lc = (m &amp; (1u &lt;&lt; i)) ? l-&gt;turn_on() : l-&gt;turn_off();
+            lc.perform();
+          }
+          id(bar_mask) = (int) m;
+          if (id(oled).get_active_page() == id(page_disco)) id(oled).update();
+<span style="color:#90a4ae"># Max power test: count minutes</span></code></pre>
+      <p>لماذا <code>(int32_t) (now - id(disco_next)) &lt; 0</code> وليس <code>now &lt; disco_next</code>؟ لأن <code>millis()</code> تعود إلى 0 بعد 49 يومًا، والطرح يبقى صحيحًا عبر هذه القفزة.</p>
+      <p>لماذا نعيد إرسال <code>drive</code> كل 20&nbsp;ms أثناء الهزّ؟ لأن كلب الحراسة يوقف العجلات إذا لم يصل أمر مدة <em>Drive timeout</em> (ثانية). وبسرعة 60 BPM تدوم النبضة ثانية بالضبط: أمر واحد لكل نبضة سيُقطع من حين لآخر.</p>
+      <p>ثلاثة تغييرات صغيرة في الملف نفسه تُعرّف باقي البرنامج بالديسكو:</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">عدّل</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">-           else if (id(lab_mode) != demo::LAB_OFF) want = id(page_lab);</span>
+<span style="color:#2e7d32">+           else if (id(disco_on)) want = id(page_disco);</span>
+<span style="color:#2e7d32">+           else if (id(lab_mode) != demo::LAB_OFF) want = id(page_lab);</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">عدّل</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">- p == id(page_ota) || p == id(page_lab)) continue;</span>
+<span style="color:#2e7d32">+ p == id(page_ota) || p == id(page_lab) || p == id(page_disco)) continue;</span></code></pre>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/loops.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">عدّل</span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#c62828">- demo::morse::sending_index &gt;= 0 || id(lab_leds)) return;</span>
+<span style="color:#2e7d32">+ demo::morse::sending_index &gt;= 0 || id(lab_leds) || id(disco_on)) return;</span></code></pre>
+      <ul>
+        <li><strong>مالك الشاشة:</strong> أثناء الديسكو تفوز صفحته (بعد Max power ومورس، وقبل المختبر).</li>
+        <li><strong>تدوير الصفحات:</strong> كل صفحة في <code>display.yaml</code> تدخل في التدوير كل 4&nbsp;s ما لم تُستثنَ هنا. انسَ هذا السطر وستظهر صفحة الديسكو كل بضع ثوانٍ والديسكو مطفأ.</li>
+        <li><strong>ضوء الليل:</strong> كان سيأخذ مصابيح RGB في الظلام، وسط الحفلة.</li>
+      </ul>
+
+      <h3 id="f-page">7. صفحة الشاشة: <code>packages/display.yaml</code></h3>
+      <p>قبل <code>page_health</code>. ‏<code>it</code> هي الشاشة: <code>print</code> و<code>printf</code> و<code>circle</code> و<code>filled_circle</code>&hellip; الشاشة 0.91&Prime; ارتفاعها 32 بكسل فقط، ومن هنا اختبار <code>get_height()</code>.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 packages/display.yaml · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف قبل <code>- id: page_health</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code>      - id: page_disco
+        lambda: |-
+          const uint32_t n = id(disco_beat);
+          it.print(64, 0, id(f12), TextAlign::TOP_CENTER, &quot;DISCO&quot;);
+          it.printf(64, 16, id(f12), TextAlign::TOP_CENTER, &quot;%d BPM&quot;, (int) id(disco_bpm).state);
+          if (it.get_height() &gt; 32)
+            for (int i = 0; i &lt; 4; i++) {            // 4 dots: where we are in the bar of 4
+              if (i == (int) ((n + 3) % 4)) it.filled_circle(34 + i * 20, 48, 6);
+              else it.circle(34 + i * 20, 48, 6);
+            }
+<span style="color:#90a4ae">- id: page_health</span></code></pre>
+
+      <h3 id="f-help">8. لوحة المساعدة: <code>drive.js</code></h3>
+      <p>ثلاثة أسطر في قائمة <code>HELP</code>، في مجموعة 🎮 Demos، بعد <em>Photos taken</em>. يجب أن يكون النص الأول الاسم الدقيق للكيان، حتى يجده بحث اللوحة.</p>
+<div dir="ltr" style="background:#263238;color:#ffcc80;font:600 12.5px ui-monospace,monospace;padding:6px 10px;border-radius:8px 8px 0 0;margin-top:10px;text-align:left">📄 drive.js · <span style="color:#b0bec5;font-weight:400" dir="auto">أضف بعد <code>[&quot;Photos taken&quot;, &quot;How many photos the booth took.&quot;],</code></span></div>
+<pre dir="ltr" style="margin-top:0;border-radius:0 0 8px 8px;text-align:left"><code><span style="color:#90a4ae">[&quot;Photos taken&quot;, &quot;How many photos the booth took.&quot;],</span>
+      [&quot;Disco mode 🪩&quot;, &quot;A party: a beat on the buzzer, colours on the RGB LEDs, the LED rings bouncing. Stop ends it.&quot;],
+      [&quot;Disco BPM&quot;, &quot;Disco speed in beats per minute (60–180). 120 = two beats a second.&quot;],
+      [&quot;Disco: wiggle the wheels&quot;, &quot;In Disco mode the robot also dances left and right on the beat. Off by default.&quot;],</code></pre>
+
+      <h3 id="f-check">9. افحص، ابنِ، حمّل، جرّب</h3>
+      <pre dir="ltr"><code>./launch.sh pctest     # the maths: PASS: 174 checks
+./launch.sh config     # the YAML: every id, option and indent
+./launch.sh compile    # the C++ inside the lambdas (≈ 3 min the first time)
+./launch.sh ota        # over Wi-Fi (or: ./launch.sh flash, over USB)
+./launch.sh logs       # watch it run</code></pre>
+      <p>كل خطوة تلتقط أخطاء مختلفة: ‏<code>pctest</code> المنطق، و<code>config</code> معرّفًا مكتوبًا خطأً أو إزاحة خاطئة، و<code>compile</code> خطأ C++ داخل lambda (يشير الخطأ إلى سطرك في YAML بفضل <code>#line</code>). ثم جرّب على الروبوت مع القائمة أدناه. إنها تتذكّر علاماتك في هذا المتصفح.</p>
+      <div class="cpw" data-w="checklist"></div>
+
+      <h3 id="f-pitfalls">المزالق (كلها صادفناها على هذه اللوحة)</h3>
+      <ul>
+        <li><strong>استعارة مصابيح غير متوازنة:</strong> كل <code>leds_take</code> يحتاج إلى <code>leds_give_back</code> واحد بالضبط، حتى حين يقاطعك Stop. وإلا فلن تعود ألوان الحالة أبدًا.</li>
+        <li><strong>التحكّم بالمحرّكات مباشرة:</strong> لا تستدعِ <code>id(motor_a).turn_on()</code> من وضع أبدًا. مرّ عبر <code>drive</code>، وإلا ألغته حلقة القيادة بعد 40&nbsp;ms، ولم يعد كلب الحراسة ولا Stop يحميانك.</li>
+        <li><strong>lambda بطيئة:</strong> أيّ شيء يتجاوز بضعة أجزاء من الألف من الثانية يجمّد الصفحة والشاشة والعجلات. لا <code>delay()</code> داخل lambda: استعمل سكربتًا فيه <code>- delay:</code>، أو فاصلًا زمنيًا ينظر إلى الساعة مثل حلقة الإيقاع.</li>
+        <li><strong><code>id(x)</code> مؤشّر أصلًا:</strong> اكتب <code>id(qr)</code> وليس <code>&amp;id(qr)</code>.</li>
+        <li><strong>معامل سكربت اسمه <code>on</code></strong> يقرؤه YAML على أنه <code>true</code>. سمّه <code>all_on</code>.</li>
+        <li><strong>اللحن يقطع النغمة:</strong> ‏<code>rtttl.play</code> يطفئ الطنّان في آخره. و<code>demo::tone</code> يتذكّر النغمة ويعيدها.</li>
+        <li><strong>الحفظ المتكرّر:</strong> ‏<code>restore_value: true</code> على قيمة تتغيّر كل ثانية يُبلي الفلاش. الإعدادات نعم، والعدّادات لا.</li>
+        <li><strong>الرموز التعبيرية في الأسماء:</strong> تعمل في الصفحة، لكن في عنوان REST يجب ترميزها: <code>/switch/Disco%20mode%20%F0%9F%AA%A9/turn_on</code>.</li>
+      </ul>
+
+      <h3 id="f-next">دورك</h3>
+      <ul>
+        <li><strong>🚓 مطاردة الشرطة:</strong> مثل الديسكو، لكن بالأحمر والأزرق وصفّارة بنغمتين عبر <code>demo::tone</code>. ما الأشياء التي يجب أن يستعيرها؟</li>
+        <li><strong>⏱️ ميترونوم:</strong> الإيقاع والحلقتان فقط، بلا ألوان: أيّ أسطر من الديسكو تستطيع حذفها؟</li>
+        <li><strong>🎲 نرد:</strong> نقرة على المفتاح ترمي رقمًا من 1 إلى 6 على الحلقتين والشاشة (انظر كيف يعالج <code>sw_click_action</code> أوضاع المختبر).</li>
+      </ul>
+
       <hr>
-      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-hardware-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; برنامج ESPHome وعروض توضيحية</a></p>
+      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-modes-ar.html">v5 &mdash; كيف تعمل أوضاع العرض</a> &middot; <a href="cam-plugin-v5-hardware-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; برنامج ESPHome وعروض توضيحية</a></p>
 
 </article>
   </div>
 </div>
 
-<script src="cam-plugin-v5-widgets.js?v=b8d078ac"></script>
+<script src="cam-plugin-v5-widgets.js?v=5b747a01"></script>
 </body>
 </html>

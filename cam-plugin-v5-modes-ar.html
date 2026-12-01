@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة توسعة ESP32-CAM v5 &mdash; كيف تعمل أوضاع العرض - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="شعار الويكي"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">قاعدة المعرفة الشخصية والمجانية</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة">
+        <a href="cam-plugin-v5-modes.html" class="lang-switch-btn" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-modes-en.html" class="lang-switch-btn" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-modes-ar.html" class="lang-switch-btn active" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5ModesAr"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5ModesAr)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="بحث" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>التصفح</h3>
+    <ul>
+      <li><a href="index-ar.html">الصفحة الرئيسية</a></li>
+      <li><a href="#">أحدث التغييرات</a></li>
+      <li><a href="#">صفحة عشوائية</a></li>
+    </ul>
+    <h3>التصنيفات</h3>
+    <ul>
+      <li><a href="index-ar.html">شبكات</a></li>
+      <li><a href="index-ar.html">Linux</a></li>
+      <li><a href="index-ar.html">Windows</a></li>
+      <li><a href="index-ar.html">إلكترونيات</a></li>
+      <li><a href="index-ar.html">ESP32</a></li>
+      <li><a href="index-ar.html">micro:bit</a></li>
+    </ul>
+    <h3>أدوات</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">عرض الإعدادات</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">عرض <bdi dir="ltr">launch.sh</bdi></a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">المقال</span>
+      <span>نقاش</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">لوحة توسعة ESP32-CAM v5 &mdash; كيف تعمل أوضاع العرض</h1>
+
+      <div class="infobox">
+        <div class="infobox-title">أوضاع العرض، v5</div>
+        <table>
+          <tr><th>أين</th><td>صفحة الويب، بطاقة 🎮 Demos، ‏<em>Demo mode</em></td></tr>
+          <tr><th>الشيفرة</th><td><code>packages/loops.yaml</code> (خطوة كل 100&nbsp;ms)، <code>demo.h</code> (الكاميرا)، <code>demo_logic.h</code> (الحساب، مختبَر على حاسوب)</td></tr>
+          <tr><th>الحسّاسات</th><td>الكاميرا، والمفاتيح الثلاثة على GPIO0</td></tr>
+          <tr><th>الأوضاع</th><td>المستكشف، الفراشة، كلب الحراسة، التتبّع، السلحفاة، السومو، Max power، متتبّع الخط</td></tr>
+          <tr><th>انظر أيضًا</th><td><a href="cam-plugin-v5-software-ar.html">البرنامج</a> &middot; <a href="cam-plugin-v5-hardware-ar.html">العتاد</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">البرنامج الثابت والعروض</a></td></tr>
+        </table>
+      </div>
+
+      <p class="hatnote">كيف يقرّر روبوت صغير بكاميرا واحدة وثلاثة مفاتيح ماذا يفعل؟ تفتح هذه الصفحة كل وضع عرض في <a href="cam-plugin-v5-esphome-ar.html">لوحة توسعة ESP32-CAM v5</a>: ماذا يحسّ، وكيف يقرّر، وماذا يفعل. كل محاكاة أدناه تتبع <strong>القواعد نفسها التي في البرنامج الثابت</strong>، بالأرقام نفسها. ضع الروبوت الحقيقي على الأرض بجانب شاشتك وقارن!</p>
+
+      <div class="toc">
+        <div class="toc-title">المحتويات</div>
+        <ol>
+          <li><a href="#ideas">الأفكار الكبرى</a></li>
+          <li><a href="#camera">الكاميرا كحسّاس</a></li>
+          <li><a href="#explorer">المستكشف 🤖</a></li>
+          <li><a href="#moth">الفراشة 🦋</a></li>
+          <li><a href="#guard">كلب الحراسة 🚨</a></li>
+          <li><a href="#follow">التتبّع 👋</a></li>
+          <li><a href="#sumo">السومو 🥊</a></li>
+          <li><a href="#line">متتبّع الخط 🛣️</a></li>
+          <li><a href="#turtle">السلحفاة 🐢</a></li>
+          <li><a href="#maxpower">Max power ⚡</a></li>
+        </ol>
+      </div>
+
+      <h2 id="ideas">الأفكار الكبرى</h2>
+      <h3>خطوة كل 100 ms</h3>
+      <p>عشر مرات في الثانية ينفّذ البرنامج <strong>خطوة</strong> من الوضع المختار. الخطوة قصيرة: ينظر إلى الحسّاسات، وربما يغيّر ما يفعله الروبوت، ويرسل أمر قيادة، وانتهى. لا شيء ينتظر داخل الخطوة، فتبقى صفحة الويب والشاشة والمصابيح تعمل في الوقت نفسه.</p>
+      <h3>آلات الحالات: صناديق وأسهم</h3>
+      <p>كل وضع هو <strong>آلة حالات</strong>. الروبوت دائمًا في <em>حالة</em> واحدة بالضبط (صندوق: إلى الأمام، يدور، ينظر&hellip;). كل حالة تقول ماذا نفعل <em>الآن</em> ومتى ننتقل إلى صندوق آخر (سهم: «بعد 3 ثوانٍ»، «اصطدام!»، «رأى الضوء»). في المحاكاة يضيء الصندوق الحالي بالبرتقالي ويومض السهم حين يتبعه الروبوت. وفي الشيفرة ليست الحالة إلا رقمًا، <code>demo_state</code>، ووقت بدايتها، <code>demo_t0</code>.</p>
+      <h3>كل حركة تمرّ عبر <code>drive(x, y)</code></h3>
+      <p>الوضع لا يلمس المحرّكين أبدًا. إنه يستدعي <code>drive(x, y)</code>، تمامًا مثل أزرار صفحة الويب. لذلك يُطبَّق شريط <strong>Speed</strong>، ويبدأ <strong>التدرّج</strong> العجلات بلطف (من 0 إلى الأقصى في 0.4&nbsp;s)، ويوقفها <strong>كلب الحراسة</strong> إذا توقّف الوضع عن الإرسال أكثر من ثانية. وStop ينهي كل الأوضاع.</p>
+      <h3>يقف لينظر</h3>
+      <p>الكاميرا ترى <em>التغيّر</em>. حين يتحرّك الروبوت تتغيّر الصورة كلها، فلا يستطيع التمييز بين يد والغرفة التي تمرّ. لهذا تقف أوضاع الكاميرا، وتنتظر صورة التُقطت <em>بعد</em> التوقّف، وتقرّر، وتتحرّك قليلًا، ثم تقف من جديد.</p>
+      <h3>صورتان متتاليتان</h3>
+      <p>في الكاميرا ضجيج: مصباح يومض، ظلّ يمرّ. صورة غريبة واحدة تخطئ كثيرًا. لذلك ينتظر كلب الحراسة والتتبّع أن <strong>تتّفق صورتان متتاليتان</strong> قبل أن يتصرّفا. هذه القاعدة الصغيرة تزيل معظم الإنذارات الكاذبة.</p>
+
+      <h2 id="camera">الكاميرا كحسّاس</h2>
+      <p>ليس للروبوت حسّاس ضوء ولا حسّاس مسافة: الكاميرا تفعل كل شيء. مهمة في الخلفية، على النواة الثانية، تفكّ كل صورة إلى صورة رمادية صغيرة (128&nbsp;&times;&nbsp;64) وتقيس ثلاثة أشياء:</p>
+      <ul>
+        <li><strong>البقعة المضيئة</strong> (الفراشة): أسطع بكسل في كل عمود. إذا لم يزد الأسطع على المتوسط بـ40 على الأقل فلا ضوء. وإلا فالأعمدة القريبة من الأسطع (أقل من 25) تشكّل البقعة: <code>x</code> مركزها (&minus;1 = أقصى اليسار، 1 = أقصى اليمين) و<code>wide</code> الجزء الذي تغطّيه من العرض.</li>
+        <li><strong>شبكة الحركة</strong> (كلب الحراسة، التتبّع، السومو): الصورة مقسّمة إلى 32&nbsp;&times;&nbsp;16 خانة، كلّ منها متوسط 4&nbsp;&times;&nbsp;4 بكسل، تُقارن بالصورة السابقة. الخانة التي تغيّرت بأكثر من 18 تُحسب «متغيّرة». نسبة الخانات المتغيّرة هي نسبة التغيّر، ومركزها يقول أين الحركة.</li>
+        <li><strong>مستوى الضوء</strong> (ضوء الليل، الغمّيضة): يُقرأ من زمن التعريض والكسب في الكاميرا نفسها. الغرفة المظلمة تحتاج تعريضًا طويلًا.</li>
+      </ul>
+      <div class="cpw" data-w="m_camera"></div>
+
+      <h2 id="explorer">المستكشف 🤖</h2>
+      <p>أبسط الأوضاع وأفضلها للبداية. يسير الروبوت مستقيمًا 3 إلى 8 ثوانٍ، ثم يدور 0.25&ndash;0.7&nbsp;s في اتجاه عشوائي، ويتابع. ومرة من كل أربع، بدل أن يدور، يصير فضوليًا: يقف و<strong>يتلفّت</strong> (يسارًا 0.3&nbsp;s، يمينًا 0.6&nbsp;s، يسارًا 0.3&nbsp;s، ثم توقّف قصير).</p>
+      <div class="cpw" data-w="m_explorer"></div>
+      <ul>
+        <li><strong>اصطدام</strong> (مفتاح صغير يلمس شيئًا): يتراجع 0.6&nbsp;s ثم يدور 0.4&ndash;0.9&nbsp;s.</li>
+        <li><strong>اصطدام آخر خلال 3 ثوانٍ:</strong> هذه الجهة مسدودة أيضًا، فيدور إلى الجهة <em>الأخرى</em>.</li>
+        <li><strong>3 اصطدامات خلال 6 ثوانٍ:</strong> لا بدّ أنه في زاوية. يتراجع ثانية كاملة ثم يدور 1.0&ndash;1.4&nbsp;s: نحو نصف دورة.</li>
+      </ul>
+      <p>يتذكّر المستكشف وقت آخر اصطدامين (<code>bump1</code>، <code>bump2</code>): هذه الذاكرة الصغيرة تكفي ليعرف «مرة أخرى» و«زاوية».</p>
+
+      <h2 id="moth">الفراشة 🦋</h2>
+      <p>الفراشة تطير نحو الضوء. والروبوت يفعل الشيء نفسه خطوةً صغيرة بعد أخرى. يحتاج إلى مصباح أو مصباح يدوي في غرفة غير شديدة الإضاءة.</p>
+      <div class="cpw" data-w="m_moth"></div>
+      <ol>
+        <li><strong>ينظر:</strong> يقف وينتظر صورة التُقطت بعد التوقّف (نحو كل 150&nbsp;ms).</li>
+        <li>الضوء على جانب (<code>|x| &gt; 0.15</code>): <strong>يدور</strong> نحوه مدة 80&nbsp;+&nbsp;|x|&nbsp;&times;&nbsp;280&nbsp;ms. كلما ابتعد إلى الجانب طال الدوران.</li>
+        <li>الضوء أمامه تقريبًا: <strong>يتقدّم</strong> 0.5&nbsp;s بسرعة 70&nbsp;%.</li>
+        <li>لا ضوء في الصورة: <strong>يبحث</strong>، فيدور 450&nbsp;ms نحو الجهة التي رآه فيها آخر مرة.</li>
+        <li>الضوء يملأ أكثر من نصف الصورة قرب الوسط: <strong>وصل</strong>. لحن ورقصة صغيرة وراحة 3 ثوانٍ، ثم ينظر من جديد.</li>
+      </ol>
+      <p>ينظر &larr; يدور قليلًا &larr; ينظر &larr; يتقدّم &larr; ينظر: حلقة «قِس، تصرّف قليلًا، قِس من جديد» هي طريقة روبوتات كثيرة في إيجاد الأشياء.</p>
+
+      <h2 id="guard">كلب الحراسة 🚨</h2>
+      <p>ضع الروبوت على طاولة مقابل الباب واختر Guard dog. لديك 5 ثوانٍ لتبتعد. ثم يراقب شبكة الحركة وهو واقف.</p>
+      <div class="cpw" data-w="m_guard"></div>
+      <ul>
+        <li><strong>حركة صغيرة</strong> (أكثر من نصف <em>Guard threshold</em> في صورة واحدة): <strong>زمجرة</strong> تحذير، مرة كل 4 ثوانٍ على الأكثر.</li>
+        <li><strong>صورتان متتاليتان</strong> فوق العتبة (15&nbsp;% افتراضيًا): <strong>إنذار</strong>. يلتقط صورة الدخيل (الصورة التالية، قبل أن يتحرّك، حتى لا تكون مهتزّة)، وينبح أو يشغّل الصفّارة (القائمة المحفوظة <em>Guard sound</em>: ‏Bark 🐶 أو Siren 🚨 أو Both)، ويشعل أضواء الشرطة، ويندفع إلى الأمام والخلف، ويعرض الصورة على الشاشة 5 ثوانٍ مع «CAUGHT YOU!». ثم راحة 8 ثوانٍ.</li>
+        <li><strong>مصباح يومض</strong> يغيّر الصورة كلها لصورة واحدة فقط: قاعدة الصورتين تتجاهله. جرّب أعلاه «تكفي صورة واحدة» وانظر إلى الإنذارات الكاذبة.</li>
+      </ul>
+      <p>الطنّان الكهرضغطي لا يصدر إلا نغمات، لا ضجيجًا. فكيف ينبح؟ كل «هوهو» انزلاق سريع جدًا من نغمة حادّة إلى نغمة منخفضة:</p>
+      <div class="cpw" data-w="m_sound"></div>
+
+      <h2 id="follow">التتبّع 👋</h2>
+      <p>قف أمام الروبوت ولوّح بيدك إلى جانب: يدور نحوك. لوّح أمامه مباشرة: يقترب.</p>
+      <div class="cpw" data-w="m_follow"></div>
+      <ol>
+        <li><strong>يراقب:</strong> يقف 0.7&nbsp;s (حتى تستقرّ الصورة)، ثم يقرأ شبكة الحركة. مركز الخانات المتغيّرة يعطي <code>x</code>.</li>
+        <li><code>x</code> يقول <em>يسار</em> (&lt;&nbsp;&minus;0.25) أو <em>أمام</em> أو <em>يمين</em> (&gt;&nbsp;0.25). <strong>يجب أن تتّفق صورتان متتاليتان</strong> على الجهة.</li>
+        <li>يسار أو يمين: <strong>يدور</strong> نحوه مدة 120&nbsp;+&nbsp;|x|&nbsp;&times;&nbsp;300&nbsp;ms. أمامه وبقوة كافية: <strong>يتقدّم</strong> 350&nbsp;ms.</li>
+        <li>بعد الحركة <strong>تُصفَّر</strong> الشبكة: حركة الروبوت نفسه غيّرت الصورة كلها، فلا يمكن مقارنة الصورة القديمة بالجديدة.</li>
+      </ol>
+
+      <h2 id="sumo">السومو 🥊</h2>
+      <p>روبوتان في حلقة (دائرة من الشريط اللاصق على الأرض)، كلّ منهما يحاول دفع الآخر خارجها. «SUMO in 3..2..1» ثم جولة من 60 ثانية. تعرض الشاشة الوقت الباقي وعدد الدفعات.</p>
+      <div class="cpw" data-w="m_sumo"></div>
+      <ul>
+        <li><strong>يدور</strong> في مكانه 0.8&ndash;1.8&nbsp;s، ثم <strong>ينظر</strong>: يقف 0.7&nbsp;s ويراقب شبكة الحركة.</li>
+        <li>شيء تحرّك: <strong>يصوّب</strong> (يدور حسب x) و<strong>يهجم</strong> 0.8&ndash;1.2&nbsp;s. لم يتحرّك شيء: اندفاعة قصيرة (0.3&ndash;0.7&nbsp;s)، فربما الخصم ساكن.</li>
+        <li>مفتاح صغير يلمس الخصم: <strong>يدفع</strong> بأقصى سرعة (السومو يعمل دائمًا بـ100&nbsp;%) ما دام المفتاح مضغوطًا، وزيادة 0.8&nbsp;s. كل تلامس جديد يُحسب دفعة.</li>
+        <li>في النهاية: «SUMO over: N pushes!» ولحن الفوز ورقصة النصر.</li>
+      </ul>
+      <p>انتبه: الروبوت لا يرى حافة الحلقة. في مباراة حقيقية قد يدفع نفسه خارجها أيضًا!</p>
+
+      <h2 id="line">متتبّع الخط 🛣️</h2>
+      <p>الصق شريطًا أسود على أرض فاتحة (أو أبيض على أرض داكنة، مع مفتاح <em>white line</em>) فيتبعه الروبوت. تنظر الكاميرا إلى الأسطر الـ12 السفلى من الصورة: إنها الأرض أمامه مباشرة.</p>
+      <div class="cpw" data-w="m_line"></div>
+      <ul>
+        <li><strong>إيجاد الشريط</strong> (<code>lab::line_find</code>): في هذه الأسطر، الأعمدة الداكنة هي الشريط، إذا كان التباين 40 على الأقل وكان الشريط أضيق من نصف الصورة (الأعرض = ظلّ). ‏<code>x</code> = منتصف الشريط، من &minus;1 يسارًا إلى 1 يمينًا.</li>
+        <li><strong>التوجيه = 0.8&nbsp;&times;&nbsp;x + 0.5&nbsp;&times;&nbsp;(تغيّر x منذ الصورة السابقة).</strong> الجزء الأول (P، التناسبي) يدور نحو الشريط. والثاني (D، التفاضلي) يفرمل الدوران حين يكون الشريط عائدًا إلى الوسط. بدونه يتجاوز الروبوت ويتعرّج. قارن P وPD أعلاه: راقب المنحنى الأحمر.</li>
+        <li><strong>أبطأ في المنعطفات:</strong> السرعة = 0.45&nbsp;&times;&nbsp;(1&nbsp;&minus;&nbsp;0.5&nbsp;&times;&nbsp;|x|).</li>
+        <li><strong>فجوة</strong> أقصر من 0.35&nbsp;s: يتابع ببطء. <strong>ضاع:</strong> يدور فورًا نحو الجهة التي رآه فيها آخر مرة.</li>
+        <li><strong>اللفّات:</strong> شريط <em>عرضي</em> على المسار هو خط النهاية. حين تتغيّر معظم الأسطر السفلى دفعة واحدة فذلك هو الشريط. أول عبور يقول «GO!»، وكل عبور بعده «Lap N: 12.3 s (best 11.9)».</li>
+      </ul>
+
+      <h2 id="turtle">السلحفاة 🐢</h2>
+      <p>السلحفاة تشغّل برنامجًا صغيرًا يُكتب في صفحة الويب: <code>REPEAT 4 [F30 R90]</code> يرسم مربعًا. جرّب المفسّر في <a href="cam-plugin-v5-software-ar.html#cpp">صفحة البرنامج</a>. لكن كيف يعرف روبوت بلا حسّاسات عجلات أنه قطع 30&nbsp;cm؟ <strong>لا يعرف</strong>: إنه يسير المدة التي يُفترض أن تستغرقها 30&nbsp;cm.</p>
+      <div class="cpw" data-w="m_turtle"></div>
+      <ul>
+        <li>الزمن = المسافة &divide; <em>Turtle cm per second</em> (أو الزاوية &divide; <em>degrees per second</em>). قِس روبوتك: شغّل <code>F100</code> ووقّته.</li>
+        <li><code>SPEED n</code> يجعل الحركات أبطأ أو أسرع، فتطول أو تقصر لتقطع المسافة نفسها.</li>
+        <li>+ نصف زمن التسارع: تحتاج العجلات 0.4&nbsp;s لتبلغ سرعتها القصوى، فبسرعة 60&nbsp;% تخسر نحو 120&nbsp;ms. ثم توقّف 250&nbsp;ms بين الخطوات.</li>
+        <li>المحرّكان يعملان من البطارية مباشرة: مع بطارية متعبة يقطع الزمن نفسه مسافة أقل. أعد القياس حين تنخفض البطارية!</li>
+      </ul>
+
+      <h2 id="maxpower">Max power ⚡</h2>
+      <p>ليس لعبة: إنه اختبار للبطارية. كل شيء يعمل (الكاميرا وفكّ الترميز، كل المصابيح، الشاشة بيضاء، العجلات بسرعة شريط Speed تغيّر اتجاهها كل 5 ثوانٍ: أمام، يسار، يمين، خلف) حتى تفرغ البطارية. ارفع الروبوت أو ضعه على حامل!</p>
+      <div class="cpw" data-w="m_maxpower"></div>
+      <p>كيف يعطي النتيجة إن كانت البطارية فارغة؟ كل دقيقة يُحفظ عدّاد الدقائق في الفلاش. عند التشغيل التالي تقرأ اللوحة <em>سبب إعادة التشغيل</em>: تشغيل جديد يعني أن البطارية فرغت؛ وانخفاض الجهد في أول 5 دقائق يعني أن المحرّكين أسقطا الجهد (ليست نتيجة بطارية)؛ وغير ذلك (إعادة تشغيل، تحديث) قاطع الاختبار فقط. تظهر النتيجة على الشاشة وفي صفحة الويب: «Last max-power run».</p>
+
+      <hr>
+      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-software-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; كيف يعمل البرنامج</a> &middot; <a href="cam-plugin-v5-hardware-ar.html">v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">v5 &mdash; برنامج ESPHome وعروض توضيحية</a></p>
+
+</article>
+  </div>
+</div>
+
+<script src="cam-plugin-v5-widgets.js?v=5b747a01"></script>
+</body>
+</html>
