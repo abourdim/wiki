@@ -346,7 +346,7 @@
     #hp-q{background:#2d333b;color:#e6e6e6;border-color:#444}#hp-x{background:#2d333b;color:#e6e6e6}}`;
 
   const esc = (t) => t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-  const L = window.L || ((t) => t);                      // page.js: the chosen language
+  const L = window.cpwL || ((t) => t);                   // page.js: the chosen language
   L.en = L.en || ((t) => String(t).trim());
 
   function build() {

@@ -5,7 +5,8 @@
 // swaps the text on the screen only: every text that is a key of T below is shown
 // in the chosen language, on the page (its shadow DOM too), in the Help, the hints,
 // the Drive pad and the Camera studio. A new or renamed control: add a line to T.
-// window.L("text") translates in code; window.L.en("texte") gives the English back.
+// window.cpwL("text") translates in code; window.cpwL.en("texte") gives the English back
+// (a long name: web_page.js also holds ESPHome's minified script).
 //
 // Tabs: one group of controls at a time (or All), the log folded behind a button.
 // The choice of language and tab is kept in the browser (localStorage).
@@ -233,7 +234,7 @@
   }
   L.en = (s) => { const k = String(s).trim(); return BACK.get(k) || k; };
   L.lang = lang;
-  window.L = L;
+  window.cpwL = L;
 
   // ---- swap the text on the screen (light DOM and the page's shadow roots)
   const ATTRS = ["placeholder", "title", "aria-label"];
@@ -260,7 +261,7 @@
     new MutationObserver(() => {
       if (pend) return;
       pend = true;
-      requestAnimationFrame(() => { pend = false; swap(root); hook(); });
+      setTimeout(() => { pend = false; swap(root); hook(); }, 60);   // (a timer also runs in a background tab)
     }).observe(root, { childList: true, subtree: true, characterData: true });
   }
 
@@ -272,8 +273,9 @@
   #pg-bar button.on{background:#1565c0;color:#fff;border-color:#1565c0}
   #pg-bar .sp{flex:1}
   @media (prefers-color-scheme: dark){#pg-bar{background:#1c2128}#pg-bar button,#pg-bar select{background:#2d333b;color:#e6e6e6;border-color:#444}}`;
-  let tab = "";
+  let tab = "";                                   // "" = not chosen yet: 🚗 Drive (or the first group)
   try { tab = localStorage.getItem("pg-tab") || ""; } catch (e) {}
+  let picked = !!tab;
   let logOn = false;
   try { logOn = localStorage.getItem("pg-log") === "1"; } catch (e) {}
 
@@ -282,6 +284,14 @@
     const ar = app && app.shadowRoot;
     const table = ar && ar.querySelector("esp-entity-table");
     return { ar, sr: table && table.shadowRoot };
+  }
+
+  // our rules ride on a constructable stylesheet: nothing is added inside the page's own DOM
+  const sheets = new WeakMap();
+  function sheet(root) {
+    let sh = sheets.get(root);
+    if (!sh) { sh = new CSSStyleSheet(); sheets.set(root, sh); root.adoptedStyleSheets = [...root.adoptedStyleSheets, sh]; }
+    return sh;
   }
 
   function apply() {                              // show one group (or all) and the log or not
@@ -295,17 +305,14 @@
       if (box && box.classList.contains("tab-container")) box.dataset.pg = name;
       groups.push(name);
     });
-    if (tab && tab !== "*" && !groups.includes(tab)) tab = groups[0] || "*";
-    if (!tab) tab = groups[0] || "*";
-    let st = sr.querySelector("#pg-style");
-    if (!st) { st = document.createElement("style"); st.id = "pg-style"; sr.appendChild(st); }
-    st.textContent = (tab === "*" ? "" : `[data-pg]:not([data-pg="${CSS.escape(tab)}"]){display:none!important}`) +
-      "input[type=range]{direction:ltr}";
+    // the page draws its groups a few at a time: until a tab is clicked, keep picking
+    if (!picked) tab = groups.includes("🚗 Drive") ? "🚗 Drive" : groups[0] || "*";
+    else if (tab !== "*" && groups.length && !groups.includes(tab)) tab = groups[0];
+    sheet(sr).replaceSync((tab === "*" ? "" : `[data-pg]:not([data-pg="${CSS.escape(tab)}"]){display:none!important}`) +
+      "input[type=range]{direction:ltr}");
     if (ar) {
-      let s2 = ar.querySelector("#pg-style");
-      if (!s2) { s2 = document.createElement("style"); s2.id = "pg-style"; ar.appendChild(s2); }
-      s2.textContent = (logOn ? "" : "#col_logs{display:none!important}#col_entities{flex:1 1 100%!important;max-width:none!important;width:100%!important}") +
-        (tab === "*" || tab === "⚙️ Settings" ? "" : '#col_entities>.tab-header,#col_entities>form[action="/update"]{display:none!important}');
+      sheet(ar).replaceSync((logOn ? "" : "#col_logs{display:none!important}#col_entities{flex:1 1 100%!important;max-width:none!important;width:100%!important}") +
+        (tab === "*" || tab === "⚙️ Settings" ? "" : '#col_entities>.tab-header,#col_entities>form[action="/update"]{display:none!important}'));
     }
     bar(groups);
   }
@@ -330,8 +337,8 @@
       b.addEventListener("click", fn);
       barEl.appendChild(b);
     };
-    for (const g of groups) add(L(g), tab === g, () => { tab = g; save("pg-tab", g); apply(); scrollTo(0, 0); });
-    add(L("All"), tab === "*", () => { tab = "*"; save("pg-tab", "*"); apply(); });
+    for (const g of groups) add(L(g), tab === g, () => { tab = g; picked = true; save("pg-tab", g); apply(); scrollTo(0, 0); });
+    add(L("All"), tab === "*", () => { tab = "*"; picked = true; save("pg-tab", "*"); apply(); });
     const sp = document.createElement("span");
     sp.className = "sp";
     barEl.appendChild(sp);
