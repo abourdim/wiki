@@ -55,6 +55,7 @@ binary_sensor:
             lambda: "return id(demo_mode) == demo::MODE_EXPLORER || id(demo_mode) == demo::MODE_SUMO || id(demo_mode) == demo::MODE_MAZE;"
           then:
             - globals.set: { id: bump_pending, value: "true" }
+            - lambda: "id(odo_bumps)++;"            # the Live map marks it
             - if:
                 condition:
                   lambda: "return id(demo_mode) == demo::MODE_EXPLORER;"
@@ -210,6 +211,21 @@ text_sensor:
       id: ip
       name: "IP"
       web_server: { sorting_group_id: g_health, sorting_weight: 4 }
+  # Live map: where the robot is, "x,y,heading,bumps" (cm, cm, degrees, count), from
+  # its wheel commands and the Turtle calibration. The 🚗 Drive tab draws it.
+  - platform: template
+    id: odo_text
+    name: "Live map"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 40 }
+    icon: mdi:map-marker-path
+    update_interval: 300ms
+    lambda: |-
+      static std::string last;
+      char b[48];
+      snprintf(b, sizeof(b), "%.0f,%.0f,%.0f,%d", id(odo_x), id(odo_y), id(odo_h), id(odo_bumps));
+      if (last == b) return {};             // only when it moved
+      last = b;
+      return {std::string(b)};
   # Why the board last started: a power-on, a brown-out (the battery or the
   # motors pulled the voltage down), a crash, a watchdog or an update.
   - platform: template
@@ -232,3 +248,20 @@ text_sensor:
   - platform: version
     name: "ESPHome version"
     web_server: { sorting_group_id: g_health, sorting_weight: 5 }
+
+button:
+  # The web page presses it as it opens: the OLED animations pause 8 s so the
+  # page gets its controls quickly (harmless to press by hand)
+  - platform: template
+    name: "Page opened"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 99 }
+    icon: mdi:web-clock
+    on_press:
+      - lambda: "id(web_pause_until) = millis() + 8000;"
+  - platform: template
+    name: "Live map: reset"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 41 }
+    icon: mdi:map-marker-remove
+    on_press:
+      - lambda: |-
+          id(odo_x) = 0; id(odo_y) = 0; id(odo_h) = 0; id(odo_bumps) = 0;

@@ -69,7 +69,7 @@
           <tr><th>Where</th><td>Web page, 🎮 Demos card, <em>Demo mode</em></td></tr>
           <tr><th>Code</th><td><code>packages/loops.yaml</code> (one tick every 100&nbsp;ms), <code>demo.h</code> (camera), <code>demo_logic.h</code> (maths, tested on a PC)</td></tr>
           <tr><th>Sensors</th><td>the camera, the 3 switches on GPIO0</td></tr>
-          <tr><th>Modes</th><td>Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Max power, Line follower, Colour cards, Maze, Colour hunt (+ the Pet, a Lab mode)</td></tr>
+          <tr><th>Modes</th><td>Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Max power, Line follower, Colour cards, Maze, Colour hunt, Card coder, Jedi (+ the Pet, Colour Simon and Wi-Fi treasure, Lab modes)</td></tr>
           <tr><th>See also</th><td><a href="cam-plugin-v5-software-en.html">Software</a> &middot; <a href="cam-plugin-v5-hardware-en.html">Hardware</a> &middot; <a href="cam-plugin-v5-esphome-en.html">Firmware &amp; demos</a></td></tr>
         </table>
       </div>
@@ -93,6 +93,11 @@
           <li><a href="#maze">Maze 🧩</a></li>
           <li><a href="#hunt">Colour hunt 🎯</a></li>
           <li><a href="#pet">Pet 🐶 (Lab)</a></li>
+          <li><a href="#coder">Card coder 🃏</a></li>
+          <li><a href="#jedi">Jedi 🖐️</a></li>
+          <li><a href="#simon">Colour Simon 🎵 (Lab)</a></li>
+          <li><a href="#treasure">Wi-Fi treasure 💎 (Lab)</a></li>
+          <li><a href="#map">Live map 🗺️</a></li>
         </ol>
       </div>
 
@@ -147,6 +152,7 @@
         <li><strong>Two pictures in a row</strong> over the threshold (15&nbsp;% by default): <strong>alarm</strong>. It takes the intruder&rsquo;s photo (the next picture, before it moves, so it isn&rsquo;t blurred), barks or plays the siren (the saved <em>Guard sound</em> select: Bark 🐶, Siren 🚨 or Both), flashes the police lights, lunges forward and back, and shows the photo on the OLED for 5&nbsp;s with &ldquo;CAUGHT YOU!&rdquo;. Then 8&nbsp;s of rest.</li>
         <li><strong>A lamp that flickers</strong> changes the whole picture for one picture only: the two-pictures rule ignores it. Try it above with &ldquo;1 picture is enough&rdquo; and see the false alarms.</li>
       </ul>
+      <p><strong>The barking dog:</strong> during the alarm a cartoon dog fills the OLED. Its mouth opens as wide as the bark&rsquo;s note is high (each yap slides from 1900&nbsp;Hz down to 660&nbsp;Hz), its ears fly up and &ldquo;WOOF!&rdquo; jumps from side to side; a growl shows its teeth. The screen is redrawn every 150&nbsp;ms (a full frame takes about 100&nbsp;ms on the I&sup2;C bus). Only then comes the &ldquo;CAUGHT YOU!&rdquo; photo.</p>
       <p>A piezo buzzer can only make notes, not noise. So how does it bark? Each &ldquo;yap&rdquo; is a very fast slide from a high note down to a low one:</p>
       <div class="cpw" data-w="m_sound"></div>
 
@@ -212,6 +218,23 @@
       <p>The Moth with a colour. Pick <em>Hunt colour</em> (red, green, blue, yellow). In each picture every pixel is classified like a card; a column with 4 or more pixels of the colour counts, and 3 such columns make a target. Its place (left &hellip; right) and width steer the robot exactly like the Moth's light: look, turn by how far off it is, step closer; nothing seen = turn to search; the colour fills almost half the view = <em>found</em>, a tune and a wiggle.</p>
       <h2 id="pet">Pet 🐶 (Lab mode)</h2>
       <p>Not a demo but a Lab mode: a robot pet with a feeling, <em>joy</em>, from 0 to 100. It loses 1 point every 4&nbsp;s. A pat (a click on a switch) gives 12 and it purrs, with love eyes; 6 pats in 4&nbsp;s is too much: it growls and loses 10. When the camera says it is dark (light level under 12) it falls asleep and slowly gets its joy back. Below 25 it is sad and whines every 20&nbsp;s. Its eyes show its mood, the yellow ring and a bar on the OLED show its joy, and the RGB LEDs its colour (green happy, pink love, blue sad, purple asleep, red cross).</p>
+      <h2 id="coder">Card coder 🃏</h2>
+      <p>Colour cards, but the program is written first and run after: a real <em>compile, then run</em>. The robot stands still and looks at the middle of the picture (the centre third). Hold up the cards one by one:</p>
+      <table class="wikitable"><tr><th>Card</th><th>Command</th></tr>
+        <tr><td>🟩 green</td><td><code>F20</code>: forward 20&nbsp;cm</td></tr>
+        <tr><td>🟦 blue</td><td><code>L90</code>: turn left</td></tr>
+        <tr><td>🟨 yellow</td><td><code>R90</code>: turn right</td></tr>
+        <tr><td>🟥 red</td><td><code>BEEP</code></td></tr></table>
+      <p>A card counts when it is seen in <strong>two pictures in a row</strong> (one alone may be a reflection), and the same colour counts again only after the card was taken away: that is the <code>CardReader</code> in <code>demo_logic.h</code>, tested on a PC. Each card plays its own note. A click on a switch (or the 12th card) turns the cards into a <a href="#turtle">Turtle</a> program and runs it: kids see their cards appear as text in the 🐢 Turtle tab.</p>
+      <h2 id="jedi">Jedi 🖐️</h2>
+      <p>The <a href="#follow">Follow</a> brain, turned around. It stands still and watches the motion grid; two pictures in a row must agree on where the movement is. A hand waved on the <strong>left</strong> or <strong>right</strong> third: it turns that way. A hand moving <strong>right in front</strong> (enough of the picture changed): the Force pushes it back for 0.45&nbsp;s, with a &ldquo;whoosh&rdquo;. After each move it learns the scene again, because moving changes the whole picture.</p>
+      <h2 id="simon">Colour Simon 🎵 (Lab mode)</h2>
+      <p>A memory game with no wheels. The robot shows a row of colours: each one lit 0.5&nbsp;s on the RGB LEDs with its own note (red C, green E, blue G, yellow high C), 0.25&nbsp;s dark between them. Then it is your turn: hold the colour cards up to the camera in the same order, read like the Card coder. Right = its note; the whole row = a fanfare and one more colour; wrong, or 12&nbsp;s with no card = game over, the red light blinks and it starts again from one. The LED bar shows the round, the OLED the best score; a click starts a new game.</p>
+      <h2 id="treasure">Wi-Fi treasure 💎 (Lab mode)</h2>
+      <p>Hide-and-seek with radio waves. One robot is the treasure: leave <em>Treasure to find</em> empty and its OLED says &ldquo;Find me: 86384c&rdquo; (the end of its name). It sends a tiny broadcast message 4 times a second. On the hunting robots type those 6 letters. A hunter listens to <em>every</em> Wi-Fi frame on its channel (the radio&rsquo;s &ldquo;promiscuous&rdquo; mode; its own connection carries on) and keeps only the frames <em>sent</em> by the treasure: each one carries the sender&rsquo;s address and how strong it arrived. Twice a second it averages them: &minus;90&nbsp;dBm is far (cold), &minus;40&nbsp;dBm is next to it (HOT!). LED bar, RGB colour and faster beeps say the same. A phone or a laptop on the same Wi-Fi can be the treasure too: use the end of its Wi-Fi MAC address.</p>
+      <p>Why not just scan for a phone hotspot? A scan makes the radio leave its channel, and ESPHome reads every scan itself to decide whether to switch to a better access point: our scan crashed the board. Listening on our own channel is gentler: nothing is sent, nothing changes.</p>
+      <h2 id="map">Live map 🗺️</h2>
+      <p>Every 40&nbsp;ms the firmware adds up what it told the wheels: their average is the speed forward, their difference is the turn, scaled by the Turtle calibration (cm per second, degrees per second). That is <em>dead reckoning</em>, the way ships found their position before GPS (<code>odo_step</code> in <code>demo_logic.h</code>, tested on a PC). The 🚗 Drive tab draws the path and a 💥 at each bump. Real wheels slip, so the map slowly drifts away from the truth: drive a square and see whether it closes. Real robots fix this with landmarks; ours could use colour cards&hellip;</p>
       <hr>
       <p class="hatnote">Related articles: <a href="cam-plugin-v5-software-en.html">ESP32-CAM plugin board v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-esphome-en.html">v5 &mdash; ESPHome firmware &amp; demos</a></p>
 

@@ -118,7 +118,7 @@
     "The robot plays by itself. ⚠️ Most demos move: put it on the floor. Stop ends any demo. Each demo:": ["Le robot joue tout seul. ⚠️ La plupart des démos bougent : pose-le par terre. Stop termine toute démo. Chaque démo :", "الروبوت يلعب وحده. ⚠️ معظم العروض تتحرك: ضعه على الأرض. توقف ينهي أي عرض. كل عرض:"],
     "Drives around and sometimes stops to look left and right. A bump = back off and turn; bumped again soon = the other way; stuck in a corner = it backs off further and turns round.": ["Roule partout et s'arrête parfois pour regarder à gauche et à droite. Un choc = recule et tourne ; un autre choc vite = de l'autre côté ; coincé dans un coin = recule plus et fait demi-tour.", "يتجول ويتوقف أحيانًا لينظر يمينًا ويسارًا. اصطدام = يرجع ويدور؛ اصطدام آخر قريب = الاتجاه الآخر؛ عالق في زاوية = يرجع أكثر ويستدير."],
     "Finds the brightest light in the camera picture, turns to it and drives to it. A tune and a happy wiggle when it gets there.": ["Trouve la lumière la plus forte dans l'image, se tourne vers elle et y va. Une mélodie et une danse de joie à l'arrivée.", "يجد أقوى ضوء في صورة الكاميرا، يستدير نحوه ويذهب إليه. لحن ورقصة فرح عند الوصول."],
-    "Watches the camera. A little movement = a warning growl; a real one = it barks (see Guard sound), takes the intruder's photo (\"CAUGHT YOU!\" on the OLED), police lights and a lunge.": ["Surveille la caméra. Un petit mouvement = un grognement ; un vrai = il aboie (voir Son du chien de garde), photographie l'intrus (« CAUGHT YOU! » sur l'OLED), gyrophare et un bond.", "يراقب الكاميرا. حركة صغيرة = زمجرة تحذير؛ حركة حقيقية = ينبح (انظر صوت كلب الحراسة)، يصوّر الدخيل (\"CAUGHT YOU!\" على الشاشة)، أضواء شرطة وقفزة."],
+    "Watches the camera. A little movement = a warning growl; a real one = it barks (see Guard sound), barks on the OLED as a cartoon dog, takes the intruder's photo (\"CAUGHT YOU!\" on the OLED), police lights and a lunge.": ["Surveille la caméra. Un petit mouvement = un grognement ; un vrai = il aboie (voir Son du chien de garde), aboie sur l'OLED en chien de dessin animé, photographie l'intrus (« CAUGHT YOU! » sur l'OLED), gyrophare et un bond.", "يراقب الكاميرا. حركة صغيرة = زمجرة تحذير؛ حركة حقيقية = ينبح (انظر صوت كلب الحراسة)، ينبح على الشاشة ككلب كرتوني، يصوّر الدخيل (\"CAUGHT YOU!\" على الشاشة)، أضواء شرطة وقفزة."],
     "Turns towards what moves in front of the camera (your hand), once two pictures in a row agree where it is.": ["Se tourne vers ce qui bouge devant la caméra (ta main), quand deux images de suite sont d'accord sur l'endroit.", "يستدير نحو ما يتحرك أمام الكاميرا (يدك) عندما تتفق صورتان متتاليتان على مكانه."],
     "Runs the Turtle program (see 🐢 Turtle).": ["Lance le programme Tortue (voir 🐢 Tortue).", "يشغّل برنامج السلحفاة (انظر 🐢 السلحفاة)."],
     "A 60 s round: spins, stops to look for the other robot moving, aims and charges; pushes while a switch touches it. Time and pushes on the OLED, a victory dance at the end.": ["Un combat de 60 s : tourne, s'arrête pour repérer l'autre robot qui bouge, vise et charge ; pousse tant qu'un bouton le touche. Temps et poussées sur l'OLED, danse de victoire à la fin.", "جولة 60 ثانية: يدور، يتوقف ليبحث عن الروبوت الآخر المتحرك، يصوّب ويهجم؛ يدفع ما دام زر يلمسه. الوقت والدفعات على الشاشة، ورقصة نصر في النهاية."],
@@ -255,6 +255,49 @@
     "🌈 Light painting": ["🌈 Peinture de lumière", "🌈 الرسم بالضوء"],
     "Dark room, phone on a stand in long-exposure (night / light trail) mode: open the shutter at 1, the robot draws the path in light.": ["Pièce sombre, téléphone posé en mode pose longue (nuit / traînées de lumière) : déclenche à 1, le robot dessine le trajet en lumière.", "غرفة مظلمة، والهاتف مثبّت في وضع التعريض الطويل (ليلي / مسارات الضوء): اضغط عند 1 فيرسم الروبوت المسار بالضوء."],
     "Colour cards 🎨": ["Cartes de couleur 🎨", "بطاقات الألوان 🎨"], "Maze 🧩": ["Labyrinthe 🧩", "المتاهة 🧩"], "Colour hunt 🎯": ["Chasse à la couleur 🎯", "صيد اللون 🎯"],
+    "Card coder 🃏": ["Codeur à cartes 🃏", "المبرمج بالبطاقات 🃏"],
+    "Jedi 🖐️": ["Jedi 🖐️", "جيداي 🖐️"],
+    "Colour Simon 🎵": ["Simon des couleurs 🎵", "سايمون الألوان 🎵"],
+    "Wi-Fi treasure 💎": ["Trésor Wi-Fi 💎", "كنز الواي فاي 💎"],
+    
+    "Live map": ["Carte en direct", "الخريطة الحية"],
+    "Live map: reset": ["Carte en direct : effacer", "الخريطة الحية: إعادة"],
+    "Programming with cards: hold colour cards up to the camera one by one (green = forward 20 cm, blue = left, yellow = right, red = beep). Each card beeps. Click a switch: the robot runs your cards!": ["Programmer avec des cartes : montre des cartes de couleur à la caméra une par une (vert = avancer 20 cm, bleu = gauche, jaune = droite, rouge = bip). Chaque carte fait bip. Clique un bouton : le robot joue tes cartes !", "البرمجة بالبطاقات: اعرض بطاقات ملونة أمام الكاميرا واحدة تلو الأخرى (أخضر = تقدّم 20 سم، أزرق = يسار، أصفر = يمين، أحمر = صفارة). كل بطاقة تصدر صوتًا. اضغط زرًا: ينفّذ الروبوت بطاقاتك!"],
+    "Use the Force: wave a hand on the left of the camera and it turns left, on the right it turns right, a hand right in front pushes it back.": ["Utilise la Force : agite la main à gauche de la caméra et il tourne à gauche, à droite il tourne à droite, une main juste devant le repousse.", "استخدم القوة: لوّح بيدك يسار الكاميرا فيستدير يسارًا، ويمينها فيستدير يمينًا، ويد أمامه مباشرة تدفعه إلى الخلف."],
+    "A memory game: the robot shows colours (lights + notes); repeat them by holding colour cards up to the camera, one by one. One more colour each round. Click a switch = new game.": ["Un jeu de mémoire : le robot montre des couleurs (lumières + notes) ; répète-les en montrant des cartes de couleur à la caméra, une par une. Une couleur de plus à chaque tour. Clic sur un bouton = nouvelle partie.", "لعبة ذاكرة: يعرض الروبوت ألوانًا (أضواء + نغمات)؛ كرّرها بعرض بطاقات ملونة أمام الكاميرا واحدة تلو الأخرى. لون إضافي في كل جولة. ضغطة زر = لعبة جديدة."],
+    "Hide-and-seek with radio waves. One robot is the treasure: leave \"Treasure to find\" empty, its OLED says \"Find me: 86384c\". Hide it. On the other robots type those 6 letters: lights, LED bar and beeps get hotter as they get closer. A phone or laptop on the same Wi-Fi can be the treasure too (the last 6 characters of its Wi-Fi MAC). Click = beeps on / off.": ["Cache-cache avec les ondes radio. Un robot est le trésor : laisse « Trésor à trouver » vide, son OLED dit « Find me: 86384c ». Cache-le. Sur les autres robots, tape ces 6 lettres : lumières, barre de LED et bips chauffent quand ils s'approchent. Un téléphone ou un portable sur le même Wi-Fi peut aussi être le trésor (les 6 derniers caractères de son adresse MAC Wi-Fi). Clic = bips oui / non.", "لعبة الغميضة بموجات الراديو. روبوت واحد هو الكنز: اترك \"الكنز المطلوب\" فارغًا، فتقول شاشته \"Find me: 86384c\". خبّئه. على الروبوتات الأخرى اكتب هذه الأحرف الستة: تسخن الأضواء وشريط المصابيح والصفارات كلما اقتربت. يمكن لهاتف أو حاسوب على نفس الواي فاي أن يكون الكنز أيضًا (آخر 6 رموز من عنوان MAC للواي فاي). ضغطة = الصفارات تشغيل / إيقاف."],
+    
+    "Where the robot thinks it is (x, y in cm, heading, bumps), from what its wheels were told. The 🚗 Drive tab draws it.": ["Où le robot pense être (x, y en cm, cap, chocs), d'après ce qu'on a dit à ses roues. L'onglet 🚗 Conduite la dessine.", "أين يظن الروبوت أنه موجود (x، y بالسم، الاتجاه، الاصطدامات)، مما طُلب من عجلاته. تبويب 🚗 القيادة يرسمها."],
+    "Start a new map from here.": ["Commencer une nouvelle carte d'ici.", "ابدأ خريطة جديدة من هنا."],
+    "🧩 Blocks": ["🧩 Blocs", "🧩 الكتل"],
+    "Your name": ["Ton prénom", "اسمك"],
+    "✍️ Write it": ["✍️ L'écrire", "✍️ اكتبه"],
+    "🎬 Film each step": ["🎬 Filmer chaque étape", "🎬 صوّر كل خطوة"],
+    "Wait": ["Attendre", "انتظر"],
+    "Beep": ["Bip", "صفارة"],
+    "Repeat": ["Répéter", "كرّر"],
+    "End repeat": ["Fin répéter", "نهاية التكرار"],
+    "Tap the blocks above: they become the program below.": ["Touche les blocs ci-dessus : ils deviennent le programme ci-dessous.", "المس الكتل أعلاه: تصبح البرنامج أدناه."],
+    "Type a name first (A-Z, 0-9).": ["Tape d'abord un prénom (A-Z, 0-9).", "اكتب اسمًا أولًا (A-Z، 0-9)."],
+    "parts left": ["parties restantes", "الأجزاء المتبقية"],
+    "Film ready in the 📷 Studio: ▶ Play or 💾 Save video.": ["Film prêt dans le 📷 Studio : ▶ Lire ou 💾 Enregistrer la vidéo.", "الفيلم جاهز في 📷 الاستوديو: ▶ تشغيل أو 💾 حفظ الفيديو."],
+    "🗺️ Live map": ["🗺️ Carte en direct", "🗺️ الخريطة الحية"],
+    "↺ New map": ["↺ Nouvelle carte", "↺ خريطة جديدة"],
+    "Where the robot thinks it went, from what its wheels were told (Explorer, Maze, Turtle, you...). 💥 = a bump. Real wheels slip: watch the map drift away from the truth!": ["Là où le robot pense être allé, d'après ce qu'on a dit à ses roues (Explorateur, Labyrinthe, Tortue, toi...). 💥 = un choc. Les vraies roues glissent : regarde la carte s'éloigner de la vérité !", "حيث يظن الروبوت أنه ذهب، مما طُلب من عجلاته (المستكشف، المتاهة، السلحفاة، أنت...). 💥 = اصطدام. العجلات الحقيقية تنزلق: شاهد الخريطة تبتعد عن الحقيقة!"],
+    "💃 Dance DJ": ["💃 DJ de danse", "💃 دي جي الرقص"],
+    "🎵 Song file": ["🎵 Fichier musique", "🎵 ملف أغنية"],
+    "🎤 Microphone": ["🎤 Micro", "🎤 الميكروفون"],
+    "⏹ Stop DJ": ["⏹ Arrêter le DJ", "⏹ أوقف الدي جي"],
+    "The page listens to the music, finds the beat, and the robot dances on it.": ["La page écoute la musique, trouve le rythme, et le robot danse dessus.", "تستمع الصفحة إلى الموسيقى، تجد الإيقاع، ويرقص الروبوت عليه."],
+    "from the start": ["du départ", "من البداية"],
+    "The browser only allows the microphone on https pages: use a 🎵 Song file instead.": ["Le navigateur n'autorise le micro que sur les pages https : utilise plutôt un 🎵 Fichier musique.", "المتصفح لا يسمح بالميكروفون إلا في صفحات https: استخدم 🎵 ملف أغنية بدلًا منه."],
+    "🎤 Listening: play some music near the computer!": ["🎤 J'écoute : mets de la musique près de l'ordinateur !", "🎤 أستمع: شغّل موسيقى قرب الحاسوب!"],
+    "No microphone: use a 🎵 Song file instead.": ["Pas de micro : utilise plutôt un 🎵 Fichier musique.", "لا ميكروفون: استخدم 🎵 ملف أغنية بدلًا منه."],
+    "The red line = where the next block goes (tap a block to move it).": ["La ligne rouge = où va le prochain bloc (touche un bloc pour la déplacer).", "الخط الأحمر = مكان الكتلة التالية (المس كتلة لتحريكه)."],
+    "Page opened": ["Page ouverte", "فُتحت الصفحة"],
+    "The web page presses it by itself when it opens: the OLED animations pause 8 s so the page loads faster.": ["La page web l'appuie toute seule en s'ouvrant : les animations de l'OLED font une pause de 8 s pour que la page se charge plus vite.", "تضغطه صفحة الويب بنفسها عند فتحها: تتوقف رسوم الشاشة 8 ثوانٍ لتُحمَّل الصفحة أسرع."],
+    "Treasure to find": ["Trésor à trouver", "الكنز المطلوب"],
+    "Wi-Fi treasure: empty = this robot is the treasure; the last 6 characters of another robot's name (or of a phone's Wi-Fi MAC) = hunt it.": ["Trésor Wi-Fi : vide = ce robot est le trésor ; les 6 derniers caractères du nom d'un autre robot (ou de la MAC Wi-Fi d'un téléphone) = le chercher.", "كنز الواي فاي: فارغ = هذا الروبوت هو الكنز؛ آخر 6 رموز من اسم روبوت آخر (أو من MAC الواي فاي لهاتف) = ابحث عنه."],
     "Hunt colour": ["Couleur à chasser", "اللون المطلوب"], "Last restart": ["Dernier redémarrage", "آخر إعادة تشغيل"],
     "Why the board last started: power on, brown-out (the battery or the motors pulled the voltage down), crash, watchdog, or a restart / update.": ["Pourquoi la carte a démarré la dernière fois : allumage, chute de tension (la batterie ou les moteurs ont fait baisser la tension), plantage, chien de garde, ou un redémarrage / une mise à jour.", "لماذا بدأت اللوحة آخر مرة: تشغيل، هبوط الجهد (البطارية أو المحركات خفضت الجهد)، تعطل، مؤقت المراقبة، أو إعادة تشغيل / تحديث."], "Tune": ["Mélodie", "لحن"], "Pet 🐶": ["Animal 🐶", "الحيوان الأليف 🐶"],
     "Drives slowly over paper cards on the floor: green = a dash, red = stop 3 s, blue = turn left, yellow = turn right. Program it without a screen!": ["Roule doucement sur des cartes en papier posées au sol : vert = un sprint, rouge = stop 3 s, bleu = tourner à gauche, jaune = tourner à droite. Programme-le sans écran !", "يسير ببطء فوق بطاقات ورقية على الأرض: أخضر = انطلاقة، أحمر = توقف 3 ث، أزرق = دوران يسارًا، أصفر = دوران يمينًا. برمجه دون شاشة!"],
@@ -281,6 +324,7 @@
   const DYN = [
     [/^Done: (\d+) steps$/, ["Fini : $1 étapes", "انتهى: $1 خطوة"]],
     [/^Running: (\d+) steps$/, ["En cours : $1 étapes", "يعمل: $1 خطوة"]],
+    [/^Running: step (\d+\/\d+)$/, ["En cours : étape $1", "يعمل: الخطوة $1"]],
     [/^Error: (.*)$/, ["Erreur : $1", "خطأ: $1"], (m) => ERR[m] ? ERR[m][col] :
       m.replace(/^unknown command (.*)$/, col ? "أمر غير معروف $1" : "commande inconnue $1")
        .replace(/^(.*) needs a number$/, col ? "$1 يحتاج عددًا" : "$1 demande un nombre")
@@ -367,6 +411,17 @@
   .pp-tur{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
   .pp-tur canvas{width:300px;height:300px;background:#fff;border:1px solid #0002;border-radius:12px}
   .pp .st{font-weight:600}
+  .pp button.on{background:#1565c0;color:#fff;border-color:#1565c0}
+  .pp-blk{border:1px dashed #0003;border-radius:12px;padding:8px;margin:8px 0;background:#fff}
+  .pp .blk{display:flex;align-items:center;gap:6px;padding:5px 8px;margin:4px 0;border-radius:10px;color:#fff;font-weight:600;direction:ltr}
+  .pp .blk input{width:4.5em;padding:4px;border-radius:6px;border:0;font:inherit}.pp .blk .sp{flex:1}
+  .pp .blk-cur{height:3px;background:#c62828;border-radius:2px;margin:2px 0}.pp .blk span{cursor:pointer}
+  .pp .blk button{padding:2px 8px;background:#fff3;color:#fff;border-color:#fff6}
+  .pp .b-F,.pp .b-B{background:#1565c0}.pp .b-R,.pp .b-L{background:#6a1b9a}.pp .b-W{background:#546e7a}.pp .b-BEEP{background:#ef6c00}
+  .pp .b-REPEAT,.pp .b-END{background:#2e7d32}.pp-blk .row button[data-k]{color:#fff;border:0}
+  .pp-map{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:14px}
+  .pp-map canvas{width:300px;height:300px;background:#fff;border:1px solid #0002;border-radius:12px}
+  .pp-dj{width:60px;height:60px;border-radius:50%;background:#ef6c00;transition:transform .08s}
   .pp-pad{display:grid;grid-template-columns:repeat(3,84px);grid-template-rows:repeat(3,84px);gap:8px;touch-action:none;direction:ltr}
   .pp-pad button{font-size:34px;padding:0;border-radius:16px;user-select:none;-webkit-user-select:none}
   .pp-pad button.hold{background:#1565c0;color:#fff}
@@ -507,7 +562,12 @@
     if (make) make(panelEl);
     swap(panelEl);
   }
-  function every(ms, fn) { fn(); panelTimer = setInterval(() => { if (!document.hidden) fn(); }, ms); }
+  // the panels wait 4 s after the page opens: the robot is still sending its controls
+  function every(ms, fn) {
+    const run = () => { if (!document.hidden && performance.now() > 4000) fn(); };
+    if (performance.now() > 4000) fn(); else setTimeout(run, 4100 - performance.now());
+    panelTimer = setInterval(run, ms);
+  }
   const h = (html) => { const d = document.createElement("div"); d.innerHTML = html.trim(); return d.firstChild; };
 
   // 🐢 Turtle: examples, the program, big Run / Stop, the status and a drawing of the path
@@ -521,6 +581,12 @@
         <input type="file" accept=".txt,text/plain" hidden><span class="st"></span></div>
       <div class="row"><button data-paint>${L("🌈 Light painting")}</button><input type="color" value="#00e5ff" data-col>
         <span class="warn">${L("Dark room, phone on a stand in long-exposure (night / light trail) mode: open the shutter at 1, the robot draws the path in light.")}</span></div>
+      <div class="row"><button data-blocks>${L("🧩 Blocks")}</button>
+        <input data-name maxlength="12" placeholder="${L("Your name")}" style="width:9em;padding:8px;border-radius:10px;border:1px solid #0003;font:inherit">
+        <select data-size>${[10, 20, 30].map((c) => `<option value="${c}"${c === 20 ? " selected" : ""}>${c} cm</option>`).join("")}</select>
+        <button data-write>${L("✍️ Write it")}</button>
+        <label><input type="checkbox" data-film> ${L("🎬 Film each step")}</label></div>
+      <div class="pp-blk" hidden></div>
       <div class="warn">⚠️ ${L("The wheels turn: robot on the floor!")}</div></div>
       <div><canvas width="600" height="600"></canvas><div class="warn">${L("Preview of the path (1 square = 10 cm)")}</div></div></div></div>`);
     root.appendChild(p);
@@ -534,10 +600,115 @@
       await POST(`/select/${enc("Turtle example")}/set?option=${enc(b.dataset.ex)}`);
       setTimeout(load, 400);
     }));
+    // 🎬 film: the 📷 Studio takes one frame at each step (the robot's-eye movie)
+    const film = p.querySelector("[data-film]");
+    let filming = false, lastStep = "";
+    const startFilm = () => {
+      if (!film.checked || !window.cpwStudio) return;
+      window.cpwStudio.open();
+      filming = true; lastStep = "";
+    };
+    let parts = [];                                   // ✍️ a long name runs in parts
     p.querySelector(".go").addEventListener("click", async () => {
+      parts = [];
+      startFilm();
       await POST(`/text/${enc("Turtle program")}/set?value=${enc(ta.value.trim())}`);
       await POST("/button/" + enc("Turtle: run") + "/press");
     });
+    // 🧩 blocks: tap a block to add it, ▲ ▼ to move, ✕ to remove; they write the program
+    const blk = p.querySelector(".pp-blk");
+    let blocks = [];
+    try { blocks = JSON.parse(localStorage.getItem("pg-blocks") || "[]"); } catch (e) {}
+    let cursor = blocks.length;
+    const matchEnd = (i) => { let d = 0; for (let j = i; j < blocks.length; j++) { if (blocks[j].k === "REPEAT") d++; else if (blocks[j].k === "END" && !--d) return j; } return -1; };
+    const KINDS = { F: ["⬆", "Forward", 20, "cm"], B: ["⬇", "Back", 20, "cm"], R: ["↪", "Right", 90, "°"], L: ["↩", "Left", 90, "°"],
+      W: ["⏸", "Wait", 1, "s"], BEEP: ["🔔", "Beep"], REPEAT: ["🔁", "Repeat", 4, "×"], END: ["⏹", "End repeat"] };
+    const blocksToText = () => {
+      let depth = 0;
+      const out = blocks.map((b) => {
+        if (b.k === "REPEAT") { depth++; return `REPEAT ${b.n} [`; }
+        if (b.k === "END") { if (!depth) return ""; depth--; return "]"; }
+        return b.k === "BEEP" ? "BEEP" : b.k + b.n;
+      }).filter(Boolean);
+      while (depth-- > 0) out.push("]");
+      return out.join(" ");
+    };
+    function renderBlocks() {
+      save("pg-blocks", JSON.stringify(blocks));
+      blk.textContent = "";
+      const pal = h(`<div class="row">${Object.entries(KINDS).map(([k, v]) => `<button data-k="${k}" class="b-${k}">${v[0]} ${L(v[1])}</button>`).join("")}
+        <button data-clear class="no">🗑</button></div>`);
+      blk.appendChild(pal);
+      // new blocks go in at the cursor (inside an open repeat); ⏹ steps out of it
+      pal.querySelectorAll("[data-k]").forEach((b) => b.addEventListener("click", () => {
+        const k = b.dataset.k;
+        if (k === "END" && blocks[cursor] && blocks[cursor].k === "END") cursor++;
+        else if (k === "REPEAT") { blocks.splice(cursor, 0, { k, n: KINDS[k][2] }, { k: "END" }); cursor++; }
+        else blocks.splice(cursor++, 0, { k, n: KINDS[k][2] });
+        renderBlocks();
+      }));
+      pal.querySelector("[data-clear]").addEventListener("click", () => { blocks = []; cursor = 0; renderBlocks(); });
+      cursor = Math.max(0, Math.min(cursor, blocks.length));
+      const mark = () => blk.appendChild(h(`<div class="blk-cur" style="margin-inline-start:${depth * 28}px"></div>`));
+      let depth = 0;
+      blocks.forEach((b, i) => {
+        if (i === cursor) mark();
+        if (b.k === "END" && depth) depth--;
+        const v = KINDS[b.k];
+        const row = h(`<div class="blk b-${b.k}" style="margin-inline-start:${depth * 28}px"><span>${v[0]} ${L(v[1])}</span>
+          ${v[2] != null ? `<input type="number" value="${b.n}" min="1" max="${b.k === "REPEAT" ? 400 : 360}"> ${v[3]}` : ""}
+          <span class="sp"></span><button data-up>▲</button><button data-dn>▼</button><button data-x>✕</button></div>`);
+        if (b.k === "REPEAT") depth++;
+        const inp = row.querySelector("input");
+        if (inp) inp.addEventListener("change", () => { b.n = Math.max(1, +inp.value || 1); sync(); });
+        row.querySelector("[data-up]").addEventListener("click", () => { if (i) { [blocks[i - 1], blocks[i]] = [blocks[i], blocks[i - 1]]; renderBlocks(); } });
+        row.querySelector("[data-dn]").addEventListener("click", () => { if (i < blocks.length - 1) { [blocks[i + 1], blocks[i]] = [blocks[i], blocks[i + 1]]; renderBlocks(); } });
+        row.querySelector("[data-x]").addEventListener("click", () => {
+          const pair = b.k === "REPEAT" ? matchEnd(i) : -1;   // a repeat goes with its end
+          if (pair > 0) blocks.splice(pair, 1);
+          blocks.splice(i, 1);
+          if (cursor > i) cursor -= pair > 0 && pair < cursor ? 2 : 1;
+          renderBlocks();
+        });
+        row.querySelector("span").addEventListener("click", () => { cursor = i + 1; renderBlocks(); });
+        blk.appendChild(row);
+      });
+      if (cursor >= blocks.length) mark();
+      blk.appendChild(h(`<div class="warn">${L("Tap the blocks above: they become the program below.")} ${L("The red line = where the next block goes (tap a block to move it).")}</div>`));
+      sync();
+    }
+    function sync() {
+      if (blk.hidden) return;
+      save("pg-blocks", JSON.stringify(blocks));
+      typed = Date.now();
+      ta.value = blocksToText();
+      draw(cv, ta.value);
+      st.textContent = ta.value.length > 255 ? L("Too long: 255 characters at most (use REPEAT).") : "";
+    }
+    p.querySelector("[data-blocks]").addEventListener("click", (e) => {
+      blk.hidden = !blk.hidden;
+      e.currentTarget.classList.toggle("on", !blk.hidden);
+      if (!blk.hidden) renderBlocks();
+    });
+    // ✍️ write a name: block letters, the robot draws them one after the other
+    p.querySelector("[data-write]").addEventListener("click", async () => {
+      const name = p.querySelector("[data-name]").value;
+      const progs = nameToTurtle(name, +p.querySelector("[data-size]").value);
+      if (!progs.length) { st.textContent = L("Type a name first (A-Z, 0-9)."); return; }
+      typed = Date.now();
+      ta.value = progs.join(" ");
+      drawSteps(cv, progs.join(" "));
+      parts = progs.slice();
+      startFilm();
+      const runPart = async () => {
+        const prog = parts.shift();
+        await POST(`/text/${enc("Turtle program")}/set?value=${enc(prog)}`);
+        await POST("/button/" + enc("Turtle: run") + "/press");
+      };
+      await runPart();
+      partNext = runPart;
+    });
+    let partNext = null, partSeen = "";
     p.querySelector(".no").addEventListener("click", () => POST("/button/" + enc("Turtle: stop") + "/press"));
     // ✏️ draw a path: the line becomes F / R / L commands (the robot starts at the
     // green dot, facing up; 1 square = 10 cm, so the canvas is 2 m across)
@@ -621,8 +792,63 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     });
-    every(1000, () => GET("/text_sensor/" + enc("Turtle status")).then((j) => { if (j) st.textContent = dyn(j.state || "") || L(j.state || ""); }));
+    every(400, () => GET("/text_sensor/" + enc("Turtle status")).then((j) => {
+      if (!j) return;
+      const s0 = j.state || "";
+      st.textContent = (dyn(s0) || L(s0)) + (parts.length ? " · " + L("parts left") + ": " + parts.length : "");
+      if (filming && /^Running: step/.test(s0) && s0 !== lastStep) { lastStep = s0; setTimeout(() => window.cpwStudio.frame(), 150); }
+      if (/^(Done|Error|Stopped)/.test(s0) && s0 !== partSeen) {
+        partSeen = s0;
+        if (parts.length && /^Done/.test(s0) && partNext) setTimeout(partNext, 600);
+        else {
+          parts = [];
+          if (filming) { filming = false; setTimeout(() => window.cpwStudio.frame(), 300);
+            st.textContent += " · 🎬 " + L("Film ready in the 📷 Studio: ▶ Play or 💾 Save video."); }
+        }
+      }
+      if (/^Running/.test(s0)) partSeen = "";
+    }));
+    if (!blk.hidden) renderBlocks();
   }
+
+  // ✍️ block letters drawn in one stroke (some lines twice): x 0..2, y 0..4 (up),
+  // each starts at its bottom left and ends at its bottom right; the baseline joins them
+  const FONT = {
+    A: "0,0 1,4 2,0 1.5,2 .5,2 1.5,2 2,0", B: "0,0 0,4 1.5,4 2,3.5 2,2.5 1.5,2 0,2 1.5,2 2,1.5 2,.5 1.5,0 0,0 2,0",
+    C: "0,0 0,4 2,4 0,4 0,0 2,0", D: "0,0 0,4 1,4 2,3 2,1 1,0 0,0 2,0", E: "0,0 0,4 2,4 0,4 0,2 1.5,2 0,2 0,0 2,0",
+    F: "0,0 0,4 2,4 0,4 0,2 1.5,2 0,2 0,0 2,0", G: "0,0 0,4 2,4 0,4 0,0 2,0 2,2 1,2 2,2 2,0", H: "0,0 0,4 0,2 2,2 2,4 2,0",
+    I: "0,0 1,0 1,4 0,4 2,4 1,4 1,0 2,0", J: "0,0 0,1 0,0 2,0 2,4 1,4 2,4 2,0", K: "0,0 0,4 0,2 2,4 0,2 2,0",
+    L: "0,0 0,4 0,0 2,0", M: "0,0 0,4 1,2 2,4 2,0", N: "0,0 0,4 2,0 2,4 2,0", O: "0,0 0,4 2,4 2,0",
+    P: "0,0 0,4 2,4 2,2 0,2 0,0 2,0", Q: "0,0 0,4 2,4 2,0 1,1 2,0", R: "0,0 0,4 2,4 2,2 0,2 2,0",
+    S: "0,0 2,0 2,2 0,2 0,4 2,4 0,4 0,2 2,2 2,0", T: "0,0 1,0 1,4 0,4 2,4 1,4 1,0 2,0", U: "0,0 0,4 0,0 2,0 2,4 2,0",
+    V: "0,0 1,0 0,4 1,0 2,4 1,0 2,0", W: "0,0 0,4 0,0 1,2 2,0 2,4 2,0", X: "0,0 2,4 1,2 0,4 2,0", Y: "0,0 1,0 1,2 0,4 1,2 2,4 1,2 1,0 2,0",
+    Z: "0,0 2,4 0,4 2,4 0,0 2,0", 0: "0,0 0,4 2,4 2,0 0,0 2,4 2,0", 1: "0,0 1,0 1,4 0,3 1,4 1,0 2,0",
+    2: "0,0 0,2 2,2 2,4 0,4 2,4 2,2 0,2 0,0 2,0", 3: "0,0 2,0 2,2 0,2 2,2 2,4 0,4 2,4 2,0", 4: "0,0 2,0 2,4 2,2 0,2 0,4 0,2 2,2 2,0",
+    5: "0,0 2,0 2,2 0,2 0,4 2,4 0,4 0,2 2,2 2,0", 6: "0,0 0,4 2,4 0,4 0,0 2,0 2,2 0,2 2,2 2,0", 7: "0,0 1,0 2,4 0,4 2,4 1,0 2,0",
+    8: "0,0 0,4 2,4 2,0 0,0 0,2 2,2 2,0", 9: "0,0 2,0 2,4 0,4 0,2 2,2 2,0", " ": "0,0 2,0",
+  };
+  function nameToTurtle(name, cm) {
+    const u = cm / 4, pts = [];
+    let x0 = 0;
+    for (const ch of name.toUpperCase()) {
+      const f = FONT[ch];
+      if (!f) continue;
+      for (const xy of f.split(" ")) { const [a, b] = xy.split(",").map(Number); pts.push([(x0 + a) * u, -b * u]); }
+      x0 += 3;                                       // 1 unit gap: the baseline joins the letters
+    }
+    if (pts.length < 2) return [];
+    const steps = pathToTurtle(pts, 1).split(" ").filter(Boolean);
+    const progs = [];                                // each part fits the 255-character program
+    let cur = "";
+    for (const s of steps) {
+      if (cur && (cur + " " + s).length > 250) { progs.push(cur); cur = ""; }
+      cur = cur ? cur + " " + s : s;
+    }
+    if (cur) progs.push(cur);
+    return progs;
+  }
+  // the preview of a program longer than one run (draw() stops at 400 steps)
+  function drawSteps(cv, src) { draw(cv, src.split(" ").slice(0, 400).join(" ")); }
   // Ramer-Douglas-Peucker: keep the corners of a hand-drawn line, drop the wobble
   function simplify(p, eps) {
     if (p.length < 3) return p;
@@ -721,7 +947,14 @@
       <div class="row"><button class="big" data-pad>${L("🎮 Drive pad with the camera")}</button></div>
       <div class="row"><button data-rec>${L("⏺ Record")}</button><button data-replay class="go">${L("▶ Replay")}</button></div>
       <div class="warn" data-recst></div>
-      <p class="warn">${L("Hold an arrow to drive; let go and it stops. Keyboard: arrows, space = stop.")}<br>⚠️ ${L("The wheels turn: robot on the floor!")}</p></div></div></div>`);
+      <p class="warn">${L("Hold an arrow to drive; let go and it stops. Keyboard: arrows, space = stop.")}<br>⚠️ ${L("The wheels turn: robot on the floor!")}</p></div></div>
+      <div class="pp-map"><div><b>${L("🗺️ Live map")}</b><br><canvas width="600" height="600"></canvas>
+        <div class="row"><button data-mapreset>${L("↺ New map")}</button><span class="warn" data-mapst></span></div></div>
+      <div style="flex:1;min-width:240px"><p class="warn">${L("Where the robot thinks it went, from what its wheels were told (Explorer, Maze, Turtle, you...). 💥 = a bump. Real wheels slip: watch the map drift away from the truth!")}</p>
+        <b>${L("💃 Dance DJ")}</b>
+        <div class="row"><button data-song>${L("🎵 Song file")}</button><input type="file" accept="audio/*" hidden data-songf>
+          <button data-mic>${L("🎤 Microphone")}</button><button data-djstop class="no">${L("⏹ Stop DJ")}</button><div class="pp-dj"></div></div>
+        <div class="warn" data-djst>${L("The page listens to the music, finds the beat, and the robot dances on it.")}</div></div></div></div>`);
     root.appendChild(p);
     let v = null, timer = 0, held = null;
     const send = () => { if (v) { POST(`/number/Drive%20X/set?value=${v[0]}`); POST(`/number/Drive%20Y/set?value=${v[1]}`); } };
@@ -774,7 +1007,129 @@
     };
     const ku = (e) => { if (KEYS[e.key]) stop(); };
     addEventListener("keydown", kd); addEventListener("keyup", ku); addEventListener("blur", stop);
-    panelStop = () => { stop(); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", stop); };
+
+    // 🗺️ live map: "x,y,heading,bumps" from the robot (cm, its own dead reckoning)
+    const mcv = p.querySelector(".pp-map canvas"), mst = p.querySelector("[data-mapst]");
+    let trail = [], bumpsAt = [], lastBumps = -1, lastMap = "";
+    try { const m = JSON.parse(sessionStorage.getItem("pg-map") || "{}"); trail = m.t || []; bumpsAt = m.b || []; } catch (e) {}
+    function drawMap(pose) {
+      const g = mcv.getContext("2d"), W = mcv.width;
+      g.clearRect(0, 0, W, W);
+      const xs = trail.map((q) => q[0]).concat([0]), ys = trail.map((q) => q[1]).concat([0]);
+      const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+      const span = Math.max(maxx - minx, maxy - miny, 100), k = (W - 80) / span;
+      const cx = W / 2 - (minx + maxx) / 2 * k, cy = W / 2 + (miny + maxy) / 2 * k;
+      const P = (q) => [cx + q[0] * k, cy - q[1] * k];
+      g.strokeStyle = "#0001"; g.lineWidth = 1;                  // 10 cm squares (50 cm when far)
+      const step = (span > 400 ? 50 : 10) * k;
+      for (let c = cx % step; c < W; c += step) { g.beginPath(); g.moveTo(c, 0); g.lineTo(c, W); g.stroke(); }
+      for (let c = cy % step; c < W; c += step) { g.beginPath(); g.moveTo(0, c); g.lineTo(W, c); g.stroke(); }
+      g.strokeStyle = "#1565c0"; g.lineWidth = 5; g.lineJoin = g.lineCap = "round";
+      g.beginPath(); trail.forEach((q, i) => { const [a, b] = P(q); i ? g.lineTo(a, b) : g.moveTo(a, b); }); g.stroke();
+      g.fillStyle = "#2e7d32"; g.beginPath(); g.arc(...P([0, 0]), 9, 0, 7); g.fill();
+      g.font = "28px system-ui"; g.textAlign = "center"; g.textBaseline = "middle";
+      bumpsAt.forEach((q) => g.fillText("💥", ...P(q)));
+      if (pose) {
+        const [a, b] = P(pose), r = pose[2] * Math.PI / 180;       // the robot, pointing its way
+        g.fillStyle = "#c62828"; g.beginPath();
+        g.moveTo(a + Math.sin(r) * 22, b - Math.cos(r) * 22);
+        g.lineTo(a + Math.sin(r + 2.5) * 16, b - Math.cos(r + 2.5) * 16);
+        g.lineTo(a + Math.sin(r - 2.5) * 16, b - Math.cos(r - 2.5) * 16); g.fill();
+      }
+    }
+    drawMap(null);
+    p.querySelector("[data-mapreset]").addEventListener("click", async () => {
+      await POST("/button/" + enc("Live map: reset") + "/press");
+      trail = []; bumpsAt = []; lastBumps = 0; lastMap = "";
+      sessionStorage.removeItem("pg-map");
+      drawMap([0, 0, 0]);
+    });
+    every(400, () => GET("/text_sensor/" + enc("Live map")).then((j) => {
+      if (!j || !j.state || j.state === lastMap) return;
+      lastMap = j.state;
+      const [x, y, hd, bumps] = j.state.split(",").map(Number);
+      if ([x, y, hd, bumps].some(isNaN)) return;
+      const l = trail[trail.length - 1];
+      if (!l || Math.hypot(l[0] - x, l[1] - y) >= 1) trail.push([x, y]);
+      if (trail.length > 3000) trail.splice(0, 1000);
+      if (lastBumps >= 0 && bumps > lastBumps) bumpsAt.push([x, y]);
+      lastBumps = bumps;
+      try { sessionStorage.setItem("pg-map", JSON.stringify({ t: trail, b: bumpsAt })); } catch (e) {}
+      mst.textContent = `${Math.round(Math.hypot(x, y))} cm ${L("from the start")} · ${bumps} 💥`;
+      drawMap([x, y, hd]);
+    }));
+
+    // 💃 Dance DJ: the beat = a sudden jump of the bass in the music
+    const djSt = p.querySelector("[data-djst]"), djDot = p.querySelector(".pp-dj"), songF = p.querySelector("[data-songf]");
+    let ac = null, src = null, audio = null, djTimer = 0, micStream = null;
+    const MOVES = [[-100, 0], [100, 0], [100, 0], [-100, 0], [0, 100], [0, -100], [-100, 0], [100, 0]];
+    let move = 0, lastBeat = 0;
+    const hist = [];
+    function djStop() {
+      clearInterval(djTimer); djTimer = 0;
+      if (audio) { audio.pause(); audio = null; }
+      if (micStream) { micStream.getTracks().forEach((t) => t.stop()); micStream = null; }
+      if (src) { try { src.disconnect(); } catch (e) {} src = null; }
+      POST("/number/Drive%20X/set?value=0"); POST("/number/Drive%20Y/set?value=0");
+      djDot.style.transform = "";
+    }
+    function djStart(node, label) {
+      const an = ac.createAnalyser();
+      an.fftSize = 1024;
+      node.connect(an);
+      const bins = new Uint8Array(an.frequencyBinCount), bass = Math.max(2, Math.round(150 / (ac.sampleRate / an.fftSize)));
+      hist.length = 0;
+      djSt.textContent = label;
+      djTimer = setInterval(() => {
+        an.getByteFrequencyData(bins);
+        let e = 0;
+        for (let i = 1; i < bass; i++) e += bins[i] * bins[i];
+        e /= bass;
+        const avg = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : e;
+        hist.push(e); if (hist.length > 40) hist.shift();
+        const now = performance.now();
+        djDot.style.transform = `scale(${1 + Math.min(1, e / 40000)})`;
+        if (hist.length > 20 && e > avg * 1.35 && e > 3000 && now - lastBeat > 330) {   // a beat!
+          lastBeat = now;
+          const [x, y] = MOVES[move++ % MOVES.length];
+          POST(`/number/Drive%20X/set?value=${x}`); POST(`/number/Drive%20Y/set?value=${y}`);
+          setTimeout(() => { POST("/number/Drive%20X/set?value=0"); POST("/number/Drive%20Y/set?value=0"); }, 200);
+          djDot.style.background = ["#ef6c00", "#1565c0", "#2e7d32", "#c2185b"][move % 4];
+        }
+      }, 30);
+    }
+    p.querySelector("[data-song]").addEventListener("click", () => songF.click());
+    songF.addEventListener("change", () => {
+      const f = songF.files[0];
+      if (!f) return;
+      djStop();
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      audio = new Audio(URL.createObjectURL(f));
+      audio.onended = djStop;
+      src = ac.createMediaElementSource(audio);
+      src.connect(ac.destination);
+      audio.play();
+      djStart(src, "🎵 " + f.name);
+      songF.value = "";
+    });
+    p.querySelector("[data-mic]").addEventListener("click", async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        djSt.textContent = L("The browser only allows the microphone on https pages: use a 🎵 Song file instead.");
+        return;
+      }
+      djStop();
+      try {
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+        ac.resume();
+        src = ac.createMediaStreamSource(micStream);
+        djStart(src, L("🎤 Listening: play some music near the computer!"));
+      } catch (e) { djSt.textContent = L("No microphone: use a 🎵 Song file instead."); }
+    });
+    p.querySelector("[data-djstop]").addEventListener("click", () => { djStop(); djSt.textContent = L("The page listens to the music, finds the beat, and the robot dances on it."); });
+
+    panelStop = () => { stop(); djStop(); removeEventListener("keydown", kd); removeEventListener("keyup", ku); removeEventListener("blur", stop); };
   }
 
   // 🎮 Demos: one card per demo, the one running is green
@@ -830,6 +1185,7 @@
   }
 
   function start() {
+    fetch("/button/" + encodeURIComponent("Page opened") + "/press", { method: "POST", body: "" }).catch(() => null);
     const st = document.createElement("style");
     st.textContent = css;
     document.head.appendChild(st);

@@ -69,7 +69,7 @@
           <tr><th>Où</th><td>Page web, carte 🎮 Demos, <em>Demo mode</em></td></tr>
           <tr><th>Code</th><td><code>packages/loops.yaml</code> (un pas toutes les 100&nbsp;ms), <code>demo.h</code> (caméra), <code>demo_logic.h</code> (calculs, testés sur PC)</td></tr>
           <tr><th>Capteurs</th><td>la caméra, les 3 interrupteurs sur GPIO0</td></tr>
-          <tr><th>Modes</th><td>Explorer, Papillon, Chien de garde, Suivre, Tortue, Sumo, Max power, Suiveur de ligne, Cartes de couleur, Labyrinthe, Chasse à la couleur (+ l'Animal, un mode Labo)</td></tr>
+          <tr><th>Modes</th><td>Explorer, Papillon, Chien de garde, Suivre, Tortue, Sumo, Max power, Suiveur de ligne, Cartes de couleur, Labyrinthe, Chasse à la couleur, Codeur à cartes, Jedi (+ l'Animal, Simon des couleurs et Trésor Wi-Fi, des modes Labo)</td></tr>
           <tr><th>Voir aussi</th><td><a href="cam-plugin-v5-software.html">Logiciel</a> &middot; <a href="cam-plugin-v5-hardware.html">Matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">Firmware &amp; démos</a></td></tr>
         </table>
       </div>
@@ -93,6 +93,11 @@
           <li><a href="#maze">Labyrinthe 🧩</a></li>
           <li><a href="#hunt">Chasse à la couleur 🎯</a></li>
           <li><a href="#pet">Animal 🐶 (Labo)</a></li>
+          <li><a href="#coder">Codeur à cartes 🃏</a></li>
+          <li><a href="#jedi">Jedi 🖐️</a></li>
+          <li><a href="#simon">Simon des couleurs 🎵 (Labo)</a></li>
+          <li><a href="#treasure">Trésor Wi-Fi 💎 (Labo)</a></li>
+          <li><a href="#map">Carte en direct 🗺️</a></li>
         </ol>
       </div>
 
@@ -147,6 +152,7 @@
         <li><strong>Deux images de suite</strong> au-dessus du seuil (15&nbsp;% par défaut) : <strong>alarme</strong>. Il prend la photo de l&rsquo;intrus (l&rsquo;image suivante, avant de bouger, pour qu&rsquo;elle ne soit pas floue), aboie ou joue la sirène (la liste sauvegardée <em>Guard sound</em> : Bark 🐶, Siren 🚨 ou Both), allume le gyrophare, fait un bond en avant puis en arrière, et montre la photo sur l&rsquo;OLED pendant 5&nbsp;s avec « CAUGHT YOU! ». Puis 8&nbsp;s de repos.</li>
         <li><strong>Une lampe qui clignote</strong> change toute l&rsquo;image pendant une seule image : la règle des deux images l&rsquo;ignore. Essaie ci-dessus avec « 1 image suffit » et regarde les fausses alertes.</li>
       </ul>
+      <p><strong>Le chien qui aboie :</strong> pendant l&rsquo;alarme, un chien de dessin animé remplit l&rsquo;OLED. Sa gueule s&rsquo;ouvre d&rsquo;autant plus que la note de l&rsquo;aboiement est aiguë (chaque jappement glisse de 1900&nbsp;Hz à 660&nbsp;Hz), ses oreilles s&rsquo;envolent et &laquo;&nbsp;WOOF!&nbsp;&raquo; saute d&rsquo;un côté à l&rsquo;autre ; un grognement montre ses dents. L&rsquo;écran est redessiné toutes les 150&nbsp;ms (une image complète prend environ 100&nbsp;ms sur le bus I&sup2;C). Ensuite seulement vient la photo &laquo;&nbsp;CAUGHT YOU!&nbsp;&raquo;.</p>
       <p>Un buzzer piézo ne sait faire que des notes, pas du bruit. Alors comment aboie-t-il ? Chaque « wouf » est une glissade très rapide d&rsquo;une note aiguë vers une note grave :</p>
       <div class="cpw" data-w="m_sound"></div>
 
@@ -212,6 +218,23 @@
       <p>Le Papillon avec une couleur. Choisissez <em>Couleur à chasser</em> (rouge, vert, bleu, jaune). Dans chaque image, chaque pixel est classé comme une carte ; une colonne avec 4 pixels ou plus de la couleur compte, et 3 colonnes font une cible. Sa place (gauche &hellip; droite) et sa largeur dirigent le robot exactement comme la lumière du Papillon : regarder, tourner selon l'écart, s'approcher ; rien vu = tourner pour chercher ; la couleur remplit presque la moitié de la vue = <em>trouvé</em>, une mélodie et une danse.</p>
       <h2 id="pet">Animal 🐶 (mode Labo)</h2>
       <p>Pas une démo mais un mode Labo : un animal robot avec un sentiment, la <em>joie</em>, de 0 à 100. Il perd 1 point toutes les 4&nbsp;s. Une caresse (un clic sur un bouton) donne 12 et il ronronne, avec des yeux amoureux ; 6 caresses en 4&nbsp;s, c'est trop : il grogne et perd 10. Quand la caméra dit qu'il fait noir (niveau de lumière sous 12), il s'endort et retrouve doucement sa joie. Sous 25 il est triste et gémit toutes les 20&nbsp;s. Ses yeux montrent son humeur, l'anneau jaune et une barre sur l'OLED sa joie, et les LED RVB sa couleur (vert content, rose amoureux, bleu triste, violet endormi, rouge fâché).</p>
+      <h2 id="coder">Codeur à cartes 🃏</h2>
+      <p>Les cartes de couleur, mais le programme est d&rsquo;abord écrit puis exécuté : une vraie <em>compilation, puis exécution</em>. Le robot reste immobile et regarde le milieu de l&rsquo;image (le tiers central). Montre les cartes une par une :</p>
+      <table class="wikitable"><tr><th>Carte</th><th>Commande</th></tr>
+        <tr><td>🟩 vert</td><td><code>F20</code> : avancer de 20&nbsp;cm</td></tr>
+        <tr><td>🟦 bleu</td><td><code>L90</code> : tourner à gauche</td></tr>
+        <tr><td>🟨 jaune</td><td><code>R90</code> : tourner à droite</td></tr>
+        <tr><td>🟥 rouge</td><td><code>BEEP</code></td></tr></table>
+      <p>Une carte compte quand elle est vue sur <strong>deux images de suite</strong> (une seule peut être un reflet), et la même couleur ne compte à nouveau qu&rsquo;après avoir retiré la carte : c&rsquo;est le <code>CardReader</code> de <code>demo_logic.h</code>, testé sur PC. Chaque carte joue sa note. Un clic sur un bouton (ou la 12<sup>e</sup> carte) transforme les cartes en programme <a href="#turtle">Tortue</a> et le lance : les enfants voient leurs cartes apparaître en texte dans l&rsquo;onglet 🐢 Tortue.</p>
+      <h2 id="jedi">Jedi 🖐️</h2>
+      <p>Le cerveau de <a href="#follow">Suivre</a>, à l&rsquo;envers. Il reste immobile et regarde la grille de mouvement ; deux images de suite doivent être d&rsquo;accord sur l&rsquo;endroit du mouvement. Une main agitée dans le tiers <strong>gauche</strong> ou <strong>droit</strong> : il tourne de ce côté. Une main qui bouge <strong>juste devant</strong> : la Force le repousse pendant 0,45&nbsp;s, avec un &laquo;&nbsp;whoosh&nbsp;&raquo;. Après chaque geste il réapprend la scène, car bouger change toute l&rsquo;image.</p>
+      <h2 id="simon">Simon des couleurs 🎵 (mode Labo)</h2>
+      <p>Un jeu de mémoire sans roues. Le robot montre une suite de couleurs : chacune allumée 0,5&nbsp;s sur les LED RGB avec sa note (rouge do, vert mi, bleu sol, jaune do aigu), 0,25&nbsp;s d&rsquo;obscurité entre elles. Puis c&rsquo;est ton tour : montre les cartes à la caméra dans le même ordre, lues comme pour le Codeur. Juste = sa note ; toute la suite = une fanfare et une couleur de plus ; faux, ou 12&nbsp;s sans carte = perdu, le rouge clignote et on recommence à une. La barre de LED montre le tour, l&rsquo;OLED le meilleur score ; un clic lance une nouvelle partie.</p>
+      <h2 id="treasure">Trésor Wi-Fi 💎 (mode Labo)</h2>
+      <p>Cache-cache avec les ondes radio. Un robot est le trésor : laisse <em>Trésor à trouver</em> vide et son OLED dit &laquo;&nbsp;Find me: 86384c&nbsp;&raquo; (la fin de son nom). Il envoie un tout petit message 4 fois par seconde. Sur les robots chasseurs, tape ces 6 lettres. Un chasseur écoute <em>toutes</em> les trames Wi-Fi de son canal (le mode &laquo;&nbsp;promiscuous&nbsp;&raquo; de la radio ; sa propre connexion continue) et ne garde que celles <em>envoyées</em> par le trésor : chacune porte l&rsquo;adresse de l&rsquo;expéditeur et la force à laquelle elle est arrivée. Deux fois par seconde il en fait la moyenne : &minus;90&nbsp;dBm c&rsquo;est loin (froid), &minus;40&nbsp;dBm c&rsquo;est tout près (BRÛLANT !). Barre de LED, couleur RGB et bips plus rapides disent la même chose. Un téléphone ou un portable sur le même Wi-Fi peut aussi être le trésor : utilise la fin de son adresse MAC Wi-Fi.</p>
+      <p>Pourquoi ne pas simplement chercher le point d&rsquo;accès d&rsquo;un téléphone ? Une recherche (scan) fait quitter son canal à la radio, et ESPHome lit lui-même chaque scan pour décider s&rsquo;il change de point d&rsquo;accès : notre scan a planté la carte. Écouter sur notre propre canal est plus doux : rien n&rsquo;est envoyé, rien ne change.</p>
+      <h2 id="map">Carte en direct 🗺️</h2>
+      <p>Toutes les 40&nbsp;ms le firmware additionne ce qu&rsquo;il a dit aux roues : leur moyenne est la vitesse vers l&rsquo;avant, leur différence le virage, à l&rsquo;échelle de l&rsquo;étalonnage Tortue (cm par seconde, degrés par seconde). C&rsquo;est l&rsquo;<em>estime</em>, la façon dont les navires trouvaient leur position avant le GPS (<code>odo_step</code> dans <code>demo_logic.h</code>, testé sur PC). L&rsquo;onglet 🚗 Conduite dessine le trajet et un 💥 à chaque choc. Les vraies roues glissent, donc la carte s&rsquo;éloigne peu à peu de la vérité : roule un carré et regarde s&rsquo;il se referme. Les vrais robots corrigent avec des repères ; le nôtre pourrait utiliser des cartes de couleur&hellip;</p>
       <hr>
       <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-software.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-v5-hardware.html">v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">v5 &mdash; firmware ESPHome &amp; démos</a></p>
 

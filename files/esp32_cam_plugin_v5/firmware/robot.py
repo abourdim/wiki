@@ -8,6 +8,7 @@
     python3 robot.py sing [tune]               every robot plays the same tune at once
     python3 robot.py orchestra [song]          a round: each robot starts a little later
     python3 robot.py wave [rounds]             a rainbow light wave from robot to robot
+    python3 robot.py conga [leader] [seconds]  conga line: drive the leader, the others copy it later
     python3 robot.py <board> turtle <file> [run]   a Turtle program from a text file
     python3 robot.py <board> identify          beep + LED chase: which robot is this one?
     python3 robot.py <board> status            every value, group by group
@@ -88,6 +89,10 @@ def read_events(board, wait=10.0, quiet=2.5):
     """Everything the board describes when a page connects: groups, then every
     control with its state, options and limits (the web page's /events stream)."""
     ents, groups, about = {}, {}, {}
+    try:                                    # the OLED animations pause: the list comes ~3x faster
+        http(board, "/button/Page%20opened/press", "POST", timeout=2)
+    except OSError:
+        pass                                # older firmware: no such button
     try:
         r = urllib.request.urlopen(f"http://{board}/events", timeout=wait)
     except OSError as e:
@@ -507,6 +512,99 @@ def cmd_wave(rounds=3):
             except Fail as e:
                 bad(f"{ip}: {e}")
     ok(f"{rounds} waves over {len(boards)} robots")
+    return 0
+
+def cmd_conga(leader=None, delay=1.5):
+    """Drive the leader (its web page's Drive tab, or robot.py <leader> drive): each
+    other robot does the same moves, robot 2 after `delay` s, robot 3 after 2 x delay..."""
+    delay = float(delay)
+    boards = all_boards()
+    if leader:
+        leader = resolve(leader)
+    elif boards:
+        leader = next(iter(boards))
+    if not leader:
+        return 1
+    followers = [ip for ip in boards if ip != leader]
+    title(f"🚂 Conga line: {len(followers)} robot{'s' if len(followers) != 1 else ''} follow {leader}, {delay:g} s apart")
+    if not followers:
+        warn("Only one robot found: the conga needs two or more.")
+        return 1
+    if not confirm("The followers' wheels will turn: robots on the floor, in a line, facing the same way?"):
+        return 1
+    for i, ip in enumerate(followers):
+        info(f"wagon {i + 2}: {ip} ({boards.get(ip, '')}), {(i + 1) * delay:g} s late")
+    info(f"Drive the leader with its web page (http://{leader} 🚗 Drive tab) or: robot.py {leader} drive")
+    info("Ctrl+C = stop everybody")
+    hist = [(time.time(), 0.0, 0.0)]                     # (when, x, y) of the leader
+    lock, stop = threading.Lock(), threading.Event()
+
+    def follower(ip, late):
+        sent, sent_t = (0.0, 0.0), 0.0
+        while not stop.is_set():
+            now = time.time()
+            with lock:
+                xy = (0.0, 0.0)
+                for t, x, y in hist:
+                    if t <= now - late:
+                        xy = (x, y)
+                    else:
+                        break
+            if xy != sent or (xy != (0.0, 0.0) and now - sent_t > 0.3):   # keep the drive watchdog fed
+                try:
+                    post(ip, f"/number/{q('Drive X')}/set?value={xy[0]:g}")
+                    post(ip, f"/number/{q('Drive Y')}/set?value={xy[1]:g}")
+                    sent, sent_t = xy, now
+                except Fail as e:
+                    bad(f"{ip}: {e}")
+                    time.sleep(1)
+            time.sleep(0.08)
+
+    threads = [threading.Thread(target=follower, args=(ip, (i + 1) * delay), daemon=True)
+               for i, ip in enumerate(followers)]
+    for t in threads:
+        t.start()
+    r = urllib.request.urlopen(f"http://{leader}/events", timeout=10)
+    sock = getattr(getattr(getattr(r, "fp", None), "raw", None), "_sock", None)
+    if sock:
+        sock.settimeout(120)
+    names, kind, cur = {}, "", {"Drive X": 0.0, "Drive Y": 0.0}
+    try:
+        while True:
+            line = r.readline()
+            if not line:
+                bad("The leader closed the connection (restart?)")
+                break
+            line = line.decode("utf-8", "replace").rstrip("\r\n")
+            if line.startswith("event:"):
+                kind = line[6:].strip()
+            elif line.startswith("data:") and kind == "state":
+                try:
+                    d = json.loads(line[5:])
+                except ValueError:
+                    continue
+                key = d.get("id") or d.get("name")
+                if d.get("name"):
+                    names[key] = d["name"]
+                n = names.get(key)
+                if n in cur and isinstance(d.get("value"), (int, float)):
+                    cur[n] = float(d["value"])
+                    with lock:
+                        now = time.time()
+                        hist.append((now, cur["Drive X"], cur["Drive Y"]))
+                        while len(hist) > 2 and hist[1][0] < now - delay * (len(followers) + 2):
+                            hist.pop(0)                 # older than the last wagon needs
+    except KeyboardInterrupt:
+        print()
+    finally:
+        stop.set()
+        r.close()
+        for ip in followers:
+            try:
+                post(ip, "/button/Stop/press")
+            except Fail:
+                pass
+        ok("Everybody stopped.")
     return 0
 
 def cmd_find():
@@ -1170,6 +1268,11 @@ def main(argv):
         return cmd_orchestra(argv[1] if len(argv) > 1 else "jacques")
     if argv[0] == "wave":
         return cmd_wave(argv[1] if len(argv) > 1 else 3)
+    if argv[0] == "conga":
+        a = argv[1:]
+        secs = next((x for x in a if re.fullmatch(r"\d+(\.\d+)?", x)), 1.5)
+        lead = next((x for x in a if x != secs), None)
+        return cmd_conga(lead, secs)
     if argv[0] == "load-all":
         if len(argv) < 2:
             print(__doc__); return 1

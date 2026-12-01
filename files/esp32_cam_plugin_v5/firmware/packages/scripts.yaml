@@ -183,8 +183,13 @@ script:
       # photo booth, whose countdown and photo need the screen.
       - lambda: |-
           if (id(photo_booth_run).is_running()) return;
+          // Card coder: a click runs the cards shown so far
+          if (id(demo_mode) == demo::MODE_CODER) { id(coder_go) = true; return; }
           // Lab modes where the click is an input (no address page then)
           switch (id(lab_mode)) {
+            case demo::LAB_SIMON:                       // start a new game
+              id(simon_restart) = true;
+              return;
             case demo::LAB_BINARY_QUIZ:
               id(quiz_clicks)++;
               id(quiz_click_ms) = millis();
@@ -199,6 +204,7 @@ script:
               return;
             case demo::LAB_THEREMIN:
             case demo::LAB_WIFI_HUNT:
+            case demo::LAB_TREASURE:
               id(lab_mute) = !id(lab_mute);
               if (id(lab_mute)) demo::tone(id(buzzer_out), 0);
               id(lab_note) = -1;                        // the theremin plays again at once
@@ -281,12 +287,8 @@ script:
             id(photo_pending) = true;
           }
           id(guard_alarms).publish_state(id(guard_count));
-          if (!id(eyes_switch).state) {            // with eyes on, they get angry instead
-            id(oled_hold_until) = millis() + 6000;
-            id(oled).show_page(id(page_board));
-          } else {
-            id(oled_hold_until) = 0;
-          }
+          id(oled_hold_until) = millis() + 8000;    // the barking dog, then the photo
+          id(oled).show_page(id(page_dog));
       - component.update: oled
       - script.execute: leds_take
       - globals.set: { id: guard_leds, value: "true" }
@@ -307,6 +309,10 @@ script:
       - script.execute: { id: drive, x: 0, y: -1 }
       - delay: 200ms
       - script.execute: { id: drive, x: 0, y: 0 }
+      - wait_until:                                    # let the dog finish barking on the OLED
+          condition:
+            lambda: "return !id(bark).is_running() && !id(bark_later).is_running() && !id(buzzer).is_playing();"
+          timeout: 4s
       - lambda: |-
           id(photo_pending) = false;
           if (demo::photo_done && demo::photo_valid) {   // "CAUGHT YOU!" + the photo for 5 s

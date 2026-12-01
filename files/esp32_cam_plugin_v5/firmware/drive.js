@@ -220,6 +220,9 @@
       ["· Binary clock ⏰", "Hours on the yellow LEDs, minutes on the green ones, in binary."],
       ["· Binary quiz 🔢", "The yellow LEDs show a number in binary: click that many times. 3 right = harder."],
       ["· Game of Life 🧬", "Cells live and die on the OLED, starting from the camera picture. Click = new picture."],
+      ["· Colour Simon 🎵", "A memory game: the robot shows colours (lights + notes); repeat them by holding colour cards up to the camera, one by one. One more colour each round. Click a switch = new game."],
+      ["· Wi-Fi treasure 💎", "Hide-and-seek with radio waves. One robot is the treasure: leave \"Treasure to find\" empty, its OLED says \"Find me: 86384c\". Hide it. On the other robots type those 6 letters: lights, LED bar and beeps get hotter as they get closer. A phone or laptop on the same Wi-Fi can be the treasure too (the last 6 characters of its Wi-Fi MAC). Click = beeps on / off."],
+      ["Treasure to find", "Wi-Fi treasure: empty = this robot is the treasure; the last 6 characters of another robot's name (or of a phone's Wi-Fi MAC) = hunt it."],
       ["· Pet 🐶", "A robot pet: pat it (click a switch) and it purrs; too many pats = cross; in the dark it sleeps. Its joy is on the yellow ring: if it gets sad, pat it!"],
       ["· QR code 🔳", "Scan it with a phone to open this page (or join the hotspot when there is no Wi-Fi)."],
     ]],
@@ -236,7 +239,7 @@
       ["Demo mode", "The robot plays by itself. ⚠️ Most demos move: put it on the floor. Stop ends any demo. Each demo:"],
       ["· Explorer 🤖", "Drives around and sometimes stops to look left and right. A bump = back off and turn; bumped again soon = the other way; stuck in a corner = it backs off further and turns round."],
       ["· Moth 🦋", "Finds the brightest light in the camera picture, turns to it and drives to it. A tune and a happy wiggle when it gets there."],
-      ["· Guard dog 🚨", "Watches the camera. A little movement = a warning growl; a real one = it barks (see Guard sound), takes the intruder's photo (\"CAUGHT YOU!\" on the OLED), police lights and a lunge."],
+      ["· Guard dog 🚨", "Watches the camera. A little movement = a warning growl; a real one = it barks (see Guard sound), barks on the OLED as a cartoon dog, takes the intruder's photo (\"CAUGHT YOU!\" on the OLED), police lights and a lunge."],
       ["· Follow 👋", "Turns towards what moves in front of the camera (your hand), once two pictures in a row agree where it is."],
       ["· Turtle 🐢", "Runs the Turtle program (see 🐢 Turtle)."],
       ["· Sumo 🥊", "A 60 s round: spins, stops to look for the other robot moving, aims and charges; pushes while a switch touches it. Time and pushes on the OLED, a victory dance at the end."],
@@ -245,6 +248,11 @@
       ["· Maze 🧩", "Right hand on the wall: it curves right to keep touching the wall, a bump = back up and turn left. Solves any maze whose walls are joined."],
       ["· Colour hunt 🎯", "Finds the colour you chose (Hunt colour) with the camera, turns to it and drives to it. A tune when it gets there."],
       ["· Line follower 🛣️", "Follows a tape line on the floor with the camera, steering smoothly; lost = it turns back to where the line was. A tape strip across the track = finish line: lap times on the OLED."],
+      ["· Card coder 🃏", "Programming with cards: hold colour cards up to the camera one by one (green = forward 20 cm, blue = left, yellow = right, red = beep). Each card beeps. Click a switch: the robot runs your cards!"],
+      ["· Jedi 🖐️", "Use the Force: wave a hand on the left of the camera and it turns left, on the right it turns right, a hand right in front pushes it back."],
+      ["Live map", "Where the robot thinks it is (x, y in cm, heading, bumps), from what its wheels were told. The 🚗 Drive tab draws it."],
+      ["Page opened", "The web page presses it by itself when it opens: the OLED animations pause 8 s so the page loads faster."],
+      ["Live map: reset", "Start a new map from here."],
       ["Hunt colour", "The colour the Colour hunt demo looks for."],
       ["Start in", "A demo that starts by itself after you switch the board on, after a 5 s countdown. A click stops the countdown. Off = start still."],
       ["Line follower: white line", "On: follow a white line on a dark floor. Off: a dark line on a light floor."],
@@ -1007,6 +1015,8 @@
     }
     open.addEventListener("click", start);
     closeB.addEventListener("click", close);
+    // page.js: the 🐢 Turtle tab films the robot's run, one frame per step
+    window.cpwStudio = { open: () => { if (!on) start(); }, frame: () => { if (on) addFrame(true); }, frames: () => stop.length };
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && on) close(); });
     document.addEventListener("visibilitychange", () => { if (document.hidden && on && !recorder && !lapse) close(); });
   }

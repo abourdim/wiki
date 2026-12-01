@@ -361,6 +361,16 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <li><strong>Toute une classe</strong> : <code>robot.py sing</code>, <code>orchestra jacques</code> (un canon, chaque robot 4&nbsp;s apr&egrave;s l'autre), <code>wave</code> (une vague arc-en-ciel), aussi dans <code>./launch.sh class</code>.</li>
       </ul>
 
+      <h3>Nouveau : coder avec des cartes, la Force, des jeux et des cartes</h3>
+      <ul>
+        <li><strong>Démos</strong> : <em>Codeur à cartes 🃏</em> (montre des cartes de couleur à la caméra une par une, vert = avancer 20&nbsp;cm, bleu = gauche, jaune = droite, rouge = bip ; un clic les lance en programme Tortue), <em>Jedi 🖐️</em> (une main d&rsquo;un côté le fait tourner, une main devant le repousse). Le <em>Chien de garde</em> aboie maintenant sur l&rsquo;OLED en chien de dessin animé. Voir <a href="cam-plugin-v5-modes.html#coder">comment ils marchent</a>.</li>
+        <li><strong>Labo</strong> : <em>Simon des couleurs 🎵</em> (répète les couleurs du robot avec des cartes ; une de plus à chaque tour) et <em>Trésor Wi-Fi 💎</em> (un robot se cache avec <em>Trésor à trouver</em> vide, les autres tapent la fin de son nom et jouent au chaud / froid avec son signal radio).</li>
+        <li><strong>Page</strong>, onglet 🐢 Tortue : 🧩 Blocs (touche des blocs, ils écrivent le programme ; une ligne rouge montre où va le suivant), ✍️ écrire ton prénom (en capitales, les longs prénoms en plusieurs parties), 🎬 filmer chaque étape (une image du 📷 Studio par étape : le film vu par le robot). Onglet 🚗 Conduite : 🗺️ Carte en direct (le trajet d&rsquo;après les ordres aux roues, 💥 aux chocs) et 💃 DJ de danse (choisis un fichier musique : le robot danse sur le rythme).</li>
+        <li><strong>Toute une classe</strong> : <code>robot.py conga</code> (conduis le premier ; chaque autre robot le copie 1,5&nbsp;s plus tard), aussi dans <code>./launch.sh class</code>.</li>
+        <li><strong>Page plus rapide</strong> : en s&rsquo;ouvrant, la page appuie sur <em>Page ouverte</em> : les animations de l&rsquo;OLED font une pause de 8&nbsp;s, et le robot envoie ses 110 réglages en 4&nbsp;s environ au lieu de 12 (les yeux bloquent la boucle principale ~100&nbsp;ms par image).</li>
+      </ul>
+
+
       <h2 id="lab">🧪 Lab : modes sciences et maths</h2>
       <p>Choisissez-en un dans <em>Lab mode</em> (groupe 🧪 Lab). Ils ne font pas bouger le robot : ils marchent sur une table, et pendant qu'on conduit. Le Lab prend l'OLED (apr&egrave;s Max power et Morse), la barre de LED et, pour trois d'entre eux, les LED RGB. Dans certains modes, le clic sur l'interrupteur fait partie du jeu.</p>
       <table class="wikitable">

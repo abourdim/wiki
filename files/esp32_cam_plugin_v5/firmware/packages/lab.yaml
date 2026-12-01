@@ -14,6 +14,12 @@
 #   Game of Life   Conway's automaton on the OLED, started from the camera picture.
 #                  Click: start again from the camera
 #   QR code        scan it with a phone: opens the web page (or joins the hotspot)
+#   Pet            a robot pet: pat it (click), it gets sad, cross, sleepy...
+#   Colour Simon   the robot plays colours and notes; repeat them by holding colour
+#                  cards up to the camera. One more each round. Click: new game
+#   Wi-Fi treasure one robot hides (Treasure to find empty: it broadcasts), the others
+#                  hunt it (Treasure to find = the last 6 characters of its name):
+#                  LED bar + RGB + beeps = how close. Click: beeps on / off
 #
 # The Lab mode owns the OLED page (after Max power and Morse), the LED bar while
 # lab_bar >= 0, and the RGB LEDs for Theremin, Chameleon and Wi-Fi hunt.
@@ -54,6 +60,27 @@ globals:
   - id: pet_mood           # Pet: demo::eyes mood shown (-1 = none yet)
     type: int
     initial_value: "-1"
+  - id: simon_restart      # Colour Simon: a click = new game
+    type: bool
+    initial_value: "false"
+  - id: simon_level        # Colour Simon: colours in this round
+    type: int
+    initial_value: "0"
+  - id: simon_best
+    type: int
+    initial_value: "0"
+  - id: simon_phase        # 0 watch me, 1 your turn, 2 wrong, 3 right
+    type: int
+    initial_value: "0"
+  - id: simon_last         # last colour shown or read (demo::Colour, -1 none)
+    type: int
+    initial_value: "-1"
+  - id: treasure_role      # Wi-Fi treasure: 1 the treasure, 2 hunting, 3 bad name
+    type: int
+    initial_value: "0"
+  - id: treasure_rssi      # Wi-Fi treasure: its signal, dBm (0 = not found)
+    type: int
+    initial_value: "0"
   - id: lab_rssi           # Wi-Fi hunt: last signal, dBm (0 = none)
     type: int
     initial_value: "0"
@@ -93,6 +120,18 @@ globals:
   - id: qr_text            # what the QR code holds now
     type: std::string
 
+text:
+  - platform: template
+    id: treasure_target
+    name: "Treasure to find"
+    web_server: { sorting_group_id: g_lab, sorting_weight: 3 }
+    icon: mdi:treasure-chest
+    mode: text
+    max_length: 24
+    optimistic: true
+    restore_value: true
+    initial_value: ""          # empty = this robot is the treasure
+
 qr_code:
   - id: qr_web
     value: "http://esp32-cam-plugin.local/"   # replaced at run time by the real address
@@ -106,7 +145,8 @@ select:
     icon: mdi:flask
     optimistic: true
     options: ["Off", "Theremin 🎵", "Chameleon 🦎", "Light logger 📈", "Wi-Fi hunt 📡",
-              "Binary clock ⏰", "Binary quiz 🔢", "Game of Life 🧬", "QR code 🔳", "Pet 🐶"]
+              "Binary clock ⏰", "Binary quiz 🔢", "Game of Life 🧬", "QR code 🔳", "Pet 🐶",
+              "Colour Simon 🎵", "Wi-Fi treasure 💎"]
     initial_option: "Off"      # not saved: the board starts in its normal pages
     on_value:
       - lambda: |-
@@ -119,13 +159,17 @@ select:
           id(lab_note) = -1;
           demo::tone(id(buzzer_out), 0);
           // the RGB LEDs: Theremin, Chameleon and Wi-Fi hunt colour them
-          const bool rgb = i == LAB_THEREMIN || i == LAB_CHAMELEON || i == LAB_WIFI_HUNT || i == LAB_PET;
+          const bool rgb = i == LAB_THEREMIN || i == LAB_CHAMELEON || i == LAB_WIFI_HUNT || i == LAB_PET ||
+                         i == LAB_SIMON || i == LAB_TREASURE;
           if (rgb && !id(lab_leds)) { id(lab_leds) = true; id(leds_take).execute(); }
           if (!rgb && id(lab_leds)) { id(lab_leds) = false; id(leds_give_back).execute(); }
           if (i == LAB_BINARY_QUIZ) { id(quiz_target) = 0; id(quiz_score) = 0; id(quiz_streak) = 0; id(quiz_bits) = 3; }
           if (i == LAB_LIFE) { id(life_seeded) = false; }
           if (i == LAB_QR) id(qr_text) = "";       // make the code again
           if (i == LAB_PET) { id(pet_joy) = 70; id(pet_clicks) = 0; id(pet_mood) = -1; }
+          if (i == LAB_SIMON) { id(simon_restart) = true; id(simon_level) = 0; }
+          if (i == LAB_TREASURE) { id(treasure_rssi) = 0; id(treasure_role) = 0; }
+          if (prev == LAB_TREASURE && i != LAB_TREASURE) demo::treasure::stop();   // stop listening
           id(oled_hold_until) = 0;
           if (i == LAB_OFF && prev != LAB_OFF) {
             id(oled).show_page(id(page_network));
@@ -133,7 +177,8 @@ select:
           }
           static const char *msg[] = {"Ready", "Lab: theremin", "Lab: chameleon", "Lab: light logger",
                                       "Lab: Wi-Fi hunt", "Lab: binary clock", "Lab: binary quiz",
-                                      "Lab: Game of Life", "Lab: QR code", "Lab: pet me!"};
+                                      "Lab: Game of Life", "Lab: QR code", "Lab: pet me!",
+                                      "Lab: Colour Simon", "Lab: find the treasure"};
           id(test_msg) = msg[i < LAB_COUNT ? i : 0];
           ESP_LOGI("lab", "Lab mode: %s", msg[i < LAB_COUNT ? i : 0]);
 
@@ -239,6 +284,125 @@ interval:
               const int n = (int) (joy * 8 / 100 + 0.5f);
               id(lab_bar) = n >= 8 ? 0xFF : (1 << n) - 1;    // the yellow ring
               draw(200);                                     // a full OLED frame takes ~100 ms on the bus
+              break;
+            }
+            case LAB_SIMON: {                                // remember the colours
+              // The robot shows a row of colours (RGB LEDs + a note each); then hold
+              // up the cards in the same order (each card once, take it away between
+              // two of the same colour). All right = one more colour; wrong or 12 s
+              // with no card = game over, and it starts again from one.
+              static std::vector<int> seq;
+              static demo::CardReader reader;
+              static int phase = 0, at = 0, slot_shown = -1;
+              static uint32_t t = 0, seen_ms = 0;
+              static const float RGBS[4][3] = {{1, 0, 0}, {0, 1, 0}, {0, 0, 1}, {1, 0.6f, 0}};
+              static const char *NOTE[4] = {"r:d=8,o=6,b=180:c", "g:d=8,o=6,b=180:e", "b:d=8,o=6,b=180:g", "y:d=8,o=7,b=180:c"};
+              auto light = [&](int c) {
+                id(simon_last) = c;
+                if (c < 0) { auto o = id(rgb_chain).turn_off(); o.perform(); }
+                else rgb(RGBS[c][0], RGBS[c][1], RGBS[c][2], 0.8f);
+              };
+              if (id(simon_restart)) { id(simon_restart) = false; seq.clear(); phase = 9; t = now; light(-1); }
+              switch (phase) {
+                case 9:                                      // a pause, then the next round
+                  if (now - t < 1200) break;
+                  seq.push_back(esp_random() % 4);
+                  id(simon_level) = seq.size();
+                  phase = 0; t = now; slot_shown = -1; id(simon_phase) = 0;
+                  id(test_msg) = "Simon: watch me! (" + to_string(seq.size()) + ")";
+                  break;
+                case 0: {                                    // show: 0.5 s lit, 0.25 s dark each
+                  const int slot = (now - t) / 750;
+                  if (slot >= (int) seq.size()) {
+                    light(-1); phase = 1; at = 0; t = now; reader.reset(); id(simon_phase) = 1;
+                    id(test_msg) = "Simon: your turn!";
+                    break;
+                  }
+                  const bool lit = (now - t) % 750 < 500;
+                  if (lit && slot != slot_shown) { slot_shown = slot; light(seq[slot]); id(buzzer).play(NOTE[seq[slot]]); }
+                  if (!lit && id(simon_last) >= 0) light(-1);
+                  break;
+                }
+                case 1: {                                    // the player: cards up to the camera
+                  if (color_ms != seen_ms) {
+                    seen_ms = color_ms;
+                    const int c = reader.feed(classify_colour(color_r, color_g, color_b));
+                    if (c >= 0) {
+                      light(c);
+                      t = now;
+                      if (c == seq[at]) {
+                        id(buzzer).play(NOTE[c]);
+                        if (++at == (int) seq.size()) {      // the whole row: well done
+                          phase = 3; id(simon_phase) = 3;
+                          if ((int) seq.size() > id(simon_best)) id(simon_best) = seq.size();
+                          id(test_msg) = "Simon: YES! " + to_string(seq.size());
+                        }
+                      } else phase = 2;
+                    }
+                  }
+                  if (phase == 1 && now - t > 12000) phase = 2;
+                  if (phase == 2) {
+                    id(simon_phase) = 2; t = now;
+                    id(buzzer).play("lose:d=8,o=4,b=120:g,e,c");
+                    id(test_msg) = "Simon: oops! score " + to_string(seq.size() - 1);
+                  }
+                  if (phase == 3) { t = now; id(buzzer).play("win:d=16,o=6,b=200:c,e,g,c7"); }
+                  break;
+                }
+                case 2:                                      // wrong: red blinks, then a new game
+                  if (now - t < 2500) { light(((now - t) / 250) % 2 ? -1 : 0); break; }
+                  seq.clear(); phase = 9; t = now; light(-1);
+                  break;
+                case 3:                                      // right: next round, one longer
+                  if (now - t > 1000) { light(-1); phase = 9; t = now; }
+                  break;
+              }
+              const int n = std::min(16, (int) seq.size());
+              id(lab_bar) = n >= 16 ? 0xFFFF : (1 << n) - 1;
+              draw(300);
+              break;
+            }
+            case LAB_TREASURE: {                             // hot or cold: where is the treasure?
+              // "Treasure to find" empty = this robot IS the treasure (it broadcasts).
+              // 6 characters (the end of another robot's name, or of a phone's Wi-Fi
+              // MAC) = hunt it: LED bar, RGB and beeps from its signal (demo.h treasure).
+              static uint32_t last_send = 0, last_take = 0, heard_ms = 0;
+              static int smooth = 0;
+              static std::string want;
+              uint8_t t[3];
+              const std::string v = id(treasure_target).state;
+              if (now - id(lab_t0) < 200 || v != want) {      // start, or a new target
+                want = v; smooth = 0; heard_ms = 0; id(treasure_rssi) = 0;
+                if (v.empty()) { treasure::stop(); id(treasure_role) = 1; id(test_msg) = "Treasure: hide me!"; rgb(1, 0.8f, 0, 0.6f); }
+                else if (treasure::parse(v, t) && treasure::listen(t)) { id(treasure_role) = 2; id(test_msg) = "Treasure: hunting " + v; }
+                else { treasure::stop(); id(treasure_role) = 3; id(test_msg) = "Treasure: 6 letters, please"; }
+                id(lab_bar) = 0;
+                draw(0);
+              }
+              if (id(treasure_role) == 1) {                 // I am the treasure
+                if (now - last_send >= 250) { last_send = now; treasure::beacon(); }
+                id(lab_bar) = ((now / 300) % 2) ? 0xAAAA : 0x5555;   // a twinkle
+                draw(1000);
+                break;
+              }
+              if (id(treasure_role) != 2) { draw(1000); break; }
+              if (now - last_take >= 500) {                 // twice a second: how strong?
+                last_take = now;
+                const int r = treasure::take_rssi();
+                if (r) { heard_ms = now; smooth = smooth ? (smooth * 2 + r) / 3 : r; }
+                if (now - heard_ms > 4000) smooth = 0;      // not heard for 4 s: lost
+                id(treasure_rssi) = smooth;
+                const int n = smooth ? lab::rssi_leds(smooth) : 0;
+                id(lab_bar) = n >= 16 ? 0xFFFF : (int) ((1u << n) - 1);
+                if (smooth) hue(n / 48.0f, 0.4f); else rgb(0.1f, 0.1f, 0.3f, 0.2f);
+                draw(0);
+              }
+              static uint32_t last_beep = 0;                 // closer = faster beeps
+              const int n = id(treasure_rssi) ? lab::rssi_leds(id(treasure_rssi)) : 0;
+              if (!id(lab_mute) && n > 0 && now - last_beep >= (uint32_t) (1600 - n * 90)) {
+                last_beep = now;
+                id(buzzer).play("hunt:d=32,o=6,b=200:c");
+              }
               break;
             }
             case LAB_CHAMELEON: {                            // camera colour -> RGB LEDs

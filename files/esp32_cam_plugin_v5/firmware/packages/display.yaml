@@ -175,6 +175,22 @@ display:
           } else {
             it.print(0, 0, id(f12), "No photo (camera off?)");
           }
+      - id: page_dog
+        lambda: |-
+          // Guard dog: a barking cartoon dog. Its mouth opens with each yap (the
+          // bark script's tone) and stays open for the siren; WOOF! left and right.
+          const uint32_t now = millis();
+          const bool barking = id(bark).is_running() || id(bark_later).is_running() || id(buzzer).is_playing();
+          const bool grr = id(growl).is_running();
+          float mouth = 0;
+          if (id(bark).is_running()) mouth = demo::tone_hz > 0 ? std::min(1.0f, demo::tone_hz / 1900.0f) : 0;
+          else if (id(buzzer).is_playing() && !grr) mouth = 0.8f;
+          demo::dog::draw(it, mouth, grr, now);
+          if (barking && mouth > 0.2f) {
+            const bool left = (now / 350) % 2;
+            if (left) it.print(0, it.get_height() - 14, id(f12), "WOOF!");
+            else it.print(it.get_width(), 0, id(f12), TextAlign::TOP_RIGHT, "WOOF!");
+          } else if (grr) it.print(it.get_width(), 0, id(f12), TextAlign::TOP_RIGHT, "grrr");
       - id: page_test
         lambda: |-
           bool tall = it.get_height() > 32;
@@ -319,6 +335,40 @@ display:
                   const int x = k * 8;
                   if (k < n) it.filled_rectangle(x, 50, 6, 12); else it.rectangle(x, 50, 6, 12);
                 }
+              }
+              break;
+            }
+            case LAB_SIMON: {
+              static const char *CN[4] = {"RED", "GREEN", "BLUE", "YELLOW"};
+              const int ph = id(simon_phase), c = id(simon_last);
+              it.printf(0, 0, id(f12), "Simon  round %d", id(simon_level));
+              it.print(0, 16, id(f12), ph == 0 ? "Watch me..." : ph == 1 ? "Your turn: cards!" : ph == 2 ? "Oops! Game over" : "YES! Well done");
+              if (tall) {
+                if (c >= 0) it.printf(0, 32, id(f12), "> %s", CN[c]);
+                it.printf(0, 48, id(f12), "Best %d  click=new", id(simon_best));
+              }
+              break;
+            }
+            case LAB_TREASURE: {
+              const int role = id(treasure_role), dbm = id(treasure_rssi);
+              const int n = dbm ? lab::rssi_leds(dbm) : 0;
+              if (role == 1) {
+                std::string mac = get_mac_address();       // 12 hex digits: the last 6 name this robot
+                it.print(0, 0, id(f12), "I am the TREASURE!");
+                it.printf(0, 16, id(f12), "Find me: %s", mac.substr(6).c_str());
+                if (tall) { it.print(0, 32, id(f12), "Hide me, then the"); it.print(0, 48, id(f12), "others hunt me!"); }
+              } else if (role == 3) {
+                it.print(0, 0, id(f12), "Treasure to find:");
+                it.print(0, 16, id(f12), "6 letters, like 86384c");
+              } else {
+                it.printf(0, 0, id(f12), "Hunting %s", id(treasure_target).state.c_str());
+                if (dbm == 0) it.print(0, 16, id(f12), "can't hear it...");
+                else it.printf(0, 16, id(f12), "%d dBm  %s", dbm, n >= 13 ? "HOT!!!" : n >= 9 ? "warm" : n >= 5 ? "cool" : "COLD");
+                if (tall)
+                  for (int k = 0; k < 16; k++) {
+                    const int x = k * 8;
+                    if (k < n) it.filled_rectangle(x, 50, 6, 12); else it.rectangle(x, 50, 6, 12);
+                  }
               }
               break;
             }

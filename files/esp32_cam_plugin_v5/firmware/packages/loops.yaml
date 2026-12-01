@@ -37,6 +37,9 @@ interval:
           auto ramp = [step](float cur, float tgt) { return demo::ramp(cur, tgt, step); };
           id(cur_l) = ramp(id(cur_l), l);
           id(cur_r) = ramp(id(cur_r), r);
+          // Live map: where the wheels took it (Turtle calibration, at the Speed slider)
+          demo::odo_step(id(odo_x), id(odo_y), id(odo_h), id(cur_l), id(cur_r), id(speed_pct).state / 100.0f,
+                         id(turtle_cm_s).state, id(turtle_deg_s).state, 0.04f);
           // Write a motor only when its speed or direction changed
           auto apply = [](fan::Fan *mot, float v) {
             int sp = (int) roundf(fabsf(v) * 100);
@@ -152,7 +155,7 @@ interval:
             auto *p = id(oled).get_active_page();
             if (p == id(page_viewfinder) || p == id(page_test) || p == id(page_photo) ||
                 p == id(page_eyes) || p == id(page_morse) || p == id(page_power) ||
-                p == id(page_ota) || p == id(page_lab)) continue;
+                p == id(page_ota) || p == id(page_lab) || p == id(page_dog)) continue;
             if (p == id(page_battery) && id(bt_last) < 0) continue;
             if (p == id(page_clock) && !clock_ok) continue;
             break;
@@ -290,6 +293,10 @@ interval:
             id(oled).update();
             return;
           }
+          // A web page is opening: no animation frames for a few seconds. Each frame
+          // holds the main loop ~100 ms, and the page gets one control per loop
+          // (110 controls: 12 s with the eyes, under 4 s without).
+          if (now < id(web_pause_until)) return;
           // max power: redraw the timer once a second
           static uint32_t last_pw = 0;
           if (id(oled).get_active_page() == id(page_power)) {
@@ -322,6 +329,12 @@ interval:
               id(oled).get_active_page() == id(page_eyes))
             id(oled).update();
 
+  # The guard dog's head: redraw fast while it barks (a frame takes ~100 ms)
+  - interval: 150ms
+    then:
+      - lambda: |-
+          if (id(oled).get_active_page() == id(page_dog) && millis() < id(oled_hold_until)) id(oled).update();
+
   # Demo modes: one state machine tick every 100 ms. Each drive command also
   # feeds the drive watchdog, so a crashed demo stops the motors by itself.
   - interval: 100ms
@@ -335,6 +348,7 @@ interval:
           if (id(vf_switch).state || mode == demo::MODE_GUARD || mode == demo::MODE_FOLLOW || mode == demo::MODE_MAXPOWER ||
               mode == demo::MODE_MOTH || mode == demo::MODE_SUMO || (id(eyes_switch).state && id(peekaboo).state) ||
               mode == demo::MODE_LINE || mode == demo::MODE_CARDS || mode == demo::MODE_HUNT || labm == demo::LAB_PET ||
+              mode == demo::MODE_CODER || mode == demo::MODE_JEDI || labm == demo::LAB_SIMON ||
               id(pt_running) || id(photo_pending) ||
               (id(eyes_switch).state && id(eyes_follow).state) ||
               labm == demo::LAB_THEREMIN || labm == demo::LAB_CHAMELEON || labm == demo::LAB_LOGGER || labm == demo::LAB_LIFE)
@@ -438,7 +452,10 @@ interval:
                 if (dt > id(demo_span)) next(0, 0);
                 break;
             }
-          } else if (mode == demo::MODE_FOLLOW) {                           // ---- Follow
+          } else if (mode == demo::MODE_FOLLOW || mode == demo::MODE_JEDI) {  // ---- Follow, Jedi
+            // Jedi: the same watching, but a hand in front pushes the robot away
+            // (the Force!); a hand on one side turns it that way.
+            const bool jedi = mode == demo::MODE_JEDI;
             switch (id(demo_state)) {
               case 0: {                                     // stand still and watch
                 // Two pictures in a row must see the movement on the same side (left,
@@ -458,11 +475,13 @@ interval:
                 votes = 0;
                 if (s != 0) {
                   id(demo_dir) = s;
-                  id(test_msg) = s > 0 ? "Follow: on the right" : "Follow: on the left";
+                  id(test_msg) = jedi ? (s > 0 ? "Jedi: turn right" : "Jedi: turn left")
+                                      : (s > 0 ? "Follow: on the right" : "Follow: on the left");
                   next(1, 120 + (uint32_t) (fabsf(x) * 300));  // turn more for things further out
                 } else if (demo::track_strength > 0.04f) {
-                  id(test_msg) = "Follow: right in front";
-                  next(2, 350);                             // right in front: come closer
+                  id(test_msg) = jedi ? "Jedi: pushed back!" : "Follow: right in front";
+                  if (jedi) id(buzzer).play("force:d=32,o=5,b=200:c6,g,e,c");
+                  next(jedi ? 4 : 2, jedi ? 450 : 350);     // in front: come closer (Jedi: back away)
                 }
                 break;
               }
@@ -474,7 +493,41 @@ interval:
                 go(0, 0.7f);
                 if (dt > id(demo_span)) { demo::track_reset = true; next(0, 0); }
                 break;
+              case 4:                                       // Jedi: pushed back by the Force
+                go(0, -0.8f);
+                if (dt > id(demo_span)) { demo::track_reset = true; next(0, 0); }
+                break;
             }
+          } else if (mode == demo::MODE_CODER) {                          // ---- Card coder
+            // Show cards to the camera one by one (robot still): green = forward
+            // 20 cm, blue = turn left, yellow = turn right, red = beep. A click
+            // (or 12 cards) = run them: they become the Turtle program, run by the
+            // Turtle mode (and seen in the 🐢 Turtle tab).
+            static demo::CardReader reader;
+            static uint32_t seen_ms = 0;
+            go(0, 0);
+            if (dt < 50 && id(demo_state) == 0) { reader.reset(); id(demo_state) = 1; }
+            if (demo::color_ms != seen_ms && now - id(demo_t0) > 800) {
+              seen_ms = demo::color_ms;
+              const int col = reader.feed(demo::classify_colour(demo::color_r, demo::color_g, demo::color_b));
+              if (col != demo::COL_NONE) {
+                if (id(coder_n)) id(coder_prog) += " ";
+                id(coder_prog) += demo::card_command(col);
+                id(coder_n)++;
+                static const char *tone[] = {"c:d=16,o=6,b=200:c", "e:d=16,o=6,b=200:e", "g:d=16,o=6,b=200:g", "c7:d=16,o=7,b=200:c"};
+                id(buzzer).play(tone[col]);
+                id(test_msg) = "Card " + to_string(id(coder_n)) + ": " + demo::card_command(col);
+                id(oled_hold_until) = 0;
+              }
+            }
+            if ((id(coder_go) || id(coder_n) >= 12) && id(coder_n) > 0) {
+              id(coder_go) = false;
+              id(turtle_prog).make_call().set_value(id(coder_prog)).perform();
+              id(test_msg) = "Coder: run " + to_string(id(coder_n)) + " cards";
+              auto c = id(demo_sel).make_call(); c.set_option("Turtle 🐢"); c.perform();
+              return;
+            }
+            if (id(coder_go)) { id(coder_go) = false; id(test_msg) = "Coder: show a card first"; }
           } else if (mode == demo::MODE_TURTLE) {                           // ---- Turtle
             namespace t = demo::turtle;
             auto end = []() { auto c = id(demo_sel).make_call(); c.set_option("Off"); c.perform(); };
@@ -499,6 +552,8 @@ interval:
                   break;
                 }
                 const t::Step &st = t::steps[t::pc];
+                // the step number (the 🐢 Turtle tab films a frame at each one)
+                id(turtle_status).publish_state("Running: step " + to_string(t::pc + 1) + "/" + to_string(t::steps.size()));
                 id(test_msg) = to_string(t::pc + 1) + "/" + to_string(t::steps.size()) + " " + t::describe(st);
                 // cm/s and deg/s are measured at the Speed slider; a SPEED step runs
                 // slower or faster, so its moves take longer or shorter (t::step_ms)
@@ -793,6 +848,10 @@ interval:
               last_growl = now;                             // something small moved: a warning growl
               id(test_msg) = "Guard: grrr...";
               id(growl).execute();
+              if (now >= id(oled_hold_until)) {             // the dog growls on the OLED
+                id(oled_hold_until) = now + 1500;
+                id(oled).show_page(id(page_dog));
+              }
             }
             if (hits >= 2) {
               ESP_LOGW("guard", "%.0f %% of the picture changed (> %.0f %%): alarm", demo::change_pct, id(guard_sens).state);

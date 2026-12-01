@@ -361,6 +361,16 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
         <li><strong>A whole class</strong>: <code>robot.py sing</code>, <code>orchestra jacques</code> (a round, each robot 4&nbsp;s after the other), <code>wave</code> (a rainbow wave), also in <code>./launch.sh class</code>.</li>
       </ul>
 
+      <h3>New: code with cards, the Force, games and maps</h3>
+      <ul>
+        <li><strong>Demos</strong>: <em>Card coder 🃏</em> (hold colour cards up to the camera one by one, green = forward 20&nbsp;cm, blue = left, yellow = right, red = beep; a click runs them as a Turtle program), <em>Jedi 🖐️</em> (a hand on one side turns it, a hand in front pushes it back). The <em>Guard dog</em> now barks on the OLED as a cartoon dog. See <a href="cam-plugin-v5-modes-en.html#coder">how they work</a>.</li>
+        <li><strong>Lab</strong>: <em>Colour Simon 🎵</em> (repeat the robot&rsquo;s colours with cards; one more each round) and <em>Wi-Fi treasure 💎</em> (one robot hides with <em>Treasure to find</em> empty, the others type the end of its name and play hot / cold with its radio signal).</li>
+        <li><strong>Page</strong>, 🐢 Turtle tab: 🧩 Blocks (tap blocks, they write the program; a red line shows where the next one goes), ✍️ write your name (block capitals, long names in parts), 🎬 film each step (one 📷 Studio frame per step: the robot&rsquo;s-eye movie). 🚗 Drive tab: 🗺️ Live map (the path from the wheel commands, 💥 at bumps) and 💃 Dance DJ (pick a song file: the robot dances on the beat).</li>
+        <li><strong>A whole class</strong>: <code>robot.py conga</code> (drive the leader; each other robot copies it 1.5&nbsp;s later), also in <code>./launch.sh class</code>.</li>
+        <li><strong>Faster page</strong>: as it opens, the page presses <em>Page opened</em>: the OLED animations pause 8&nbsp;s, so the robot sends its 110 controls in about 4&nbsp;s instead of 12 (the eyes hold the main loop ~100&nbsp;ms per frame).</li>
+      </ul>
+
+
       <h2 id="lab">🧪 Lab: science and maths modes</h2>
       <p>Pick one in <em>Lab mode</em> (🧪 Lab group). They don&rsquo;t move the robot, so they can run at a table, and they can run while you drive. The Lab takes the OLED (after Max power and Morse), the LED bar and, for three of them, the RGB LEDs. A click on the switch is part of some modes.</p>
       <table class="wikitable">

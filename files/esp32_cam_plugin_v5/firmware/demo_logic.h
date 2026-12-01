@@ -24,13 +24,13 @@ namespace demo {
 // Index of the "Demo mode" select options (and "Start in", which stops at Sumo)
 enum Mode : int {
   MODE_OFF = 0, MODE_EXPLORER, MODE_MOTH, MODE_GUARD, MODE_FOLLOW, MODE_TURTLE, MODE_SUMO, MODE_MAXPOWER,
-  MODE_LINE, MODE_CARDS, MODE_MAZE, MODE_HUNT, MODE_COUNT
+  MODE_LINE, MODE_CARDS, MODE_MAZE, MODE_HUNT, MODE_CODER, MODE_JEDI, MODE_COUNT
 };
 
 // Index of the "Lab mode" select options (🧪 Lab group)
 enum Lab : int {
   LAB_OFF = 0, LAB_THEREMIN, LAB_CHAMELEON, LAB_LOGGER, LAB_WIFI_HUNT,
-  LAB_BINARY_CLOCK, LAB_BINARY_QUIZ, LAB_LIFE, LAB_QR, LAB_PET, LAB_COUNT
+  LAB_BINARY_CLOCK, LAB_BINARY_QUIZ, LAB_LIFE, LAB_QR, LAB_PET, LAB_SIMON, LAB_TREASURE, LAB_COUNT
 };
 
 // ------------------------------------------------------------------ colours (cards, hunt)
@@ -45,6 +45,48 @@ inline int classify_colour(int r, int g, int b) {
   if (r == mx) return g * 10 < r * 6 ? COL_RED : COL_YELLOW;     // orange paper counts as yellow
   if (g == mx) return COL_GREEN;
   return COL_BLUE;
+}
+
+// Cards held up to the camera, one at a time (Card coder, Colour Simon): a
+// colour counts once it is seen in two pictures in a row. The same colour
+// again only counts after the card was taken away (no colour seen).
+struct CardReader {
+  int last = COL_NONE, votes = 0, taken = COL_NONE;
+  bool away = true;
+  void reset() { last = COL_NONE; votes = 0; taken = COL_NONE; away = true; }
+  int feed(int col) {                                  // -> the colour taken now, or COL_NONE
+    if (col == COL_NONE) { away = true; votes = 0; last = COL_NONE; return COL_NONE; }
+    votes = col == last ? votes + 1 : 1;
+    last = col;
+    if (votes < 2 || (!away && col == taken)) return COL_NONE;
+    away = false; taken = col;
+    return col;
+  }
+};
+// Card coder: each colour is one Turtle command
+inline const char *card_command(int col) {
+  switch (col) {
+    case COL_GREEN: return "F20";
+    case COL_BLUE: return "L90";
+    case COL_YELLOW: return "R90";
+    case COL_RED: return "BEEP";
+    default: return "";
+  }
+}
+
+// Live map: where the robot is, from what its wheels were told (dead reckoning).
+// l, r = wheel outputs (-1 .. 1), k = the Speed slider (0 .. 1) at which the
+// Turtle calibration (cm_s at full forward, deg_s at full turn) was measured.
+// x right, y ahead (cm), heading in degrees, 0 = the way it started, + = right.
+inline void odo_step(float &x, float &y, float &heading, float l, float r, float k,
+                     float cm_s, float deg_s, float dt) {
+  if (k <= 0.01f) return;
+  const float fwd = (l + r) / 2 / k * cm_s * dt;
+  heading += (l - r) / 2 / k * deg_s * dt;
+  heading -= 360 * floorf(heading / 360);
+  const float a = heading * 3.14159265f / 180;
+  x += sinf(a) * fwd;
+  y += cosf(a) * fwd;
 }
 
 // ------------------------------------------------------------------ driving

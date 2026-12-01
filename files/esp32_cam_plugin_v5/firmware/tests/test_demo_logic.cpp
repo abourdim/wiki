@@ -162,7 +162,29 @@ static void test_modes() {
   CHECK(demo::MODE_MAXPOWER == 7);
   CHECK(demo::MODE_LINE == 8);
   CHECK(demo::MODE_CARDS == 9 && demo::MODE_MAZE == 10 && demo::MODE_HUNT == 11);
-  CHECK(demo::MODE_COUNT == 12);
+  CHECK(demo::MODE_CODER == 12 && demo::MODE_JEDI == 13 && demo::MODE_COUNT == 14);
+  // cards held up one by one
+  demo::CardReader cr;
+  CHECK(cr.feed(demo::COL_RED) == demo::COL_NONE);                  // one picture: not yet
+  CHECK(cr.feed(demo::COL_RED) == demo::COL_RED);                   // two in a row: taken
+  CHECK(cr.feed(demo::COL_RED) == demo::COL_NONE);                  // still held: once only
+  CHECK(cr.feed(demo::COL_GREEN) == demo::COL_NONE);
+  CHECK(cr.feed(demo::COL_GREEN) == demo::COL_GREEN);               // another colour: no gap needed
+  CHECK(cr.feed(demo::COL_NONE) == demo::COL_NONE);                 // taken away
+  CHECK(cr.feed(demo::COL_GREEN) == demo::COL_NONE);
+  CHECK(cr.feed(demo::COL_GREEN) == demo::COL_GREEN);               // the same colour again
+  CHECK(std::string(demo::card_command(demo::COL_BLUE)) == "L90");
+  CHECK(std::string(demo::card_command(demo::COL_NONE)) == "");
+  // live map: 1 s full forward at the calibration speed = cm_s ahead
+  float ox = 0, oy = 0, oh = 0;
+  demo::odo_step(ox, oy, oh, 0.6f, 0.6f, 0.6f, 20, 180, 1.0f);
+  CHECK(std::fabs(oy - 20) < 0.01f && std::fabs(ox) < 0.01f);
+  demo::odo_step(ox, oy, oh, 0.6f, -0.6f, 0.6f, 20, 180, 0.5f);      // half a second turning right
+  CHECK(std::fabs(oh - 90) < 0.01f);
+  demo::odo_step(ox, oy, oh, 0.3f, 0.3f, 0.6f, 20, 180, 1.0f);       // half speed, now facing right
+  CHECK(std::fabs(ox - 10) < 0.01f && std::fabs(oy - 20) < 0.01f);
+  demo::odo_step(ox, oy, oh, -0.6f, 0.6f, 0.6f, 20, 180, 1.0f);      // turn left 180
+  CHECK(std::fabs(oh - 270) < 0.01f);
   // colour cards / hunt: what the camera's average colour means
   CHECK(demo::classify_colour(200, 40, 40) == demo::COL_RED);
   CHECK(demo::classify_colour(40, 180, 60) == demo::COL_GREEN);
@@ -173,7 +195,7 @@ static void test_modes() {
   CHECK(demo::classify_colour(120, 110, 100) == demo::COL_NONE);    // grey / beige floor
   CHECK(demo::classify_colour(30, 10, 10) == demo::COL_NONE);       // too dark
   // must match the "Lab mode" options
-  CHECK(demo::LAB_OFF == 0 && demo::LAB_THEREMIN == 1 && demo::LAB_QR == 8 && demo::LAB_PET == 9 && demo::LAB_COUNT == 10);
+  CHECK(demo::LAB_OFF == 0 && demo::LAB_THEREMIN == 1 && demo::LAB_QR == 8 && demo::LAB_PET == 9 && demo::LAB_SIMON == 10 && demo::LAB_TREASURE == 11 && demo::LAB_COUNT == 12);
 }
 
 namespace lab = demo::lab;

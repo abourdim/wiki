@@ -824,6 +824,7 @@ do_class() {
     "🎵 Every robot sings the same tune|robot sing ode" \
     "🎼 Round (Frère Jacques): each robot starts a little later|robot orchestra jacques" \
     "🌊 Rainbow light wave from robot to robot|robot wave 3" \
+    "🚂 Conga line: drive the first robot, the others copy it|robot conga" \
     "🐢 A Turtle program from a file, on one robot|ask_board; ls turtle/*.txt 2>/dev/null; read -r -p '  File [turtle/star.txt]: ' f; robot \"\$BOARD\" turtle \"\${f:-turtle/star.txt}\""
 }
 

@@ -336,7 +336,7 @@ select:
     icon: mdi:robot-happy
     optimistic: true
     options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Turtle 🐢", "Sumo 🥊", "Max power ⚡",
-              "Line follower 🛣️", "Colour cards 🎨", "Maze 🧩", "Colour hunt 🎯"]
+              "Line follower 🛣️", "Colour cards 🎨", "Maze 🧩", "Colour hunt 🎯", "Card coder 🃏", "Jedi 🖐️"]
     initial_option: "Off"      # never restored: the board starts still
     on_value:
       - lambda: |-
@@ -392,10 +392,12 @@ select:
           demo::motion_avg = 0;
           id(drive).execute(0.0f, 0.0f);
           demo::track_reset = true;
+          if (i == demo::MODE_CODER) { id(coder_prog) = ""; id(coder_n) = 0; id(coder_go) = false; }
           static const char *msg[] = {"Ready", "Explorer: go!", "Moth: seeking light", "Guard: arming 5 s",
                                       "Follow: wave at me", "Turtle: running", "SUMO! 3.. 2.. 1..",
                                       "Max power test", "Line: show me a line", "Cards: show me a card",
-                                      "Maze: right hand on the wall", "Hunt: looking..."};
+                                      "Maze: right hand on the wall", "Hunt: looking...",
+                                      "Coder: show me cards", "Jedi: use the Force"};
           id(test_msg) = msg[i < demo::MODE_COUNT ? i : 0];
           ESP_LOGI("demo", "Demo mode: %s", msg[i < demo::MODE_COUNT ? i : 0]);
   # Colour hunt: the colour to find (order = demo_logic.h Colour)

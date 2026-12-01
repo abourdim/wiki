@@ -80,6 +80,29 @@ globals:
   - id: demo_dir           # turn direction: 1 right, -1 left
     type: int
     initial_value: "1"
+  - id: web_pause_until    # a web page is loading its controls: OLED animations wait
+    type: uint32_t
+    initial_value: "0"
+  - id: coder_prog         # Card coder: the program read from the cards so far
+    type: std::string
+  - id: coder_n            # Card coder: cards read
+    type: int
+    initial_value: "0"
+  - id: coder_go           # Card coder: a click = run the cards
+    type: bool
+    initial_value: "false"
+  - id: odo_x              # Live map: where the robot is (cm, from its wheel commands)
+    type: float
+    initial_value: "0"
+  - id: odo_y
+    type: float
+    initial_value: "0"
+  - id: odo_h              # degrees, 0 = the way it faced at the start, + = right
+    type: float
+    initial_value: "0"
+  - id: odo_bumps          # Live map: bumps so far (the page marks each one)
+    type: int
+    initial_value: "0"
   - id: bump_pending       # Explorer: a micro switch was hit
     type: bool
     initial_value: "false"

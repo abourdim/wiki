@@ -22,6 +22,8 @@
 #include "esp_camera.h"
 #include "esp_heap_caps.h"
 #include "esp_random.h"
+#include "esp_wifi.h"      // Wi-Fi treasure: listen for one device (promiscuous)
+#include "lwip/sockets.h" // Wi-Fi treasure: the treasure robot broadcasts
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "img_converters.h"
@@ -497,5 +499,129 @@ inline void draw(Display &it, int mood, bool steer, float sx, float sy, uint32_t
 }
 
 }  // namespace eyes
+
+// ------------------------------------------------------------------ Wi-Fi treasure
+// No scan (a scan while connected crashed the board: ESPHome uses scans for
+// roaming). The hunter listens to every frame on its own channel (promiscuous
+// mode, the connection carries on) and keeps the signal strength of the frames
+// SENT by the treasure (802.11 address 2 = the sender), matched on the last 3
+// bytes of its MAC = the last 6 characters of a robot's name. The treasure
+// robot sends a tiny broadcast 4 times a second, so there is always something to hear.
+namespace treasure {
+static volatile uint8_t tgt[3] = {0, 0, 0};
+static volatile int rssi_sum = 0, rssi_n = 0;
+static volatile uint32_t frames = 0;
+static bool listening = false;
+static int sock = -1;
+static void IRAM_ATTR on_frame(void *buf, wifi_promiscuous_pkt_type_t type) {
+  const auto *pkt = (const wifi_promiscuous_pkt_t *) buf;
+  if (pkt->rx_ctrl.sig_len < 16) return;
+  const uint8_t *a2 = pkt->payload + 10;           // frame control 2, duration 2, address 1 (6)
+  if (a2[3] != tgt[0] || a2[4] != tgt[1] || a2[5] != tgt[2]) return;
+  rssi_sum += pkt->rx_ctrl.rssi;
+  rssi_n++;
+  frames++;
+}
+// "86384c", "3c:71:bf:86:38:4c", "esp32-cam-plugin-86384c": the last 6 hex digits
+inline bool parse(const std::string &s, uint8_t out[3]) {
+  std::string hex;
+  for (char c : s) if (isxdigit((unsigned char) c)) hex += (char) tolower(c);
+  if (hex.size() < 6) return false;
+  hex = hex.substr(hex.size() - 6);
+  for (int i = 0; i < 3; i++) out[i] = (uint8_t) strtol(hex.substr(i * 2, 2).c_str(), nullptr, 16);
+  return true;
+}
+inline bool listen(const uint8_t t[3]) {
+  tgt[0] = t[0]; tgt[1] = t[1]; tgt[2] = t[2];
+  rssi_sum = 0; rssi_n = 0;
+  if (listening) return true;
+  wifi_promiscuous_filter_t f = {};
+  f.filter_mask = WIFI_PROMIS_FILTER_MASK_DATA | WIFI_PROMIS_FILTER_MASK_MGMT;
+  esp_wifi_set_promiscuous_filter(&f);
+  esp_wifi_set_promiscuous_rx_cb(&on_frame);
+  listening = esp_wifi_set_promiscuous(true) == ESP_OK;
+  return listening;
+}
+// the average signal since the last call, 0 = nothing heard
+inline int take_rssi() {
+  const int n = rssi_n, sum = rssi_sum;
+  rssi_n = 0; rssi_sum = 0;
+  return n ? sum / n : 0;
+}
+inline void beacon() {                              // the treasure: "I am here"
+  if (sock < 0) {
+    sock = ::lwip_socket(AF_INET, SOCK_DGRAM, 0);
+    if (sock < 0) return;
+    int yes = 1;
+    ::lwip_setsockopt(sock, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  }
+  struct sockaddr_in to = {};
+  to.sin_family = AF_INET;
+  to.sin_port = htons(9);                          // the "discard" port: nobody answers
+  to.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+  static const char msg[] = "treasure";
+  ::lwip_sendto(sock, msg, sizeof(msg) - 1, 0, (struct sockaddr *) &to, sizeof(to));
+}
+inline void stop() {
+  if (listening) { esp_wifi_set_promiscuous(false); listening = false; }
+  if (sock >= 0) { ::lwip_close(sock); sock = -1; }
+}
+}  // namespace treasure
+
+// ------------------------------------------------------------------ the guard dog's head
+// A cartoon dog on the OLED: floppy ears, a big nose, eyes that glare when it
+// barks. mouth = how open (0 shut .. 1 wide, the page passes the buzzer state);
+// growl = teeth and frowning brows. Drawn for 128x64; a 128x32 OLED gets it
+// half size.
+namespace dog {
+inline void draw(Display &it, float mouth, bool growl, uint32_t now) {
+  const int W = it.get_width(), H = it.get_height();
+  const float k = H / 64.0f;                                   // 1 on 128x64, 0.5 on 128x32
+  const int shake = mouth > 0.2f ? ((now / 60) % 2 ? 2 : -2) : 0;   // barking shakes the head
+  const int cx = W / 2 + shake;
+  auto X = [&](float v) { return cx + (int) (v * k); };
+  auto Y = [&](float v) { return (int) (v * k); };
+  const float flap = mouth > 0.2f ? -6 : 0;                    // ears fly up with each bark
+  // ears (behind the head)
+  it.filled_triangle(X(-14), Y(10), X(-32), Y(6 + flap), X(-36), Y(42 + flap), COLOR_ON);
+  it.filled_triangle(X(14), Y(10), X(32), Y(6 + flap), X(36), Y(42 + flap), COLOR_ON);
+  // head and muzzle
+  it.filled_circle(X(0), Y(30), (int) (22 * k), COLOR_ON);
+  it.filled_circle(X(0), Y(44), (int) (14 * k), COLOR_ON);
+  it.circle(X(0), Y(44), (int) (14 * k), COLOR_OFF);
+  it.filled_circle(X(0), Y(30), (int) (21 * k), COLOR_ON);     // hides the muzzle ring's top
+  // eyes: round and shiny, or narrowed with frowning brows
+  const bool mad = growl || mouth > 0.2f;
+  for (int sd = -1; sd <= 1; sd += 2) {
+    const int ex = X(sd * 9), ey = Y(24);
+    if (mad) {
+      it.filled_rectangle(ex - (int) (4 * k), ey - (int) (1 * k), (int) (9 * k), (int) (4 * k) + 1, COLOR_OFF);
+      it.line(ex - (int) (6 * k), ey - (int) ((sd < 0 ? 7 : 3) * k), ex + (int) (6 * k), ey - (int) ((sd < 0 ? 3 : 7) * k), COLOR_OFF);
+      it.line(ex - (int) (6 * k), ey - (int) ((sd < 0 ? 8 : 4) * k), ex + (int) (6 * k), ey - (int) ((sd < 0 ? 4 : 8) * k), COLOR_OFF);
+    } else {
+      it.filled_circle(ex, ey, (int) (4 * k) + 1, COLOR_OFF);
+      it.draw_pixel_at(ex + 1, ey - 1, COLOR_ON);              // a glint
+    }
+  }
+  // nose
+  it.filled_triangle(X(-7), Y(34), X(7), Y(34), X(0), Y(40), COLOR_OFF);
+  // mouth
+  if (mouth > 0.05f) {
+    const int r = (int) ((3 + mouth * 6) * k) + 1;
+    it.filled_circle(X(0), Y(48), r, COLOR_OFF);
+    if (r > 4) it.filled_circle(X(0), Y(48) + r / 2, r / 2, COLOR_ON);   // the tongue
+  } else if (growl) {                                         // teeth: a zigzag
+    it.line(X(-9), Y(47), X(9), Y(47), COLOR_OFF);
+    for (int t = -9; t < 9; t += 4) {
+      it.line(X(t), Y(47), X(t + 2), Y(51), COLOR_OFF);
+      it.line(X(t + 2), Y(51), X(t + 4), Y(47), COLOR_OFF);
+    }
+  } else {                                                    // a calm smile
+    it.line(X(0), Y(40), X(0), Y(44), COLOR_OFF);
+    it.line(X(0), Y(44), X(-6), Y(47), COLOR_OFF);
+    it.line(X(0), Y(44), X(6), Y(47), COLOR_OFF);
+  }
+}
+}  // namespace dog
 
 }  // namespace demo
