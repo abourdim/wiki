@@ -109,6 +109,8 @@
       </div>
 
       <h2 id="esphome">What ESPHome does with a YAML file</h2>
+      <div class="cpw" data-w="pipeline"></div>
+
       <p>ESPHome is a code generator. The YAML file does not run on the board: it <em>describes</em> the board. When you compile, ESPHome reads it, checks it, and writes a whole C++ program for the ESP32, which PlatformIO then compiles into <code>firmware.bin</code>.</p>
       <ul>
         <li><strong>Components.</strong> Each YAML block (<code>wifi:</code>, <code>i2c:</code>, <code>output:</code>, <code>light:</code>&hellip;) becomes a C++ object from ESPHome&rsquo;s library. ESPHome calls each object&rsquo;s <code>setup()</code> once at boot, in order of priority, then its <code>loop()</code> over and over.</li>
@@ -350,6 +352,11 @@ return true;                              // 200 zeros: a switch holds the line 
         <li><strong><code>tone(out, hz)</code>.</strong> Sets the buzzer&rsquo;s PWM frequency and 50&nbsp;% level, and remembers it for after a tune.</li>
       </ul>
 
+            <div class="cpw" data-w="turtle"></div>
+      <div class="cpw" data-w="morse"></div>
+      <div class="cpw" data-w="dither"></div>
+      <div class="cpw" data-w="eyes"></div>
+
       <h2 id="web">The web page and drive.js</h2>
       <p>The page at <code>http://&lt;board&gt;/</code> is ESPHome&rsquo;s own (version 3), stored in the firmware. It talks to the board in two ways:</p>
       <ul>
@@ -366,41 +373,9 @@ return true;                              // 200 zeros: a switch holds the line 
       <h2 id="flows">From a click to the action</h2>
 
       <h3 id="flow-forward">The Forward button</h3>
-      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="From the Forward button to the motor">
-  <defs>
-    <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
-    <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker>
-  </defs>
-  <style>
-    .fb{fill:#fff;stroke:#555;stroke-width:1.2}
-    .fk{fill:#eaf2fb;stroke:#1565c0;stroke-width:1.4}
-    .fh{fill:#fdf0e6;stroke:#c25e00;stroke-width:1.4}
-    .ft{font-weight:700;fill:#202122}
-    .fs{fill:#54595d;font-size:11px}
-    .fw{stroke:#1565c0;stroke-width:2;fill:none;marker-end:url(#fa)}
-    .fe{stroke:#2e7d32;stroke-width:2;fill:none;stroke-dasharray:5 4;marker-end:url(#fb)}
-  </style>
-  <rect class="fb" x="10" y="20" width="140" height="56" rx="6"/><text class="ft" x="80" y="42" text-anchor="middle">Browser</text><text class="fs" x="80" y="60" text-anchor="middle">click “Forward”</text>
-  <path class="fw" d="M150 48H190"/><text class="fs" x="152" y="40">HTTP</text>
-  <rect class="fk" x="192" y="20" width="170" height="56" rx="6"/><text class="ft" x="277" y="42" text-anchor="middle">web_server :80</text><text class="fs" x="277" y="60" text-anchor="middle">POST /button/Forward/press</text>
-  <path class="fw" d="M362 48H402"/>
-  <rect class="fk" x="404" y="20" width="170" height="56" rx="6"/><text class="ft" x="489" y="42" text-anchor="middle">button on_press</text><text class="fs" x="489" y="60" text-anchor="middle">script drive(x=0, y=1)</text>
-  <path class="fw" d="M574 48H614"/>
-  <rect class="fk" x="616" y="20" width="155" height="56" rx="6"/><text class="ft" x="693" y="42" text-anchor="middle">globals</text><text class="fs" x="693" y="60" text-anchor="middle">drive_x, drive_y, last_cmd</text>
-  <path class="fw" d="M693 76V112"/>
-  <rect class="fk" x="560" y="114" width="210" height="70" rx="6"/><text class="ft" x="665" y="136" text-anchor="middle">interval 40 ms (drive loop)</text><text class="fs" x="665" y="154" text-anchor="middle">watchdog · demo::mix · demo::ramp</text><text class="fs" x="665" y="170" text-anchor="middle">apply() only when it changed</text>
-  <path class="fw" d="M560 149H520"/>
-  <rect class="fk" x="350" y="114" width="168" height="70" rx="6"/><text class="ft" x="434" y="136" text-anchor="middle">fan hbridge</text><text class="fs" x="434" y="154" text-anchor="middle">motor_a / motor_b</text><text class="fs" x="434" y="170" text-anchor="middle">speed %, direction</text>
-  <path class="fw" d="M350 149H310"/>
-  <rect class="fk" x="160" y="114" width="148" height="70" rx="6"/><text class="ft" x="234" y="136" text-anchor="middle">LEDC PWM</text><text class="fs" x="234" y="154" text-anchor="middle">channels 2–5, 5 kHz</text><text class="fs" x="234" y="170" text-anchor="middle">GPIO13, 2, 15, 14</text>
-  <path class="fw" d="M160 149H120"/>
-  <rect class="fh" x="10" y="114" width="108" height="70" rx="6"/><text class="ft" x="64" y="136" text-anchor="middle">L9110</text><text class="fs" x="64" y="154" text-anchor="middle">U2, U4</text><text class="fs" x="64" y="170" text-anchor="middle">→ wheels</text>
-  <path class="fe" d="M277 20V8H80V18"/><text class="fs" x="286" y="12" style="fill:#2e7d32">/events: new states pushed back to the page</text>
-  <rect class="fb" x="10" y="214" width="760" height="70" rx="6"/>
-  <text class="ft" x="24" y="236">No new command within “Drive timeout” (1 s)?</text>
-  <text class="fs" x="24" y="256">the same 40 ms loop calls stop_all: drive_x = drive_y = 0, both motors off, then brake (both L9110 inputs high).</text>
-  <text class="fs" x="24" y="274">Pressing again, or the Drive pad sending 6 times a second, keeps it going.</text>
-</svg></div>
+      <div class="cpw" data-w="clickflow"></div>
+
+      
       <ol>
         <li><strong>Browser.</strong> The <em>Forward</em> card sends <code>POST /button/Forward/press</code>.</li>
         <li><strong>web_server</strong> finds the button entity named &ldquo;Forward&rdquo; and presses it.</li>
@@ -422,6 +397,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ol>
 
       <h3 id="flow-pad">The Drive pad joystick</h3>
+      <div class="cpw" data-w="joystick"></div>
+
       <ol>
         <li>Moving the knob gives x, y in &minus;100&hellip;100 (rounded to 5). Tilt does the same from the phone&rsquo;s angle.</li>
         <li>Every 160&nbsp;ms <code>drive.js</code> sends <code>POST /number/Drive%20X/set?value=x</code> and the same for Y.</li>
@@ -439,6 +416,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ol>
 
       <h3 id="flow-led">One LED of the bar</h3>
+      <div class="cpw" data-w="ledbar"></div>
+
       <ol>
         <li>With <em>LED bar mode</em> on Manual, the switch <em>🟡 Y3 · D7</em> sends <code>POST /light/%F0%9F%9F%A1%20Y3%20%C2%B7%20D7/turn_on</code>.</li>
         <li>The <code>binary</code> light <code>l_y3</code> turns on its output <code>out_y3</code>.</li>
@@ -485,6 +464,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ol>
 
       <h2 id="timing">Timing: loops and the two cores</h2>
+      <div class="cpw" data-w="mainloop"></div>
+
       <ul>
         <li><strong>Core 1</strong> runs ESPHome&rsquo;s main loop: every component&rsquo;s <code>loop()</code>, every interval, every automation, the web server&rsquo;s handlers. One thing at a time.</li>
         <li><strong>Core 0</strong> runs Wi-Fi and the network stack, the camera driver&rsquo;s capture task, and this firmware&rsquo;s decoder task.</li>
@@ -493,6 +474,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ul>
 
       <h2 id="safety">Safety: what stops the wheels</h2>
+      <div class="cpw" data-w="watchdog"></div>
+
       <ol>
         <li><strong>At boot:</strong> motors <code>ALWAYS_OFF</code>, <code>stop_all</code> runs, Demo mode always starts Off.</li>
         <li><strong>Watchdog:</strong> no drive command for <em>Drive timeout</em> (1&nbsp;s) = stop. A demo that stops sending only gets its wheels zeroed, until its next tick.</li>
@@ -533,5 +516,6 @@ curl -N "$B/events"                                        # watch every change 
   </div>
 </div>
 
+<script src="cam-plugin-v5-widgets.js?v=b8d078ac"></script>
 </body>
 </html>

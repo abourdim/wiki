@@ -109,6 +109,8 @@
       </div>
 
       <h2 id="esphome">ماذا يفعل ESPHome بملف YAML</h2>
+      <div class="cpw" data-w="pipeline"></div>
+
       <p>ESPHome مولّد شيفرة. ملف YAML لا يعمل على اللوحة: إنه <em>يصف</em> اللوحة. عند البناء يقرؤه ESPHome ويفحصه ويكتب برنامج C++ كاملًا لـ ESP32، ثم يبنيه PlatformIO في الملف <code>firmware.bin</code>.</p>
       <ul>
         <li><strong>المكوّنات.</strong> كل كتلة YAML (<code>wifi:</code>، <code>i2c:</code>، <code>output:</code>، <code>light:</code>&hellip;) تصير كائن C++ من مكتبة ESPHome. يستدعي ESPHome الدالة <code>setup()</code> لكل كائن مرة واحدة عند الإقلاع حسب أولويته، ثم الدالة <code>loop()</code> مرة بعد مرة.</li>
@@ -350,6 +352,11 @@ return true;                              // 200 zeros: a switch holds the line 
         <li><strong><code>tone(out, hz)</code>.</strong> يضبط تردد PWM للطنّان ومستواه 50&nbsp;%، ويتذكّره لما بعد اللحن.</li>
       </ul>
 
+            <div class="cpw" data-w="turtle"></div>
+      <div class="cpw" data-w="morse"></div>
+      <div class="cpw" data-w="dither"></div>
+      <div class="cpw" data-w="eyes"></div>
+
       <h2 id="web">صفحة الويب وdrive.js</h2>
       <p>الصفحة على <code>http://&lt;اللوحة&gt;/</code> هي صفحة ESPHome نفسها (الإصدار 3)، مخزّنة في البرنامج الثابت. تكلّم اللوحة بطريقتين:</p>
       <ul>
@@ -366,41 +373,9 @@ return true;                              // 200 zeros: a switch holds the line 
       <h2 id="flows">من النقرة إلى الفعل</h2>
 
       <h3 id="flow-forward">زرّ Forward</h3>
-      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="من زرّ Forward إلى المحرّك">
-  <defs>
-    <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
-    <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker>
-  </defs>
-  <style>
-    .fb{fill:#fff;stroke:#555;stroke-width:1.2}
-    .fk{fill:#eaf2fb;stroke:#1565c0;stroke-width:1.4}
-    .fh{fill:#fdf0e6;stroke:#c25e00;stroke-width:1.4}
-    .ft{font-weight:700;fill:#202122}
-    .fs{fill:#54595d;font-size:11px}
-    .fw{stroke:#1565c0;stroke-width:2;fill:none;marker-end:url(#fa)}
-    .fe{stroke:#2e7d32;stroke-width:2;fill:none;stroke-dasharray:5 4;marker-end:url(#fb)}
-  </style>
-  <rect class="fb" x="10" y="20" width="140" height="56" rx="6"/><text class="ft" x="80" y="42" text-anchor="middle" direction="rtl" unicode-bidi="embed">المتصفّح</text><text class="fs" x="80" y="60" text-anchor="middle" direction="rtl" unicode-bidi="embed">نقرة على ⁦Forward⁩</text>
-  <path class="fw" d="M150 48H190"/><text class="fs" x="152" y="40">HTTP</text>
-  <rect class="fk" x="192" y="20" width="170" height="56" rx="6"/><text class="ft" x="277" y="42" text-anchor="middle">web_server :80</text><text class="fs" x="277" y="60" text-anchor="middle">POST /button/Forward/press</text>
-  <path class="fw" d="M362 48H402"/>
-  <rect class="fk" x="404" y="20" width="170" height="56" rx="6"/><text class="ft" x="489" y="42" text-anchor="middle">button on_press</text><text class="fs" x="489" y="60" text-anchor="middle">script drive(x=0, y=1)</text>
-  <path class="fw" d="M574 48H614"/>
-  <rect class="fk" x="616" y="20" width="155" height="56" rx="6"/><text class="ft" x="693" y="42" text-anchor="middle">globals</text><text class="fs" x="693" y="60" text-anchor="middle">drive_x, drive_y, last_cmd</text>
-  <path class="fw" d="M693 76V112"/>
-  <rect class="fk" x="560" y="114" width="210" height="70" rx="6"/><text class="ft" x="665" y="136" text-anchor="middle" direction="rtl" unicode-bidi="embed">حلقة القيادة كل ⁦40 ms⁩</text><text class="fs" x="665" y="154" text-anchor="middle">watchdog · demo::mix · demo::ramp</text><text class="fs" x="665" y="170" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦apply()⁩ عند التغيّر فقط</text>
-  <path class="fw" d="M560 149H520"/>
-  <rect class="fk" x="350" y="114" width="168" height="70" rx="6"/><text class="ft" x="434" y="136" text-anchor="middle">fan hbridge</text><text class="fs" x="434" y="154" text-anchor="middle">motor_a / motor_b</text><text class="fs" x="434" y="170" text-anchor="middle" direction="rtl" unicode-bidi="embed">السرعة %، الاتجاه</text>
-  <path class="fw" d="M350 149H310"/>
-  <rect class="fk" x="160" y="114" width="148" height="70" rx="6"/><text class="ft" x="234" y="136" text-anchor="middle">LEDC PWM</text><text class="fs" x="234" y="154" text-anchor="middle" direction="rtl" unicode-bidi="embed">القنوات ⁦2–5⁩، ⁦5 kHz⁩</text><text class="fs" x="234" y="170" text-anchor="middle">GPIO13, 2, 15, 14</text>
-  <path class="fw" d="M160 149H120"/>
-  <rect class="fh" x="10" y="114" width="108" height="70" rx="6"/><text class="ft" x="64" y="136" text-anchor="middle">L9110</text><text class="fs" x="64" y="154" text-anchor="middle">U2, U4</text><text class="fs" x="64" y="170" text-anchor="middle" direction="rtl" unicode-bidi="embed">العجلات</text>
-  <path class="fe" d="M277 20V8H80V18"/><text class="fs" x="286" y="12" style="fill:#2e7d32" text-anchor="end" direction="rtl" unicode-bidi="embed">⁦/events⁩: الحالات الجديدة تُدفع إلى الصفحة</text>
-  <rect class="fb" x="10" y="214" width="760" height="70" rx="6"/>
-  <text class="ft" x="24" y="236" text-anchor="end" direction="rtl" unicode-bidi="embed">لا أمر جديد خلال ⁦Drive timeout⁩ (ثانية واحدة)؟</text>
-  <text class="fs" x="24" y="256" text-anchor="end" direction="rtl" unicode-bidi="embed">حلقة الـ⁦40 ms⁩ نفسها تستدعي ⁦stop_all⁩: تصفير ⁦drive_x⁩ و⁦drive_y⁩، إطفاء المحرّكين، ثم الفرملة.</text>
-  <text class="fs" x="24" y="274" text-anchor="end" direction="rtl" unicode-bidi="embed">الضغط مرة أخرى، أو إرسال ⁦Drive pad⁩ ست مرات في الثانية، يُبقيه يسير.</text>
-</svg></div>
+      <div class="cpw" data-w="clickflow"></div>
+
+      
       <ol>
         <li><strong>المتصفّح.</strong> بطاقة <em>Forward</em> ترسل <code>POST /button/Forward/press</code>.</li>
         <li><strong>web_server</strong> يجد كيان الزرّ المسمّى «Forward» ويضغطه.</li>
@@ -422,6 +397,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ol>
 
       <h3 id="flow-pad">عصا التحكم في Drive pad</h3>
+      <div class="cpw" data-w="joystick"></div>
+
       <ol>
         <li>تحريك المقبض يعطي x وy بين &minus;100 و100 (مقرّبين إلى مضاعفات 5). والإمالة تفعل الشيء نفسه من زاوية الهاتف.</li>
         <li>كل 160&nbsp;ms يرسل <code>drive.js</code> الطلب <code>POST /number/Drive%20X/set?value=x</code> ومثله لـ Y.</li>
@@ -439,6 +416,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ol>
 
       <h3 id="flow-led">مصباح واحد من الشريط</h3>
+      <div class="cpw" data-w="ledbar"></div>
+
       <ol>
         <li>مع <em>LED bar mode</em> على Manual، يرسل المفتاح <em>🟡 Y3 · D7</em> الطلب <code>POST /light/%F0%9F%9F%A1%20Y3%20%C2%B7%20D7/turn_on</code>.</li>
         <li>الضوء الثنائي <code>l_y3</code> يشغّل مخرجه <code>out_y3</code>.</li>
@@ -485,6 +464,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ol>
 
       <h2 id="timing">التوقيت: الحلقات والنواتان</h2>
+      <div class="cpw" data-w="mainloop"></div>
+
       <ul>
         <li><strong>النواة 1</strong> تشغّل الحلقة الرئيسية لـ ESPHome: ‏<code>loop()</code> لكل مكوّن، وكل فاصل زمني، وكل أتمتة، ومعالجات خادم الويب. شيء واحد في كل مرة.</li>
         <li><strong>النواة 0</strong> تشغّل Wi-Fi ومكدّس الشبكة، ومهمة الالتقاط في مشغّل الكاميرا، ومهمة فكّ الترميز في هذا البرنامج.</li>
@@ -493,6 +474,8 @@ return true;                              // 200 zeros: a switch holds the line 
       </ul>
 
       <h2 id="safety">السلامة: ما الذي يوقف العجلات</h2>
+      <div class="cpw" data-w="watchdog"></div>
+
       <ol>
         <li><strong>عند الإقلاع:</strong> المحرّكان <code>ALWAYS_OFF</code>، ويُشغَّل <code>stop_all</code>، وDemo mode يبدأ دائمًا على Off.</li>
         <li><strong>كلب الحراسة:</strong> لا أمر قيادة مدة <em>Drive timeout</em> (ثانية واحدة) = توقف. العرض الذي يكفّ عن الإرسال تُصفَّر عجلاته فقط حتى مروره التالي.</li>
@@ -533,5 +516,6 @@ curl -N "$B/events"                                        # watch every change 
   </div>
 </div>
 
+<script src="cam-plugin-v5-widgets.js?v=b8d078ac"></script>
 </body>
 </html>

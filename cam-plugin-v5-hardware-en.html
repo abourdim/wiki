@@ -110,6 +110,8 @@
       </div>
 
       <h2 id="blocks">The board in two pictures</h2>
+      <div class="cpw" data-w="powerflow"></div>
+
       <p>The board has two halves that meet at the ESP32-CAM. The <strong>power half</strong> takes 5&nbsp;V from USB-C, charges a lithium cell and makes two supply lines: <strong>VCC</strong> (the battery itself, 3.0&ndash;4.2&nbsp;V, for the motors and the RGB LEDs) and <strong>3V3</strong> (regulated, for the ESP32 and the logic). The <strong>signal half</strong> is the ESP32 talking to the parts: PWM to the motor drivers, a fast data line to the RGB LEDs, an I&sup2;C bus to the LED expanders and the OLED, a tone to the buzzer, and one input for the three switches.</p>
       <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="Power tree of the board">
   <defs>
@@ -192,10 +194,14 @@
       <h2 id="power">Power: from USB-C to 3.3 V</h2>
 
       <h3 id="usbc">USB-C input (J3, R10, R11, C4)</h3>
+      <div class="cpw" data-w="usbcc"></div>
+
       <p>J3 is a power-only USB-C socket: only VBUS, GND and the two CC pins are wired. A USB-C charger keeps its 5&nbsp;V <em>off</em> until it sees a device on the cable. The device says so with a resistor of 5.1&nbsp;k&Omega; from each CC pin to ground: that is <strong>R10</strong> (CC2) and <strong>R11</strong> (CC1). Without them, a USB-C to USB-C cable gives 0&nbsp;V; only an old USB-A to USB-C cable would work. Two resistors, one per CC pin, so the plug works both ways up. <strong>C4</strong> (10&nbsp;&micro;F) smooths the 5&nbsp;V line, called <code>+5V</code>.</p>
       <p>The 5&nbsp;V line only feeds the charger and its two LEDs. Nothing else on the board runs from USB directly: the robot always runs from the battery.</p>
 
       <h3 id="charger">TP4056 charger (U7, R17, D13, D15, R14, R18)</h3>
+      <div class="cpw" data-w="charge"></div>
+
       <p>The TP4056 charges one lithium cell the standard way: constant current first, then constant voltage at 4.2&nbsp;V, and it stops when the current falls to about a tenth.</p>
       <table class="wikitable">
         <tr><th>Pin</th><th>Connected to</th><th>Why</th></tr>
@@ -216,6 +222,8 @@
       <p>There is no battery protection circuit on the board (over-discharge, short circuit): use cells with a protection board inside, which most JST LiPo packs and protected 18650s have.</p>
 
       <h3 id="ldo">AP2112K 3.3 V regulator (U8, R15, C5, C7)</h3>
+      <div class="cpw" data-w="ldo"></div>
+
       <p>The AP2112K-3.3 is a low-dropout linear regulator: it turns the battery&rsquo;s 3.0&ndash;4.2&nbsp;V into a steady 3.3&nbsp;V, up to 600&nbsp;mA. &ldquo;Low dropout&rdquo; means it only needs its input about 0.25&nbsp;V above its output at full current, so it keeps a clean 3.3&nbsp;V until the cell is down to about 3.5&nbsp;V. Below that, 3V3 simply follows the battery down, and the ESP32 keeps running to about 3.0&nbsp;V before its brown-out detector resets it.</p>
       <ul>
         <li><strong>EN</strong> (pin 3) is pulled up to VCC by <strong>R15</strong> (10&nbsp;k&Omega;): the regulator is on as soon as the switch is.</li>
@@ -280,6 +288,8 @@
       <p>With every free pin taken, the design had to share: the I&sup2;C bus uses the serial port&rsquo;s pins, and the switches use the camera clock pin. The next sections explain both.</p>
 
       <h2 id="strap">Strapping pins: why the board boots</h2>
+      <div class="cpw" data-w="strap"></div>
+
       <p>At reset, the ESP32 reads a few pins once to decide how to start. A part that pulls one of them the wrong way stops the board from booting. Four of them are on this board:</p>
       <table class="wikitable">
         <tr><th>Pin</th><th>Read at reset as</th><th>On this board</th><th>Why it is safe</th></tr>
@@ -291,6 +301,9 @@
       <p>That is why the firmware says <code>ignore_strapping_warning: true</code> on GPIO2, GPIO12 and GPIO15: ESPHome warns about any strapping pin, and on this board each one has been checked.</p>
 
       <h2 id="motors">Motors: two L9110 H-bridges (U2, U4, J1, J2)</h2>
+      <div class="cpw" data-w="hbridge"></div>
+      <div class="cpw" data-w="pwm"></div>
+
       <p>A DC motor turns one way or the other depending on which wire is positive. An <strong>H-bridge</strong> is four switches arranged like the letter H around the motor: closing one diagonal pair sends current one way, the other pair sends it the other way. The L9110 is a tiny H-bridge in an SO-8 package, 800&nbsp;mA continuous per channel, powered from 2.5 to 12&nbsp;V. Here each L9110 drives one motor, from <strong>VCC</strong> (the battery), and the ESP32 only sends two logic signals per motor.</p>
       <table class="wikitable">
         <tr><th>IA</th><th>IB</th><th>Motor</th></tr>
@@ -308,6 +321,8 @@
       <p>Since the motors run straight from the battery, they are a little faster with a full cell (4.2&nbsp;V) than a tired one (3.5&nbsp;V). If a motor turns the wrong way, swap its two wires in J1/J2, or flip <code>invert_left</code> / <code>invert_right</code> in the firmware.</p>
 
       <h2 id="rgb">RGB LEDs: the TX1812 chain (D1&ndash;D4)</h2>
+      <div class="cpw" data-w="neopixel"></div>
+
       <p>The TX1812 is a 5050 RGB LED with a small controller inside, compatible with the well-known WS2812 (&ldquo;NeoPixel&rdquo;). Each LED has DIN (data in), DOUT (data out), VDD and GND. The ESP32 sends a stream of bits on one wire at 800&nbsp;kHz: each LED keeps the first 24 bits (8 green, 8 red, 8 blue: <strong>GRB</strong> order), and passes the rest on through DOUT. A pause of more than about 50&nbsp;&micro;s tells them all to show their new colour.</p>
       <ul>
         <li><strong>Chain order:</strong> GPIO4 &rarr; D3 &rarr; D2 &rarr; D1 &rarr; D4 (D4&rsquo;s DOUT is unused). A dead LED leaves every LED after it dark: that is the first thing to check when the end of the chain stays off.</li>
@@ -317,6 +332,8 @@
       </ul>
 
       <h2 id="i2c">The I&sup2;C bus on the serial pins (R12, R13)</h2>
+      <div class="cpw" data-w="i2c"></div>
+
       <p>I&sup2;C needs two wires: <strong>SDA</strong> (data) and <strong>SCL</strong> (clock). Every chip has an address; the ESP32 starts each message with the address, and only that chip answers. The lines are <em>open-drain</em>: chips can only pull them low; resistors pull them back high. Here they are <strong>R12</strong> (SDA) and <strong>R13</strong> (SCL), 10&nbsp;k&Omega; to 3V3.</p>
       <table class="wikitable">
         <tr><th>Signal</th><th>ESP32 pin</th><th>Usual job of that pin</th></tr>
@@ -335,6 +352,8 @@
       </ul>
 
       <h2 id="pcf">LED bar: two PCF8574A expanders (U3, U5, D5&ndash;D22)</h2>
+      <div class="cpw" data-w="pcf"></div>
+
       <p>A PCF8574A is an I&sup2;C &ldquo;port expander&rdquo;: eight extra pins (P0&ndash;P7) set by writing one byte over the bus. Two of them give the board 16 LEDs for only the two bus wires.</p>
       <p>Its outputs are <em>quasi-bidirectional</em>: a &ldquo;0&rdquo; pulls the pin hard to ground (it can sink about 25&nbsp;mA), but a &ldquo;1&rdquo; only pulls it up weakly (about 0.1&nbsp;mA). That is too weak to light an LED from the pin. So the LEDs are wired the other way round: <strong>anode to 3V3, cathode through a 220&nbsp;&Omega; resistor to the pin</strong>. Writing 0 lights the LED; writing 1 turns it off. The LEDs are <strong>active low</strong>, and the firmware sets <code>inverted: true</code> on each one.</p>
       <p>Current per LED: (3.3&nbsp;V &minus; about 2.0&nbsp;V for yellow or green) / 220&nbsp;&Omega; &asymp; <strong>6&nbsp;mA</strong>. Eight on together is about 45&nbsp;mA through one chip, well within its limit.</p>
@@ -349,9 +368,13 @@
       <p>A 0.96&Prime; 128&times;64 OLED module with an SSD1306 controller, on the I&sup2;C bus at 0x3C. Its four pins, in order on the board: <strong>GND, VCC (3V3), SCL, SDA</strong>. Module pin orders differ between sellers: check the labels on yours before soldering, as a module turned around gets 3.3&nbsp;V on its ground. The firmware keeps a copy of the picture in RAM and sends all 1024 bytes for each new frame.</p>
 
       <h2 id="buzzer">Buzzer (BZ1)</h2>
+      <div class="cpw" data-w="buzzer"></div>
+
       <p>BZ1 is a TDK PS1240 <strong>piezo</strong> sounder, wired between GPIO12 and GND. A piezo has no oscillator inside: it only clicks when the voltage changes. The ESP32 makes the sound by sending a square wave at the note&rsquo;s frequency (an LEDC PWM channel at 50&nbsp;% duty); changing the frequency plays a tune. It draws almost no current, so the pin drives it directly with no transistor. The piezo is loudest around 4&nbsp;kHz; low notes are quieter.</p>
 
       <h2 id="switches">Switches on the camera clock pin (SW1&ndash;SW3, R4, R26)</h2>
+      <div class="cpw" data-w="gpio0"></div>
+
       <p>The three switches are in parallel: <strong>SW1</strong> is a push button, <strong>SW2</strong> and <strong>SW3</strong> are micro switches (lever switches, used as bumpers). Each one connects the net <code>esp32_io_00</code> to GND when pressed. <strong>R4</strong> (10&nbsp;k&Omega;) pulls that net up to 3V3, and <strong>R26</strong> (1&nbsp;k&Omega;) joins it to the module&rsquo;s IO0.</p>
       <p>IO0 has two other jobs:</p>
       <ul>
@@ -423,5 +446,6 @@
   </div>
 </div>
 
+<script src="cam-plugin-v5-widgets.js?v=b8d078ac"></script>
 </body>
 </html>
