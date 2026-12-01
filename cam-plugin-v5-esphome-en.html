@@ -75,6 +75,7 @@
           <tr><th>Web page</th><td>Port 80, works without internet: driving, demos, 🧪 Lab, tests, LEDs, 3D view of the board, Drive pad, ❓ Help</td></tr>
           <tr><th>Video</th><td>MJPEG on port 8080, snapshot on 8081</td></tr>
           <tr><th>Files</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>demo_logic.h</code>, <code>drive.js</code>, <code>tests/</code></td></tr>
+          <tr><th>How it works</th><td><a href="cam-plugin-v5-hardware-en.html">Hardware</a> &middot; <a href="cam-plugin-v5-software-en.html">Software</a></td></tr>
           <tr><th>KiCad files</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ production files)</td></tr>
           <tr><th>Practice</th><td><a href="bench/cam-plugin-v5.html#en">Assembly bench</a> (in the browser)</td></tr>
           <tr><th>Status</th><td><span class="status-tag pending">runs on the board; some demos still to try on the robot</span></td></tr>
@@ -90,7 +91,7 @@
         </div>
       </div>
 
-      <p class="hatnote">The v5 board follows the one in <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation</a> (rev v4). It adds two I&sup2;C expanders with 16 LEDs, four RGB LEDs, a buzzer, three switches and a battery charger, so it gets its own firmware.</p>
+      <p class="hatnote">The v5 board follows the one in <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation</a> (rev v4). It adds two I&sup2;C expanders with 16 LEDs, four RGB LEDs, a buzzer, three switches and a battery charger, so it gets its own firmware. How it works inside: <a href="cam-plugin-v5-hardware-en.html">the hardware</a> (the circuit, block by block) and <a href="cam-plugin-v5-software-en.html">the software</a> (YAML, C++, web page, from a click to the action).</p>
       <div class="ambox ambox-notice"><strong>Status:</strong> flashed and running on the board (1.46&nbsp;MB, 39&nbsp;% RAM, 80&nbsp;% flash). Checked on the board: OLED, both expanders, RGB LEDs, buzzer, both motors and their directions, the camera, the photo booth, the production checks, the update screen. Still to try on the robot: Turtle, Sumo, Follow and the line follower, Peekaboo, the Morse key, the night light, tilt steering and the 🧪 Lab modes.</div>
       <div class="ambox"><strong>New (30 Nov &ndash; 1 Dec 2026):</strong> a <a href="#lab">🧪 Lab</a> of science and maths modes (theremin, chameleon, light logger, Wi-Fi hunt, binary clock and quiz, Game of Life, QR code); a <a href="#demos">line follower</a> and <em>Start in</em> (a demo that starts on its own after power-on); a <a href="#page">❓ Help</a> panel and clearer groups on the web page, which now works without internet; the address on the OLED with a click; an <a href="#oled">update screen</a>; one name per board (<code>esp32-cam-plugin-xxxxxx.local</code>); <code>./launch.sh boards</code>; PC tests and GitHub checks; and ten bug fixes from a code review (Stop, LEDs, speed, camera buffer). Details in <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">the fix log</a>.</div>
 
@@ -407,7 +408,7 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <p>Since 30 Nov 2026 each board is <code>esp32-cam-plugin-xxxxxx.local</code>, so a room of robots don&rsquo;t share one name. The OLED shows the full name. mDNS on the ESP32 sometimes misses a question: try again, or use the IP.</p>
 
       <hr>
-      <p class="hatnote">Related articles: <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation (v4)</a> &middot; <a href="cam-robot-esphome-en.html">ESP32-CAM Robot v2 &mdash; ESPHome firmware</a> &middot; <a href="cam-robot-en.html">ESP32-CAM Robot</a></p>
+      <p class="hatnote">Related articles: <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-software-en.html">v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-esphome-en.html">ESP32-CAM plugin board &mdash; ESPHome validation (v4)</a> &middot; <a href="cam-robot-esphome-en.html">ESP32-CAM Robot v2 &mdash; ESPHome firmware</a> &middot; <a href="cam-robot-en.html">ESP32-CAM Robot</a></p>
 
 </article>
   </div>

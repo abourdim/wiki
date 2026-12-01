@@ -75,6 +75,7 @@
           <tr><th>صفحة الويب</th><td>المنفذ 80، تعمل دون إنترنت: القيادة، العروض، 🧪 المختبر، الاختبارات، الأضواء، عرض ثلاثي الأبعاد للوحة، Drive pad، ❓ مساعدة</td></tr>
           <tr><th>الفيديو</th><td>MJPEG على المنفذ 8080، وصورة ثابتة على 8081</td></tr>
           <tr><th>الملفات</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a>: <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>، <code>launch.sh</code>، <code>demo.h</code>، <code>demo_logic.h</code>، <code>drive.js</code>، <code>tests/</code></td></tr>
+          <tr><th>كيف تعمل</th><td><a href="cam-plugin-v5-hardware-ar.html">العتاد</a> &middot; <a href="cam-plugin-v5-software-ar.html">البرنامج</a></td></tr>
           <tr><th>ملفات KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ ملفات التصنيع)</td></tr>
           <tr><th>التدريب</th><td><a href="bench/cam-plugin-v5.html#ar">منصة التجميع</a> (في المتصفح)</td></tr>
           <tr><th>الحالة</th><td><span class="status-tag pending">يعمل على اللوحة؛ بعض العروض لم تُجرَّب على الروبوت بعد</span></td></tr>
@@ -90,7 +91,7 @@
         </div>
       </div>
 
-      <p class="hatnote">لوحة v5 تخلف اللوحة الموصوفة في <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome</a> (الإصدار v4). تضيف موسّعَي I&sup2;C مع 16 LED، وأربع LED بألوان RGB، وطنّانًا، وثلاثة مفاتيح، وشاحن بطارية؛ لذلك لها برنامجها الثابت الخاص.</p>
+      <p class="hatnote">لوحة v5 تخلف اللوحة الموصوفة في <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome</a> (الإصدار v4). تضيف موسّعَي I&sup2;C مع 16 LED، وأربع LED بألوان RGB، وطنّانًا، وثلاثة مفاتيح، وشاحن بطارية؛ لذلك لها برنامجها الثابت الخاص. كيف تعمل من الداخل: <a href="cam-plugin-v5-hardware-ar.html">العتاد</a> (الدارة كتلةً كتلة) و<a href="cam-plugin-v5-software-ar.html">البرنامج</a> (YAML وC++ وصفحة الويب، من النقرة إلى الفعل).</p>
       <div class="ambox ambox-notice"><strong>الحالة:</strong> حُمِّل البرنامج ويعمل على اللوحة (1.46&nbsp;ميغابايت، 39&nbsp;% من الذاكرة RAM، 80&nbsp;% من الذاكرة الوميضية). فُحص على اللوحة: الشاشة OLED، والموسّعان، وأضواء RGB، والطنّان، والمحرّكان واتجاههما، والكاميرا، وكشك الصور، وفحوص الإنتاج، وشاشة التحديث. يبقى تجريبه على الروبوت: السلحفاة والسومو والتتبّع وتتبّع الخط، ولعبة الاختباء، ومفتاح مورس، وضوء الليل، والقيادة بإمالة الهاتف، وأوضاع 🧪 المختبر.</div>
       <div class="ambox"><strong>الجديد (30 نوفمبر &ndash; 1 ديسمبر 2026):</strong> <a href="#lab">🧪 مختبر</a> بأوضاع علوم ورياضيات (الثيرمين، الحرباء، مسجّل الضوء، البحث عن Wi-Fi، الساعة والاختبار الثنائيان، لعبة الحياة، رمز QR)؛ <a href="#demos">تتبّع الخط</a> و<em>Start in</em> (عرض يبدأ وحده عند التشغيل)؛ لوحة <a href="#page">❓ مساعدة</a> ومجموعات أوضح في صفحة الويب التي تعمل الآن دون إنترنت؛ العنوان على الشاشة بنقرة؛ <a href="#oled">شاشة تحديث</a>؛ اسم لكل لوحة (<code>esp32-cam-plugin-xxxxxx.local</code>)؛ <code>./launch.sh boards</code>؛ اختبارات على الحاسوب وفحوص GitHub؛ وعشرة إصلاحات من مراجعة للشيفرة (Stop، الأضواء، السرعة، ذاكرة الكاميرا). التفاصيل في <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">سجل الإصلاحات</a> (بالإنجليزية).</div>
 
@@ -407,7 +408,7 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    house</code></pre>
       <p>منذ 30 نوفمبر 2026 صار اسم كل لوحة <code>esp32-cam-plugin-xxxxxx.local</code>، كي لا تشترك قاعة من الروبوتات في اسم واحد. تعرض الشاشة الاسم كاملًا. وقد يفوّت mDNS في ESP32 سؤالًا: أعد المحاولة، أو استعمل عنوان IP.</p>
 
       <hr>
-      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome (v4)</a> &middot; <a href="cam-robot-esphome-ar.html">روبوت ESP32-CAM v2 &mdash; برنامج ESPHome</a> &middot; <a href="cam-robot-ar.html">روبوت ESP32-CAM</a></p>
+      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-hardware-ar.html">v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-software-ar.html">v5 &mdash; كيف يعمل البرنامج</a> &middot; <a href="cam-plugin-esphome-ar.html">لوحة توسعة ESP32-CAM &mdash; التحقق بواسطة ESPHome (v4)</a> &middot; <a href="cam-robot-esphome-ar.html">روبوت ESP32-CAM v2 &mdash; برنامج ESPHome</a> &middot; <a href="cam-robot-ar.html">روبوت ESP32-CAM</a></p>
 
 </article>
   </div>

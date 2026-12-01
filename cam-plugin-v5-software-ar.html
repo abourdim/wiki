@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة توسعة ESP32-CAM v5 &mdash; كيف يعمل البرنامج - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="شعار الويكي"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">قاعدة المعرفة الشخصية والمجانية</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة">
+        <a href="cam-plugin-v5-software.html" class="lang-switch-btn" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-software-en.html" class="lang-switch-btn" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-software-ar.html" class="lang-switch-btn active" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5SoftwareAr"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5SoftwareAr)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="بحث" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>التصفح</h3>
+    <ul>
+      <li><a href="index-ar.html">الصفحة الرئيسية</a></li>
+      <li><a href="#">أحدث التغييرات</a></li>
+      <li><a href="#">صفحة عشوائية</a></li>
+    </ul>
+    <h3>التصنيفات</h3>
+    <ul>
+      <li><a href="index-ar.html">شبكات</a></li>
+      <li><a href="index-ar.html">Linux</a></li>
+      <li><a href="index-ar.html">Windows</a></li>
+      <li><a href="index-ar.html">إلكترونيات</a></li>
+      <li><a href="index-ar.html">ESP32</a></li>
+      <li><a href="index-ar.html">micro:bit</a></li>
+    </ul>
+    <h3>أدوات</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">عرض الإعدادات</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">عرض <bdi dir="ltr">launch.sh</bdi></a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">المقال</span>
+      <span>نقاش</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">لوحة توسعة ESP32-CAM v5 &mdash; كيف يعمل البرنامج</h1>
+
+      <div class="infobox">
+        <div class="infobox-title">البرنامج، v5</div>
+        <table>
+          <tr><th>إطار العمل</th><td>ESPHome 2026.7.3، نواة Arduino، يبنيه PlatformIO</td></tr>
+          <tr><th>الإعداد</th><td><code>esp32_cam_plugin.yaml</code> + 10 ملفات في <code>packages/</code></td></tr>
+          <tr><th>C++</th><td><code>demo_logic.h</code> (بلا شيفرة ESP32، يُختبر على حاسوب)، <code>demo.h</code> (الكاميرا، العيون، النغمة)</td></tr>
+          <tr><th>الويب</th><td>صفحة ESPHome الإصدار 3 (تقدّمها اللوحة) + <code>drive.js</code></td></tr>
+          <tr><th>المنافذ</th><td>80 صفحة الويب &middot; 8080 الفيديو &middot; 8081 اللقطة &middot; 6053 واجهة Home Assistant &middot; 3232 التحديثات</td></tr>
+          <tr><th>الملفات</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a></td></tr>
+          <tr><th>انظر أيضًا</th><td><a href="cam-plugin-v5-hardware-ar.html">العتاد</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">البرنامج الثابت والعروض</a></td></tr>
+        </table>
+      </div>
+
+      <p class="hatnote">تشرح هذه الصفحة البرنامج الثابت لـ<a href="cam-plugin-v5-esphome-ar.html">لوحة توسعة ESP32-CAM v5</a> من الداخل: ماذا يفعل ESPHome بملف YAML، وكل قسم في الملف الرئيسي، وكيف يُضبط كل طرف GPIO، وماذا تفعل شيفرة C++ وJavaScript، وما يحدث خطوةً خطوة بين نقرة على صفحة الويب ودوران العجلات. أما <a href="cam-plugin-v5-hardware-ar.html">صفحة العتاد</a> فتشرح الدارة التي تحته.</p>
+
+      <div class="toc">
+        <div class="toc-title">المحتويات</div>
+        <ol>
+          <li><a href="#esphome">ماذا يفعل ESPHome بملف YAML</a></li>
+          <li><a href="#files">الملفات</a></li>
+          <li><a href="#main">الملف الرئيسي، قسمًا قسمًا</a></li>
+          <li><a href="#gpio">كيف يُضبط كل طرف GPIO</a></li>
+          <li><a href="#packages">الحزم، واحدةً واحدة</a></li>
+          <li><a href="#cpp">شيفرة C++</a></li>
+          <li><a href="#web">صفحة الويب وdrive.js</a></li>
+          <li><a href="#flows">من النقرة إلى الفعل</a>
+            <ol>
+              <li><a href="#flow-forward">زرّ Forward</a></li>
+              <li><a href="#flow-pad">عصا التحكم في Drive pad</a></li>
+              <li><a href="#flow-demo">اختيار عرض</a></li>
+              <li><a href="#flow-led">مصباح واحد من الشريط</a></li>
+              <li><a href="#flow-rgb">لون RGB</a></li>
+              <li><a href="#flow-switch">مفتاح على اللوحة</a></li>
+              <li><a href="#flow-camera">صورة من الكاميرا إلى الشاشة</a></li>
+              <li><a href="#flow-ota">تحديث البرنامج الثابت</a></li>
+            </ol>
+          </li>
+          <li><a href="#timing">التوقيت: الحلقات والنواتان</a></li>
+          <li><a href="#safety">السلامة: ما الذي يوقف العجلات</a></li>
+          <li><a href="#saved">ما يُحفظ بعد إعادة التشغيل</a></li>
+          <li><a href="#build">من YAML إلى لوحة تعمل</a></li>
+          <li><a href="#rest">التحكّم باللوحة من سكربت</a></li>
+        </ol>
+      </div>
+
+      <h2 id="esphome">ماذا يفعل ESPHome بملف YAML</h2>
+      <p>ESPHome مولّد شيفرة. ملف YAML لا يعمل على اللوحة: إنه <em>يصف</em> اللوحة. عند البناء يقرؤه ESPHome ويفحصه ويكتب برنامج C++ كاملًا لـ ESP32، ثم يبنيه PlatformIO في الملف <code>firmware.bin</code>.</p>
+      <ul>
+        <li><strong>المكوّنات.</strong> كل كتلة YAML (<code>wifi:</code>، <code>i2c:</code>، <code>output:</code>، <code>light:</code>&hellip;) تصير كائن C++ من مكتبة ESPHome. يستدعي ESPHome الدالة <code>setup()</code> لكل كائن مرة واحدة عند الإقلاع حسب أولويته، ثم الدالة <code>loop()</code> مرة بعد مرة.</li>
+        <li><strong>الكيانات.</strong> كل ما له <code>name:</code> (زرّ، مفتاح، حسّاس، شريط تمرير) يصير <em>كيانًا</em>: يظهر في صفحة الويب وفي Home Assistant، ويمكن قراءته أو تغييره عبر الشبكة.</li>
+        <li><strong>المعرّفات.</strong> الـ<code>id:</code> هو اسم الكائن في شيفرة C++ المولّدة. داخل lambda يعطي <code>id(speed_pct)</code> هذا الكائن (مؤشّرًا)، ويعطي <code>id(speed_pct).state</code> قيمته.</li>
+        <li><strong>كتل lambda.</strong> كتلة <code>lambda: |-</code> شيفرة C++ تُنسخ كما هي في البرنامج. بها يفعل هذا البرنامج الثابت كل ما ليس له في ESPHome كتلة جاهزة.</li>
+        <li><strong>الأتمتة.</strong> <code>on_press:</code> و<code>on_value:</code> وقوائم الأفعال <code>then:</code> (<code>script.execute</code>، <code>delay</code>، <code>light.turn_on</code>&hellip;) تُنفَّذ حين يحدث شيء. الـ<code>delay</code> لا يوقف شيئًا: قائمة الأفعال تنتظر بينما يستمر باقي البرنامج.</li>
+        <li><strong>المتغيّرات العامة (globals)</strong> متغيّرات تتشاركها كل كتل lambda. مع <code>restore_value: true</code> تُحفظ في ذاكرة الفلاش.</li>
+        <li><strong>السكربتات</strong> قوائم أفعال لها أسماء، تُستدعى كالدوال، ولها معاملات. يقول <code>mode</code> ماذا يحدث إذا استُدعي سكربت ما زال يعمل (<code>single</code>: يُتجاهل، <code>restart</code>: يبدأ من جديد).</li>
+        <li><strong>الفواصل الزمنية (intervals)</strong> تنفّذ قائمة أفعال كل N جزءًا من الألف من الثانية. المنطق الزمني في هذا البرنامج (القيادة، شريط المصابيح، الشاشة، العروض) يعيش فيها.</li>
+      </ul>
+      <p>كل شيء يجري في <strong>حلقة رئيسية واحدة</strong> على النواة 1 من ESP32: مكوّن واحد في كل مرة، ولا شيء على التوازي. لذلك لا يجوز لأيّ lambda أن تطول: lambda تستغرق 200&nbsp;ms تجمّد صفحة الويب والشاشة والمحرّكات 200&nbsp;ms. الاستثناء الوحيد هنا فكّ ترميز صور الكاميرا، الذي يجري في مهمة منفصلة على النواة 0.</p>
+
+      <h2 id="files">الملفات</h2>
+      <table class="wikitable">
+        <tr><th>الملف</th><th>ما فيه</th></tr>
+        <tr><td><code>esp32_cam_plugin.yaml</code></td><td>اللوحة: الأطراف (كتعويضات)، الإقلاع والإيقاف، Wi-Fi، الواجهة، التحديثات، مجموعات صفحة الويب، ناقلا I&sup2;C، الموسّعان، الوقت، وقائمة الحزم</td></tr>
+        <tr><td><code>packages/state.yaml</code></td><td>المتغيّرات العامة: حالة القيادة، مالكو المصابيح، حالة العروض، اختبار البطارية، شاشة التحديث&hellip;</td></tr>
+        <tr><td><code>packages/outputs.yaml</code></td><td>مخارج PWM (المحرّكات، الطنّان)، المخارج الـ16 للموسّعين، مشغّل الألحان RTTTL، والمحرّكان كجسرَي H من نوع <code>fan</code></td></tr>
+        <tr><td><code>packages/lights.yaml</code></td><td>سلسلة RGB ومؤثّراتها، والمصابيح الـ16 كأضواء منفردة</td></tr>
+        <tr><td><code>packages/display.yaml</code></td><td>الخطوط وصفحات الشاشة الأربع عشرة</td></tr>
+        <tr><td><code>packages/controls.yaml</code></td><td>كل ما يُضغط أو يُضبط: أزرار، أشرطة تمرير، قوائم، مفاتيح، حقول نص</td></tr>
+        <tr><td><code>packages/scripts.yaml</code></td><td>السكربتات: drive وstop_all وملكية المصابيح والرقص وStart in والاختبارات وكشك الصور واسترجاع الكاميرا وشاشة التحديث</td></tr>
+        <tr><td><code>packages/loops.yaml</code></td><td>الفواصل الزمنية: حلقة القيادة، لون الحالة، شريط المصابيح، صفحات الشاشة، الغمّيضة، مورس، دقائق البطارية، ضوء الليل، العيون، العروض</td></tr>
+        <tr><td><code>packages/sensors.yaml</code></td><td>مدخل المفاتيح والقيم للقراءة فقط (Wi-Fi، مدة التشغيل، الإضاءة، العدّادات، النتائج النصية)</td></tr>
+        <tr><td><code>packages/camera.yaml</code></td><td>الكاميرا OV2640، وما يحدث لكل صورة، وخادما الفيديو واللقطات</td></tr>
+        <tr><td><code>packages/lab.yaml</code></td><td>أوضاع 🧪 المختبر: قائمتها، ومتغيّراتها، وحلقتها كل 100&nbsp;ms، ورمز QR</td></tr>
+        <tr><td><code>demo_logic.h</code></td><td>C++ خالص بلا شيفرة ESP32: أرقام الأوضاع، مزج القيادة وتدرّجها، حجم JPEG، لغة السلحفاة، مورس، أدوات المختبر</td></tr>
+        <tr><td><code>demo.h</code></td><td>C++ لـ ESP32: مهمة فكّ ترميز الكاميرا، التنقيط، تتبّع الحركة، مقياس الضوء، العيون، نغمة الطنّان</td></tr>
+        <tr><td><code>drive.js</code></td><td>يضاف إلى صفحة الويب: منظر ثلاثي الأبعاد للوحة، Drive pad، ❓ المساعدة</td></tr>
+        <tr><td><code>tests/</code></td><td><code>run.sh</code> و<code>test_demo_logic.cpp</code>: ‏149 فحصًا لـ <code>demo_logic.h</code> على حاسوب</td></tr>
+        <tr><td><code>secrets.yaml</code></td><td>اسم شبكة Wi-Fi وكلمة سرها، مفتاح الواجهة، كلمتا سر التحديث ونقطة الاتصال (لا يدخل git أبدًا)</td></tr>
+        <tr><td><code>launch.sh</code></td><td>القائمة: التثبيت، الفحص، البناء، التحميل، السجلّات، الاختبارات، إيجاد اللوحات</td></tr>
+      </table>
+      <p>تُدمج الحزم في الملف الرئيسي قبل أيّ شيء آخر: هي عند ESPHome إعداد واحد كبير، وأيّ lambda يمكنها استعمال أيّ <code>id</code> من أيّ ملف.</p>
+
+      <h2 id="main">الملف الرئيسي، قسمًا قسمًا</h2>
+
+      <h3>substitutions</h3>
+      <p>أسماء لقيم تُستعمل مرات عدّة: <code>${pin_motor_a_in1}</code> يصير <code>GPIO13</code> في كل مكان. كل الأطراف، وعناوين I&sup2;C، وطراز الشاشة، وتردد PWM للمحرّكات، وأيّ محرّك هو الأيسر (<code>left_motor: motor_a</code>)، وتصحيحات الاتجاه (<code>invert_left: "true"</code>)، وخطوة تدرّج السرعة، ونوع المصابيح وترتيب ألوانها، وحجم صورة الكاميرا وعدد صورها في الثانية. تغيير اللوحة يعني تغيير هذه الكتلة لا الشيفرة.</p>
+
+      <h3>esphome</h3>
+      <ul>
+        <li><code>name: esp32-cam-plugin</code> مع <code>name_add_mac_suffix: true</code>: تضيف كل لوحة آخر عنوان MAC الخاص بها، مثل <code>esp32-cam-plugin-86384c</code>، حتى لا تشترك روبوتات صفّ كامل في اسم شبكة واحد.</li>
+        <li><code>includes:</code> ينسخ <code>demo_logic.h</code> و<code>demo.h</code> في البناء، فتستطيع كل lambda استدعاء <code>demo::&hellip;</code>.</li>
+        <li><code>on_boot</code> بـ<strong>الأولوية 300</strong> (قبل بدء Wi-Fi ذي الأولوية 250): يعيد تسمية نقطة الاتصال الاحتياطية إلى <code>&lt;اسم اللوحة&gt; fallback</code>، مقصوصًا إلى 32 حرفًا.</li>
+        <li><code>on_boot</code> بـ<strong>الأولوية &minus;100</strong> (بعد ضبط كل شيء):
+          <ol>
+            <li>يملأ <code>bar_y</code> / <code>bar_g</code>، قائمتين بكائنات المصابيح الـ16، حتى تقول الحلقات «المصباح رقم i»؛</li>
+            <li>يشغّل <code>stop_all</code> (المحرّكان مفرملان، والعروض متوقفة)؛</li>
+            <li>يقرأ وضع شريط المصابيح المحفوظ؛</li>
+            <li>يضبط <code>boot_done</code>: من الآن يحقّ للحلقات أن تتحكّم بالمصابيح؛</li>
+            <li>يعزف لحن الإقلاع، ويشغّل الاختبار الذاتي (ألوان RGB ثم مطاردة المصابيح) وسكربت استرجاع الكاميرا؛</li>
+            <li>إن كان اختبار بطارية جاريًا، يعرف لماذا انتهى من سبب إعادة التشغيل (تشغيل جديد = البطارية فرغت؛ انخفاض جهد في أول 5 دقائق = اندفاع المحرّكات؛ غير ذلك = انقطاع) ويعرض النتيجة؛</li>
+            <li>بعد تحديث، يعرض «Updated» ووقت البناء مدة 5&nbsp;s؛</li>
+            <li>إن كان <em>Start in</em> مضبوطًا وكان هذا تشغيلًا حقيقيًا، يبدأ عدّه التنازلي من 5&nbsp;s.</li>
+          </ol>
+        </li>
+        <li><code>on_shutdown</code>: قبل إعادة تشغيل مقصودة (بعد تحديث، أو زرّ Restart) يعرض «Restarting&hellip;» على الشاشة.</li>
+      </ul>
+
+      <h3>esp32، psram، preferences، logger</h3>
+      <ul>
+        <li><code>board: esp32cam</code>، <code>framework: arduino</code>، <code>toolchain: platformio</code>. نواة Arduino تعطي مشغّل الكاميرا ومفكّك JPEG اللذين يستعملهما <code>demo.h</code>.</li>
+        <li><code>psram:</code> يفعّل ذاكرة PSRAM بسعة 4&nbsp;MB. فيها تعيش مخازن صور الكاميرا ومخازن مفكّك الترميز.</li>
+        <li><code>preferences: flash_write_interval: 1min</code>: القيم المحفوظة تُكتب في الفلاش مرة في الدقيقة على الأكثر (الفلاش يبلى بالكتابة). لهذا يعدّ اختبار البطارية بالدقائق.</li>
+        <li><code>logger: baud_rate: 0</code>: لا سجلّات على المنفذ التسلسلي، لأن أطرافه هي ناقل I&sup2;C. السجلّات تذهب مع ذلك إلى صفحة الويب والواجهة. بعض المكوّنات كثيرة الكلام مضبوطة على INFO.</li>
+      </ul>
+
+      <h3>wifi، captive_portal</h3>
+      <ul>
+        <li>اسم الشبكة وكلمة سرها من <code>secrets.yaml</code>. <code>power_save_mode: none</code>: مع توفير الطاقة يفوّت Wi-Fi في ESP32-CAM بعض الردود، وتتأخر أوامر القيادة. <code>fast_connect</code>: بلا مسح، مباشرة إلى الشبكة.</li>
+        <li><code>reboot_timeout: 0s</code>: لا إعادة تشغيل أبدًا بسبب غياب Wi-Fi (كانت ستنهي اختبار البطارية).</li>
+        <li><code>ap:</code> نقطة الاتصال الاحتياطية، تُفتح حين يتعذّر الانضمام إلى الشبكة؛ و<code>captive_portal:</code> يقدّم عليها صفحة لكتابة كلمة سر Wi-Fi جديدة.</li>
+        <li><code>on_connect</code>: يعرض العنوان على الشاشة مدة 10&nbsp;s. <code>on_disconnect</code>: يشغّل <code>link_lost_stop</code>.</li>
+      </ul>
+
+      <h3>api، ota</h3>
+      <ul>
+        <li><code>api:</code> الوصلة المشفّرة إلى Home Assistant (المنفذ 6053). <code>reboot_timeout: 0s</code>: لا إعادة تشغيل حين لا يتصل Home Assistant. <code>on_client_disconnected</code>: <code>link_lost_stop</code>.</li>
+        <li><code>ota:</code> التحديث عبر Wi-Fi (المنفذ 3232) بكلمة السر من <code>secrets.yaml</code> (فارغة = بلا كلمة سر). خطّافاته ترسم شاشة التحديث: <code>on_begin</code> يوقف كل شيء ويعرض الصفحة، و<code>on_progress</code> يحدّث النسبة المئوية ويضيء مصباحًا من الشريط لكل 6&nbsp;%، و<code>on_end</code> يقول OK ويحفظ <code>ota_done</code>، و<code>on_error</code> / <code>on_abort</code> يعرضان الفشل. أثناء الرفع لا تفعل الحلقة الرئيسية شيئًا آخر، فهذه الخطّافات تكتب الشاشة والمصابيح بنفسها.</li>
+      </ul>
+
+      <h3>web_server</h3>
+      <p>المنفذ 80، <code>version: 3</code> (بطاقات في مجموعات)، <code>local: true</code> (شيفرة JavaScript للصفحة مخزّنة في اللوحة، فتعمل بلا إنترنت)، <code>js_include: drive.js</code> (يضاف إلى الصفحة). تعرّف <code>sorting_groups</code> المجموعات وترتيبها: 🚗 Drive (10)، 🎮 Demos (15)، 👀 Eyes (15.5)، 🐢 Turtle (16)، 📡 Morse (17)، 🕐 Clock (18)، 🧪 Lab (19)، 🌈 Lights (20)، 💡 LED bar (22)، 🧰 Test (25)، 📷 Camera (30)، ⚙️ Settings (40)، ❤️ Health (50)، 🔦 Single LEDs (60). وكل كيان يقول في أيّ مجموعة يوضع بـ<code>web_server: { sorting_group_id: &hellip;, sorting_weight: &hellip; }</code>.</p>
+
+      <h3>i2c، pcf8574، time، packages</h3>
+      <ul>
+        <li><code>i2c:</code> ناقلان. <code>bus_main</code> على GPIO3/GPIO1 بتردد 100&nbsp;kHz للموسّعين والشاشة؛ و<code>cam_i2c</code> على GPIO26/27 لإعدادات الكاميرا. <code>scan: true</code> يسرد الشرائح الموجودة في السجلّ عند الإقلاع.</li>
+        <li><code>pcf8574:</code> الموسّعان، عند 0x38 و0x39 (<code>pcf8575: false</code>: النسخة ذات الأطراف الثمانية).</li>
+        <li><code>time: sntp</code>: الوقت من الإنترنت، للساعة وللساعة الثنائية.</li>
+        <li><code>packages:</code> ملفات <code>packages/</code> العشرة، مدمجة.</li>
+      </ul>
+
+      <h2 id="gpio">كيف يُضبط كل طرف GPIO</h2>
+      <table class="wikitable">
+        <tr><th>GPIO</th><th>YAML</th><th>الإعدادات</th><th>السبب</th></tr>
+        <tr><td>13، 2</td><td><code>output: platform: ledc</code> (motor_a_in1، motor_a_in2)</td><td>القناتان 2، 3؛ 5&nbsp;kHz؛ GPIO2 مع <code>ignore_strapping_warning</code></td><td>PWM بالعتاد للمحرّك A. القنوات من 2 فما فوق تترك القناة 0 (ومؤقّتها) لساعة الكاميرا</td></tr>
+        <tr><td>15، 14</td><td><code>output: ledc</code> (motor_b_in1، motor_b_in2)</td><td>القناتان 4، 5؛ 5&nbsp;kHz؛ GPIO15 مع <code>ignore_strapping_warning</code></td><td>المحرّك B</td></tr>
+        <tr><td colspan="2">(المخارج الأربعة أعلاه)</td><td><code>fan: platform: hbridge</code>، <code>decay_mode: slow</code>، <code>restore_mode: ALWAYS_OFF</code>، <code>internal: true</code></td><td>يجعل من مخرجَي PWM محرّكًا له سرعة واتجاه؛ مخفيّ عن الصفحة لأن حلقة القيادة تملكه</td></tr>
+        <tr><td>12</td><td><code>output: ledc</code> (buzzer_out) + <code>rtttl:</code></td><td>القناة 6 (بمؤقّت خاص بها)؛ <code>ignore_strapping_warning</code></td><td>مشغّل الألحان يغيّر تردد هذه القناة مع كل نغمة، فلا يجوز أن تشترك في مؤقّت مع المحرّكات</td></tr>
+        <tr><td>4</td><td><code>light: platform: esp32_rmt_led_strip</code></td><td><code>num_leds: 4</code>، <code>chipset: WS2812</code>، <code>rgb_order: GRB</code>، <code>restore_mode: ALWAYS_OFF</code></td><td>الطرفية RMT تصنع إشارة المصابيح بتردد 800&nbsp;kHz بالعتاد</td></tr>
+        <tr><td>3، 1</td><td><code>i2c: bus_main</code></td><td><code>frequency: 100kHz</code>؛ والسجلّ <code>baud_rate: 0</code></td><td>ناقل I&sup2;C على أطراف المنفذ التسلسلي</td></tr>
+        <tr><td>&mdash;</td><td><code>output: platform: gpio</code>، <code>pin: { pcf8574: &hellip;, number: n, inverted: true }</code></td><td>16 مخرجًا، من out_y1 إلى out_g8</td><td>كل مصباح طرف في موسّع؛ و<code>inverted</code> لأن المصابيح تضيء على 0</td></tr>
+        <tr><td>&mdash;</td><td><code>light: platform: binary</code></td><td>من l_y1 إلى l_g8، واحد لكل مخرج</td><td>يجعل كل مصباح ضوءًا يُشغَّل ويُطفأ بمفتاح في الصفحة</td></tr>
+        <tr><td>0</td><td><code>esp32_camera: external_clock: pin: GPIO0, frequency: 20MHz</code></td><td></td><td>ساعة الكاميرا</td></tr>
+        <tr><td>0</td><td><code>binary_sensor: platform: template</code> (sw_any)</td><td>lambda تقرأ الطرف؛ مرشّحات <code>delayed_on/off: 30ms</code></td><td>المفاتيح، تُقرأ والساعة تعمل (انظر أدناه)</td></tr>
+        <tr><td>5&hellip;39، 25، 23، 22، 32</td><td><code>esp32_camera:</code> data_pins، vsync، href، pixel_clock، power_down</td><td></td><td>ثابتة في الوحدة</td></tr>
+        <tr><td>26، 27</td><td><code>i2c: cam_i2c</code></td><td></td><td>ناقل إعدادات الكاميرا</td></tr>
+        <tr><td>16</td><td><code>psram:</code></td><td></td><td>تستعمله PSRAM ولا شيء غيرها</td></tr>
+      </table>
+
+      <h3>قراءة المفاتيح على GPIO0</h3>
+      <p>يحمل GPIO0 ساعة الكاميرا بتردد 20&nbsp;MHz، فحسّاس ثنائي عادي من نوع <code>gpio</code> سيقرأ ضجيجًا. <code>sw_any</code> حسّاس ثنائي من نوع template تعمل كتلة lambda الخاصة به في كل مرور للحلقة الرئيسية:</p>
+      <pre dir="ltr"><code>gpio_input_enable(GPIO_NUM_0);            // read the pad without stopping the clock
+for (int i = 0; i &lt; 200; i++) {
+  if (gpio_get_level(GPIO_NUM_0)) return false;   // a 1 = clock or pull-up: not pressed
+  for (volatile int j = 0; j &lt; (i % 5); j++) {}    // jitter, so we don't sample in step with the clock
+}
+return true;                              // 200 zeros: a switch holds the line low</code></pre>
+      <p>إذا فشلت الكاميرا في البدء فلا ساعة: تجعل lambda الطرفَ GPIO0 مرة واحدة مدخلًا عاديًا بمقاومة سحب، وتبقى الحلقة نفسها تعمل. المرشّحان <code>delayed_on</code> / <code>delayed_off</code> (30&nbsp;ms) يزيلان ارتداد التلامس. وفوق هذا الحسّاس يرتّب <code>on_click</code> الضغطات حسب طولها: 30&ndash;800&nbsp;ms نقرة، و1&ndash;2.5&nbsp;s اختبار ذاتي، و3&ndash;10&nbsp;s اختبار الإنتاج.</p>
+
+      <h2 id="packages">الحزم، واحدةً واحدة</h2>
+
+      <h3>state.yaml: المتغيّرات العامة</h3>
+      <p>نحو 60 متغيّرًا. أهمّ المجموعات:</p>
+      <ul>
+        <li><strong>القيادة:</strong> <code>drive_x</code> و<code>drive_y</code> (المطلوب، من &minus;1 إلى 1)، و<code>cur_l</code> و<code>cur_r</code> (ما تأخذه العجلات الآن بعد التدرّج)، و<code>last_cmd</code> (وقت آخر أمر، لكلب الحراسة)، و<code>speed_override</code> (‏100&nbsp;% في السومو، وSPEED في السلحفاة؛ &minus;1 = استعمل شريط التمرير).</li>
+        <li><strong>من يملك المصابيح:</strong> <code>leds_owners</code> يعدّ الأوضاع التي تمسك مصابيح RGB؛ و<code>leds_were_auto</code> يتذكّر هل كانت ألوان الحالة تعمل قبل أن يأخذها أولهم. و<code>dance_leds</code> و<code>guard_leds</code> و<code>rgb_leds</code> تقول هل تمسكها هذه السكربتات الآن، حتى يعيدها <code>stop_all</code> مرة واحدة بالضبط.</li>
+        <li><strong>شريط المصابيح:</strong> <code>bar_y</code> و<code>bar_g</code> (كائنات المصابيح)، و<code>bar_mode</code>، و<code>bar_mask</code> (البتّات الـ16 المكتوبة آخر مرة، &minus;1 = مجهولة)، و<code>bar_step</code>، و<code>bar_paused</code>.</li>
+        <li><strong>العروض:</strong> <code>demo_mode</code> (رقم من <code>demo::Mode</code>)، و<code>demo_state</code> و<code>demo_t0</code> و<code>demo_span</code> (خطوة آلة الحالات في كل عرض ومدتها)، إضافة إلى قيم كل عرض.</li>
+        <li><strong>محفوظة في الفلاش</strong> (<code>restore_value: true</code>): <code>bt_running</code> و<code>bt_minutes</code> و<code>bt_last</code> و<code>bt_last_how</code> (اختبار البطارية)، و<code>ota_done</code>.</li>
+        <li><strong>الشاشة:</strong> <code>oled_hold_until</code> (أبقِ الصفحة الحالية حتى ذلك الوقت)، و<code>oled_owned</code>، و<code>test_msg</code>، و<code>ota_state</code>، و<code>ota_pct</code>.</li>
+      </ul>
+
+      <h3>outputs.yaml وlights.yaml</h3>
+      <p>سلسلة الخرج دائمًا <em>طرف &larr; output &larr; light أو fan</em>. الـ<code>output</code> يعرف كيف يضبط طرفًا (مستوى PWM، أو تشغيل/إطفاء عبر موسّع). والـ<code>light</code> أو الـ<code>fan</code> يضيف فوقه حالة: تشغيل/إطفاء، وسطوع، ولون، ومؤثّرات، وسرعة، واتجاه، وكيانًا في الصفحة.</p>
+      <ul>
+        <li>لسلسلة RGB ثمانية مؤثّرات: Rainbow وColour wipe وScanner وTwinkle وFireworks وPolice (كتلة lambda: نصف أحمر ونصف أزرق، يتبادلان كل 150&nbsp;ms) وStrobe وPulse.</li>
+        <li>كتلة lambda في <code>on_state</code> تقارن ما ضُبط للتوّ بلون الحالة. إن لم يكن لون الحالة بالضبط، فشخصٌ اختاره، فيطفئ <em>Status LEDs auto</em> نفسه حتى لا تمحوه حلقة الحالة.</li>
+        <li><code>rtttl:</code> يعزف ألحانًا مكتوبة نصًّا (<code>"beep:d=16,o=6,b=200:c,e,g"</code>). و<code>on_finished_playback</code> يعيد نغمة كان مورس أو Max power قد شغّلها (‏<code>demo::tone</code> يتذكّرها).</li>
+      </ul>
+
+      <h3>display.yaml: صفحات الشاشة</h3>
+      <p>ثلاثة خطوط (Roboto بحجم 12&nbsp;px؛ وأرقام عريضة 38&nbsp;px للساعة؛ و«1 2 3» عريضة 56&nbsp;px للعدّ التنازلي في كشك الصور: لا تُخزَّن إلا الأحرف اللازمة). تُعاد رسم SSD1306 كل 500&nbsp;ms، إلا إذا استدعى شيء <code>oled.update()</code> قبل ذلك. كل صفحة كتلة lambda ترسم بـ<code>it.print</code> و<code>it.line</code> و<code>it.filled_circle</code>&hellip;:</p>
+      <table class="wikitable">
+        <tr><th>الصفحة</th><th>تعرض</th></tr>
+        <tr><td>page_network</td><td>قوة Wi-Fi، عنوان IP، اسم اللوحة؛ أو اسم نقطة الاتصال وكلمة سرها</td></tr>
+        <tr><td>page_drive</td><td>نسبة العجلة اليسرى/اليمنى، Ready / Driving / STOP، السرعة، مدة التشغيل</td></tr>
+        <tr><td>page_board</td><td>المصابيح المضاءة، <code>test_msg</code>، تشغيل RGB، وضع الشريط</td></tr>
+        <tr><td>page_viewfinder</td><td>صورة الكاميرا منقّطة</td></tr>
+        <tr><td>page_eyes</td><td>عيون الروبوت (<code>demo::eyes::draw</code>)</td></tr>
+        <tr><td>page_clock</td><td>ساعة كبيرة مع شريط للثواني</td></tr>
+        <tr><td>page_morse</td><td>مورس الذي يُنقر أو يُرسل</td></tr>
+        <tr><td>page_photo</td><td>حلقة العدّ التنازلي ثم الصورة</td></tr>
+        <tr><td>page_test</td><td>نتيجة اختبار الإنتاج في 4 أسطر</td></tr>
+        <tr><td>page_power</td><td>اختبار Max power: المؤقّت</td></tr>
+        <tr><td>page_battery</td><td>نتيجة آخر اختبار للبطارية</td></tr>
+        <tr><td>page_ota</td><td>التحديث: النسبة والشريط، OK، فشل، إعادة تشغيل، تمّ التحديث</td></tr>
+        <tr><td>page_lab</td><td>رسم لكل وضع من أوضاع المختبر (نغمة، لون، منحنى، إشارة، ثنائي، اختبار، الحياة، QR)</td></tr>
+        <tr><td>page_health</td><td>مدة التشغيل، حرارة الشريحة، السرعة، الذاكرة الحرة وPSRAM الحرة</td></tr>
+      </table>
+
+      <h3>controls.yaml: ما يُضغط ويُضبط</h3>
+      <ul>
+        <li><strong>الأزرار</strong> (<code>platform: template</code>): Forward وBack وLeft وRight وStop وDance، والاختبارات، وTurtle run/stop، وMorse send/clear، وPhoto booth، وProduction test، وMax power start، وCamera retry، وRestart. كلّ <code>on_press</code> يستدعي سكربتًا.</li>
+        <li><strong>الأرقام</strong>: Speed (20&ndash;100&nbsp;%)، وDrive timeout، وDrive X / Drive Y (من &minus;100 إلى 100، وهو ما يرسله Drive pad)، وcm/s و&deg;/s للسلحفاة، وسرعة مورس، وعتبة كلب الحراسة، ومستوى ضوء الليل، وخطوة الشريط. <code>optimistic: true</code>: تُقبل القيمة بمجرد ضبطها. <code>restore_value: true</code>: تُحفظ.</li>
+        <li><strong>القوائم</strong>: Demo mode (لا تُحفظ أبدًا: اللوحة تبدأ دائمًا ساكنة)، وStart in (تُحفظ)، وEyes mood، وLED bar mode، وSpeed preset، وLED colour، وTurtle example. كتل lambda في <code>on_value</code> / <code>set_action</code> تؤدّي العمل.</li>
+        <li><strong>المفاتيح</strong>: عيون الشاشة، والعدسة، والساعة، وضوء الليل، وStatus LEDs auto، والمصباح الأمامي، والغمّيضة، وعيون تتبع/مرآة، ومفتاح مورس، والمفتاح كمصدّ، ولون الخط، وقلب الكاميرا/عكسها. يقول <code>restore_mode</code> ما حالها بعد إعادة التشغيل.</li>
+        <li><strong>النصوص</strong>: برنامج السلحفاة ونص مورس (محفوظان).</li>
+      </ul>
+
+      <h3>scripts.yaml: الأفعال</h3>
+      <table class="wikitable">
+        <tr><th>السكربت</th><th>ماذا يفعل</th></tr>
+        <tr><td><code>drive(x, y)</code></td><td>يلغي عدّ Start in، ويحفظ الأمر (محصورًا بين &minus;1 و1)، ويسجّل الوقت، ويمحو <em>link lost</em>. لا يلمس المحرّكين: حلقة القيادة تفعل ذلك.</td></tr>
+        <tr><td><code>stop_all</code></td><td>يلغي Start in، ويضع Demo mode على Off، ويوقف الرقص / الإنذار / اختبار المحرّكات / اختبار الإنتاج، ويعيد مصابيحها، ويصفّر القيادة، ويطفئ المحرّكين ويفرملهما</td></tr>
+        <tr><td><code>link_lost_stop</code></td><td>انقطع Wi-Fi أو الواجهة: إن كانت القيادة يدوية فتوقف (مصابيح حمراء، صفير حزين). العروض لا تُقاد عن بعد، فتستمر.</td></tr>
+        <tr><td><code>leds_take</code> / <code>leds_give_back</code></td><td>استعارة مصابيح RGB من ألوان الحالة، مع العدّ، حتى تتداخل الاستعارات (إنذار أثناء ضوء الليل)؛ وآخر إعادة تُرجع ألوان الحالة</td></tr>
+        <tr><td><code>dance</code></td><td>6 تمايلات يسارًا ويمينًا عبر <code>drive</code>، مع قوس قزح ولحن</td></tr>
+        <tr><td><code>start_in_countdown</code> / <code>start_in_cancel</code></td><td>عدّ تنازلي من 5&nbsp;s على الشاشة مع صفير، ثم يختار العرض المحفوظ</td></tr>
+        <tr><td><code>sw_click_action</code></td><td>نقرة: عدّ وصوت نقرة؛ في بعض أوضاع المختبر هي إدخال؛ وإلا فصفحة العنوان مدة 5&nbsp;s</td></tr>
+        <tr><td><code>morse_send</code></td><td>يحوّل النص إلى نبضات تشغيل/إطفاء؛ وحلقة مورس كل 20&nbsp;ms تعزفها</td></tr>
+        <tr><td><code>guard_alarm</code></td><td>صفّارة، أضواء شرطة، اندفاع إلى الأمام وإلى الخلف</td></tr>
+        <tr><td><code>prod_test</code></td><td>فحوص آلية (شرائح I&sup2;C تجيب، صور الكاميرا، حجم PSRAM، مقياس الضوء، Wi-Fi، الحرارة)، ثم يُعرض كل جزء بدوره؛ PASS/FAIL</td></tr>
+        <tr><td><code>photo_booth</code> / <code>_run</code></td><td>3-2-1 على الشريط والشاشة، فلاش، وأول صورة بعده هي الصورة</td></tr>
+        <tr><td><code>cam_recover</code> / <code>cam_boot_recover</code></td><td>إن فشلت الكاميرا عند الإقلاع: إلغاء تهيئتها، وتشغيل setup من جديد، وإعادتها مع خادمَي الفيديو إلى الحلقة؛ حتى 3 محاولات بفاصل 3&nbsp;s</td></tr>
+        <tr><td><code>ota_leds(n)</code>، <code>ota_failed</code></td><td>تقدّم التحديث على الشريط (مباشرة إلى مخارج الموسّعين)، وشاشة الفشل</td></tr>
+        <tr><td><code>led_chase</code>، <code>rgb_test</code>، <code>motor_test</code>، <code>selftest</code></td><td>اختبارات اللوحة</td></tr>
+        <tr><td><code>bar_all</code>، <code>bar_set_mode</code></td><td>الشريط كله مضاء/مطفأ، وتغيير وضع الشريط باسمه</td></tr>
+      </table>
+
+      <h3>loops.yaml: الفواصل الزمنية</h3>
+      <table class="wikitable">
+        <tr><th>كل</th><th>ماذا تفعل</th></tr>
+        <tr><td>20&nbsp;ms</td><td>شريط المصابيح: تحسب نمط البتّات الـ16 للوضع الحالي ولا تكتب إلا المصابيح التي تغيّرت (كتابة I&sup2;C لكلّ منها)</td></tr>
+        <tr><td>20&nbsp;ms</td><td>مورس: تُغلق الحروف والكلمات المنقورة على المفتاح؛ وتعزف النبضة التالية من نص يُرسل</td></tr>
+        <tr><td>40&nbsp;ms</td><td>حلقة القيادة: كلب الحراسة، المزج، التدرّج، المحرّكات (انظر <a href="#flow-forward">أدناه</a>)</td></tr>
+        <tr><td>100&nbsp;ms</td><td>العروض: تطلب صورًا من الكاميرا عند الحاجة، ثم خطوة واحدة من آلة حالات العرض الحالي</td></tr>
+        <tr><td>160&nbsp;ms</td><td>مالك الشاشة: تختار الصفحة (Max power &gt; مورس &gt; المختبر &gt; العيون/الساعة &gt; العدسة) وتعيد الرسم عند الحاجة</td></tr>
+        <tr><td>200&nbsp;ms</td><td>الغمّيضة: الكاميرا مغطّاة / مكشوفة، من مستوى الضوء</td></tr>
+        <tr><td>250&nbsp;ms</td><td>لون الحالة: أزرق بلا Wi-Fi، أحمر انقطع الاتصال، برتقالي يسير، أخضر جاهز (لا يُكتب إلا عند تغيّره)</td></tr>
+        <tr><td>2&nbsp;s</td><td>ضوء الليل: توهّج دافئ بعد 10&nbsp;s من الظلام، ويطفأ بعد 3&nbsp;s من الضوء</td></tr>
+        <tr><td>4&nbsp;s</td><td>تدوير صفحات الشاشة (يُتخطّى حين يملك وضعٌ الشاشة أو تكون صفحة ممسوكة)</td></tr>
+        <tr><td>1&nbsp;min</td><td>اختبار البطارية: دقيقة إضافية، محفوظة</td></tr>
+      </table>
+      <p>أوضاع المختبر تضيف حلقتها الخاصة كل 100&nbsp;ms في <code>lab.yaml</code>.</p>
+
+      <h3>sensors.yaml وcamera.yaml وlab.yaml</h3>
+      <ul>
+        <li><strong>sensors.yaml:</strong> مدخل المفاتيح (أعلاه)، وقيم للصفحة: قوة إشارة Wi-Fi، ومدة التشغيل، وحرارة الشريحة، ومستوى الضوء، والحركة، والعدّادات (الصور، الإنذارات، النقرات)، والنتائج النصية (اختبار البطارية، السلحفاة، مورس، اختبار الإنتاج)، وعنوان IP، وإصدار ESPHome.</li>
+        <li><strong>camera.yaml:</strong> الكاميرا OV2640 بدقة 320&times;240، وجودة JPEG ‏12، حتى 15 صورة في الثانية، و0.1 صورة في الثانية حين لا يشاهد أحد. كتلة <code>on_image</code> تعمل مع <em>كل</em> صورة؛ والخادمان على 8080 (الفيديو) و8081 (اللقطة).</li>
+        <li><strong>lab.yaml:</strong> قائمة أوضاع المختبر، ومتغيّراتها، ومكوّن رمز QR، وحلقة كل 100&nbsp;ms فيها فرع لكل وضع. يمكن لوضع المختبر طلب شريط المصابيح (<code>lab_bar</code> &ge; 0) ومصابيح RGB (<code>lab_leds</code>).</li>
+      </ul>
+
+      <h2 id="cpp">شيفرة C++</h2>
+
+      <h3>demo_logic.h: منطق يُختبر على حاسوب</h3>
+      <p>لا ترويسة ESP32 فيه، عن قصد: يبنيه <code>tests/run.sh</code> بـ g++ على حاسوب ويشغّل 149 فحصًا في ثانية.</p>
+      <ul>
+        <li><code>enum Mode</code> و<code>enum Lab</code>: الأرقام التي وراء قائمتَي Demo mode وLab mode (بترتيب خياراتهما نفسه).</li>
+        <li><code>mix(x, y, k, l, r)</code>: من عصا التحكم إلى العجلات. <code>l = y + x</code> و<code>r = y &minus; x</code>، ثم يُصغَّران إن تجاوز أحدهما 1، ثم يُضربان في السرعة <code>k</code>.</li>
+        <li><code>ramp(cur, tgt, step)</code>: التسارع يكون بمقدار <code>step</code> في كل خطوة من 40&nbsp;ms (‏0.10: من 0 إلى 100&nbsp;% في 0.4&nbsp;s)؛ أما الإبطاء والتوقف وعكس الاتجاه ففورية.</li>
+        <li><code>jpeg_size</code>: يقرأ العرض والارتفاع من ترويسة JPEG، فيُحدَّد مخزن فكّ الترميز من الصورة الحقيقية.</li>
+        <li><code>turtle::</code> لغة السلحفاة: مقطّع، ومحلّل مع <code>REPEAT n [ &hellip; ]</code> المتداخلة، وقائمة خطوات، و<code>step_ms</code> (مدة الحركة بسرعة معيّنة).</li>
+        <li><code>morse::</code> جدول الرموز، ومفكّك المفتاح (نقطة أو شرطة حسب مدة الضغط؛ يُغلق الحرف بعد 3 وحدات صمت، والكلمة بعد 7) والمرسِل (من النص إلى نبضات تشغيل/إطفاء).</li>
+        <li><code>lab::</code> <code>to_binary</code>، و<code>life_step</code> (لعبة الحياة على صورة ببتّ واحد، بحواف ملتفّة)، و<code>line_find</code> (أين الشريط اللاصق في الأسطر السفلى)، و<code>theremin_hz</code> (من الضوء إلى نغمة خماسية)، و<code>rssi_leds</code> (من dBm إلى 0&ndash;16 مصباحًا).</li>
+      </ul>
+
+      <h3>demo.h: الكاميرا والعيون والنغمة</h3>
+      <ul>
+        <li><strong>مفكّك الترميز في الخلفية.</strong> تنسخ <code>submit()</code> صورة JPEG إلى مخزن في PSRAM وتوقظ مهمة FreeRTOS مثبّتة على النواة 0 (<code>xTaskCreatePinnedToCore</code>). إن كانت الصورة السابقة ما زالت قيد الفكّ تُتخطّى الجديدة. المهمة (<code>job_loop</code>) تفكّ الترميز وتعلن النتيجة بأعلام (<code>vf_new</code>، <code>photo_done</code>) تراقبها الحلقة الرئيسية.</li>
+        <li><strong><code>decode_gray</code>.</strong> ‏<code>jpg2rgb565</code> بمقياس 1/2 (للصورة) أو 1/4 (للتتبّع فقط، أسرع بنحو 4 مرات)، ثم مرور واحد يصنع صورة رمادية 128&times;64، وشبكة متوسطات 32&times;16، ومتوسط لون الوسط (الحرباء)، وموضع الخط (متتبّع الخط). ثم التباين التلقائي: أغمق بكسل يصير أسود، وأفتحه أبيض.</li>
+        <li><strong>تتبّع الحركة.</strong> تُقارن الشبكة بالصورة السابقة؛ الخانات التي تغيّرت بأكثر من 18 تُحسب. خانات قليلة = يد؛ ومركزها الموزون يعطي <code>track_x</code> و<code>track_y</code>. نصف الصورة أو أكثر = تغيّر الضوء أو تحرّك الروبوت: يُتجاهل.</li>
+        <li><strong><code>dither</code>.</strong> طريقة Floyd&ndash;Steinberg: كل بكسل يصير أسود أو أبيض، ويُوزَّع خطؤه على جيرانه، فيظهر الرمادي نمطًا من النقاط. للعدسة مخزنان: تعرض الشاشة أحدهما بينما يملأ المفكّك الآخر، ثم يتبادلان.</li>
+        <li><strong><code>light_level</code>.</strong> يقرأ سجلّات زمن التعريض والكسب في OV2640. الغرفة المظلمة تحتاج تعريضًا طويلًا وكسبًا عاليًا، فالقيمة 100 &minus; 10&middot;log&#8322;(التعريض &times; الكسب) مقياس ضوء بلا حسّاس إضافي.</li>
+        <li><strong><code>motion_update</code>.</strong> يكبر ملف JPEG حين يكثر التفصيل في المشهد؛ قفزة في حجم الصورة مقارنة بمتوسط بطيء = حركة (كلب الحراسة).</li>
+        <li><strong><code>eyes::draw</code>.</strong> مستطيلان مستديرا الزوايا، ورمش ونظرات تعتمد على الوقت، ومزاجات تُرسم بقصّ أشكال (خدود سعيدة، حواجب غاضبة، جفون متعبة، قلوب).</li>
+        <li><strong><code>tone(out, hz)</code>.</strong> يضبط تردد PWM للطنّان ومستواه 50&nbsp;%، ويتذكّره لما بعد اللحن.</li>
+      </ul>
+
+      <h2 id="web">صفحة الويب وdrive.js</h2>
+      <p>الصفحة على <code>http://&lt;اللوحة&gt;/</code> هي صفحة ESPHome نفسها (الإصدار 3)، مخزّنة في البرنامج الثابت. تكلّم اللوحة بطريقتين:</p>
+      <ul>
+        <li><strong>الأوامر:</strong> طلب HTTP من نوع <code>POST</code> لكل فعل، والعنوان يسمّي الكيان: <code>/button/Forward/press</code>، <code>/number/Speed/set?value=80</code>، <code>/select/Demo%20mode/set?option=Moth%20%F0%9F%A6%8B</code>، <code>/switch/OLED%20eyes/turn_on</code>، <code>/light/RGB%20LEDs/turn_on?r=255&amp;g=0&amp;b=0</code>.</li>
+        <li><strong>الحالات:</strong> تُبقي الصفحة اتصالًا مفتوحًا على <code>/events</code> (Server-Sent Events). كلما تغيّر كيان، على اللوحة أو من هاتف آخر، تدفع اللوحة الحالة الجديدة وتتحدّث البطاقة.</li>
+      </ul>
+      <p>يُضاف <code>drive.js</code> في آخر الصفحة. يبني ثلاثة أشياء بشيفرة DOM بسيطة:</p>
+      <ol>
+        <li><strong>منظر اللوحة</strong> في الأعلى: صور KiCad ثلاثية الأبعاد، مدمجة في السكربت (بلا حاجة إلى الإنترنت)، تنقلب بين الوجه العلوي والسفلي.</li>
+        <li><strong>🎮 Drive pad</strong>: بثّ الكاميرا من المنفذ 8080، وعصا تحكم باللمس، وقيادة بإمالة الهاتف. كل 160&nbsp;ms يرسل <code>/number/Drive%20X/set</code> و<code>/number/Drive%20Y/set</code>؛ وترك العصا أو إغلاق اللوحة أو إخفاء التبويب وهي مفتوحة يرسل <code>/button/Stop/press</code>.</li>
+        <li><strong>لوحة ❓ المساعدة</strong>: سطر لكل عنصر تحكّم، مجمّعة كالصفحة، مع مربع بحث.</li>
+      </ol>
+
+      <h2 id="flows">من النقرة إلى الفعل</h2>
+
+      <h3 id="flow-forward">زرّ Forward</h3>
+      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="من زرّ Forward إلى المحرّك">
+  <defs>
+    <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
+    <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker>
+  </defs>
+  <style>
+    .fb{fill:#fff;stroke:#555;stroke-width:1.2}
+    .fk{fill:#eaf2fb;stroke:#1565c0;stroke-width:1.4}
+    .fh{fill:#fdf0e6;stroke:#c25e00;stroke-width:1.4}
+    .ft{font-weight:700;fill:#202122}
+    .fs{fill:#54595d;font-size:11px}
+    .fw{stroke:#1565c0;stroke-width:2;fill:none;marker-end:url(#fa)}
+    .fe{stroke:#2e7d32;stroke-width:2;fill:none;stroke-dasharray:5 4;marker-end:url(#fb)}
+  </style>
+  <rect class="fb" x="10" y="20" width="140" height="56" rx="6"/><text class="ft" x="80" y="42" text-anchor="middle" direction="rtl" unicode-bidi="embed">المتصفّح</text><text class="fs" x="80" y="60" text-anchor="middle" direction="rtl" unicode-bidi="embed">نقرة على ⁦Forward⁩</text>
+  <path class="fw" d="M150 48H190"/><text class="fs" x="152" y="40">HTTP</text>
+  <rect class="fk" x="192" y="20" width="170" height="56" rx="6"/><text class="ft" x="277" y="42" text-anchor="middle">web_server :80</text><text class="fs" x="277" y="60" text-anchor="middle">POST /button/Forward/press</text>
+  <path class="fw" d="M362 48H402"/>
+  <rect class="fk" x="404" y="20" width="170" height="56" rx="6"/><text class="ft" x="489" y="42" text-anchor="middle">button on_press</text><text class="fs" x="489" y="60" text-anchor="middle">script drive(x=0, y=1)</text>
+  <path class="fw" d="M574 48H614"/>
+  <rect class="fk" x="616" y="20" width="155" height="56" rx="6"/><text class="ft" x="693" y="42" text-anchor="middle">globals</text><text class="fs" x="693" y="60" text-anchor="middle">drive_x, drive_y, last_cmd</text>
+  <path class="fw" d="M693 76V112"/>
+  <rect class="fk" x="560" y="114" width="210" height="70" rx="6"/><text class="ft" x="665" y="136" text-anchor="middle" direction="rtl" unicode-bidi="embed">حلقة القيادة كل ⁦40 ms⁩</text><text class="fs" x="665" y="154" text-anchor="middle">watchdog · demo::mix · demo::ramp</text><text class="fs" x="665" y="170" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦apply()⁩ عند التغيّر فقط</text>
+  <path class="fw" d="M560 149H520"/>
+  <rect class="fk" x="350" y="114" width="168" height="70" rx="6"/><text class="ft" x="434" y="136" text-anchor="middle">fan hbridge</text><text class="fs" x="434" y="154" text-anchor="middle">motor_a / motor_b</text><text class="fs" x="434" y="170" text-anchor="middle" direction="rtl" unicode-bidi="embed">السرعة %، الاتجاه</text>
+  <path class="fw" d="M350 149H310"/>
+  <rect class="fk" x="160" y="114" width="148" height="70" rx="6"/><text class="ft" x="234" y="136" text-anchor="middle">LEDC PWM</text><text class="fs" x="234" y="154" text-anchor="middle" direction="rtl" unicode-bidi="embed">القنوات ⁦2–5⁩، ⁦5 kHz⁩</text><text class="fs" x="234" y="170" text-anchor="middle">GPIO13, 2, 15, 14</text>
+  <path class="fw" d="M160 149H120"/>
+  <rect class="fh" x="10" y="114" width="108" height="70" rx="6"/><text class="ft" x="64" y="136" text-anchor="middle">L9110</text><text class="fs" x="64" y="154" text-anchor="middle">U2, U4</text><text class="fs" x="64" y="170" text-anchor="middle" direction="rtl" unicode-bidi="embed">العجلات</text>
+  <path class="fe" d="M277 20V8H80V18"/><text class="fs" x="286" y="12" style="fill:#2e7d32" text-anchor="end" direction="rtl" unicode-bidi="embed">⁦/events⁩: الحالات الجديدة تُدفع إلى الصفحة</text>
+  <rect class="fb" x="10" y="214" width="760" height="70" rx="6"/>
+  <text class="ft" x="24" y="236" text-anchor="end" direction="rtl" unicode-bidi="embed">لا أمر جديد خلال ⁦Drive timeout⁩ (ثانية واحدة)؟</text>
+  <text class="fs" x="24" y="256" text-anchor="end" direction="rtl" unicode-bidi="embed">حلقة الـ⁦40 ms⁩ نفسها تستدعي ⁦stop_all⁩: تصفير ⁦drive_x⁩ و⁦drive_y⁩، إطفاء المحرّكين، ثم الفرملة.</text>
+  <text class="fs" x="24" y="274" text-anchor="end" direction="rtl" unicode-bidi="embed">الضغط مرة أخرى، أو إرسال ⁦Drive pad⁩ ست مرات في الثانية، يُبقيه يسير.</text>
+</svg></div>
+      <ol>
+        <li><strong>المتصفّح.</strong> بطاقة <em>Forward</em> ترسل <code>POST /button/Forward/press</code>.</li>
+        <li><strong>web_server</strong> يجد كيان الزرّ المسمّى «Forward» ويضغطه.</li>
+        <li><strong>controls.yaml:</strong> ‏<code>on_press</code> الخاص به يشغّل <code>script.execute: { id: drive, x: 0, y: 1 }</code>.</li>
+        <li><strong>scripts.yaml، ‏<code>drive</code>:</strong> ‏<code>drive_x = 0</code>، <code>drive_y = 1</code>، <code>last_cmd = millis()</code>، <code>link_lost = false</code>. هذا كل شيء: يُجاب الطلب.</li>
+        <li><strong>loops.yaml، حلقة القيادة كل 40&nbsp;ms</strong>، في مرورها التالي (بعد 40&nbsp;ms على الأكثر):
+          <ol>
+            <li>كلب الحراسة: أمر ينتظر، وآخر أمر أحدث من <em>Drive timeout</em>: تابع؛</li>
+            <li>السرعة: <code>k = Speed / 100</code> (أو <code>speed_override</code>)، مثلًا 0.6؛</li>
+            <li><code>demo::mix(0, 1, 0.6)</code> يعطي اليسار = اليمين = 0.6؛</li>
+            <li><code>demo::ramp</code> يقرّب <code>cur_l</code> و<code>cur_r</code> بمقدار 0.10 في كل مرور: 0.1 ثم 0.2&hellip; ثم 0.6 في 6 مرورات (240&nbsp;ms)؛</li>
+            <li><code>apply()</code>: المحرّك A يأخذ &minus;0.6 لأن <code>invert_left</code> صحيح، والمحرّك B ‏+0.6. لا يُكتب المحرّك إلا إذا تغيّرت سرعته أو اتجاهه.</li>
+          </ol>
+        </li>
+        <li><strong>outputs.yaml، ‏<code>fan: hbridge</code>:</strong> السرعة 60 والاتجاه أمامًا أو خلفًا يصيران مستويَي PWM لطرفَي المحرّك.</li>
+        <li><strong>LEDC</strong> يغيّر نسبة التشغيل على GPIO13/GPIO2 وGPIO15/GPIO14؛ ومشغّلا <strong>L9110</strong> يوصلان البطارية بالمحرّكين.</li>
+        <li><strong>العودة إلى الصفحة:</strong> حلقة الحالة (250&nbsp;ms) تجعل مصابيح RGB برتقالية؛ ومقياس السرعة على الشريط (كل 50&nbsp;ms) يُظهر 5 مصابيح صفراء و5 خضراء؛ و<code>/events</code> يدفع القيم الجديدة.</li>
+        <li><strong>بعد ثانية</strong> (Drive timeout) بلا أمر جديد: تشغّل حلقة القيادة <code>stop_all</code>: العجلتان مطفأتان ومفرملتان، والمصابيح خضراء من جديد. الضغط على <em>Forward</em> مرة أخرى خلال الثانية يجعله يستمر.</li>
+      </ol>
+
+      <h3 id="flow-pad">عصا التحكم في Drive pad</h3>
+      <ol>
+        <li>تحريك المقبض يعطي x وy بين &minus;100 و100 (مقرّبين إلى مضاعفات 5). والإمالة تفعل الشيء نفسه من زاوية الهاتف.</li>
+        <li>كل 160&nbsp;ms يرسل <code>drive.js</code> الطلب <code>POST /number/Drive%20X/set?value=x</code> ومثله لـ Y.</li>
+        <li><code>set_action</code> في كل رقم يشغّل <code>drive</code> بالقيمة <code>x / 100</code> والقيمة الحالية للآخر، فيصل X وY منفصلين لكنهما يجتمعان.</li>
+        <li>من هنا هي حلقة القيادة نفسها. لأن اللوحة ترسل 6 مرات في الثانية، أي ضمن مهلة الثانية بوضوح، يسير الروبوت ما دام المقبض ممسوكًا، ويقف خلال ثانية إن فقد الهاتف Wi-Fi.</li>
+      </ol>
+
+      <h3 id="flow-demo">اختيار عرض</h3>
+      <ol>
+        <li>القائمة ترسل <code>POST /select/Demo%20mode/set?option=Explorer%20%F0%9F%A4%96</code>.</li>
+        <li>كتلة lambda في <code>on_value</code> لـ <code>demo_sel</code> تأخذ رقم الخيار <code>i</code>: ‏<code>demo_mode = i</code>، و<code>demo_state = 0</code>، وتضبط <code>speed_override</code> أو تمحوه، وتبدأ اختبار البطارية أو تنهيه، وتصفّر قيم العرض، وتضبط رسالة الشاشة.</li>
+        <li><strong>حلقة العروض كل 100&nbsp;ms</strong> تشغّل آلة الحالات لهذا الوضع. Explorer: الحالة 0 تتقدّم 3&ndash;8&nbsp;s، والحالة 2 تدور مدة عشوائية، والحالة 1 تتراجع بعد اصطدام. كل مرور يستدعي <code>go(x, y)</code>، أي <code>drive(x, y)</code>: فالعرض يمرّ بحلقة القيادة نفسها وشريط Speed نفسه والتدرّج وكلب الحراسة كما يمرّ بها الإنسان.</li>
+        <li>ضغطة على مفتاح صغير تضبط <code>bump_pending</code> (في <code>on_press</code> لـ <code>sw_any</code>)؛ والمرور التالي ينتقل إلى الحالة 1.</li>
+        <li><em>Stop</em> أو Demo mode على Off: ‏<code>stop_all</code> يعيد القائمة إلى Off، فيُشغَّل <code>on_value</code> من جديد مع <code>i = 0</code>.</li>
+      </ol>
+
+      <h3 id="flow-led">مصباح واحد من الشريط</h3>
+      <ol>
+        <li>مع <em>LED bar mode</em> على Manual، يرسل المفتاح <em>🟡 Y3 · D7</em> الطلب <code>POST /light/%F0%9F%9F%A1%20Y3%20%C2%B7%20D7/turn_on</code>.</li>
+        <li>الضوء الثنائي <code>l_y3</code> يشغّل مخرجه <code>out_y3</code>.</li>
+        <li><code>out_y3</code> هو الطرف 2 من <code>pcf_yellow</code>، مع <code>inverted: true</code>: التشغيل يعني كتابة 0.</li>
+        <li>مكوّن PCF8574 يحفظ بتّات الشريحة الثمانية؛ يصفّر البتّ 2 ويكتب البايت كاملًا إلى العنوان 0x38 على ناقل I&sup2;C (نحو 0.2&nbsp;ms بتردد 100&nbsp;kHz).</li>
+        <li>ينخفض P2 في U3: يمرّ التيار من 3V3 عبر D7 وR3 إلى الطرف، فيضيء D7.</li>
+      </ol>
+      <p>في أيّ وضع آخر للشريط تفعل حلقة الـ20&nbsp;ms الشيء نفسه لعدّة مصابيح معًا، ولا تكتب إلا ما تغيّر.</p>
+
+      <h3 id="flow-rgb">لون RGB</h3>
+      <ol>
+        <li><em>LED colour</em> &larr; Blue يرسل <code>POST /select/LED%20colour/set?option=Blue</code>.</li>
+        <li><code>set_action</code> الخاص به يطفئ <em>Status LEDs auto</em> (حتى تترك حلقة الحالة المصابيح)، ثم يستدعي <code>rgb_chain.turn_on()</code> بالمؤثّر None واللون RGB ‏(0, 0, 1) والسطوع 0.6.</li>
+        <li>يحسب مكوّن الضوء قيم كل مصباح بثماني بتّات (مع تصحيح غاما)، ويرتّبها GRB، وترسل الطرفية RMT ‏4 &times; 24 بتًّا على GPIO4.</li>
+        <li>يحتفظ D3 بأول 24 بتًّا ويمرّر الباقي إلى D2 وD1 وD4.</li>
+      </ol>
+
+      <h3 id="flow-switch">مفتاح على اللوحة</h3>
+      <ol>
+        <li>ضغط SW1: يُمسَك GPIO0 على 0. ترى lambda في <code>sw_any</code> مئتي صفر فتعيد true؛ وبعد 30&nbsp;ms (المرشّح) يصير الحسّاس مفعّلًا.</li>
+        <li><code>on_press</code>: يلغي Start in، ويسجّل الوقت (تبدو العيون متفاجئة)، ويبدأ نغمة مورس إن كان مفتاح مورس مفعّلًا، ويضبط <code>bump_pending</code> في Explorer وSumo، أو يوقف العجلات إن كان <em>Switch = bumper stop</em> مفعّلًا والروبوت يسير.</li>
+        <li>الإفلات بعد 30&ndash;800&nbsp;ms: ‏<code>on_click</code> يشغّل <code>sw_click_action</code>: العدّاد +1 وصوت نقرة؛ في Binary quiz تضيف إلى جوابك، وفي Life تعيد البدء من الكاميرا، وفي Theremin وWi-Fi hunt تكتم الصوت؛ وإلا فـ<code>oled_hold_until = الآن + 5 s</code> وتُعرض <code>page_network</code>. كل حلقات الصفحات تحترم هذا الإمساك، فيبقى العنوان 5&nbsp;s أيًّا كان الوضع.</li>
+        <li>ضغط 1&ndash;2.5&nbsp;s: اختبار ذاتي. ضغط 3&ndash;10&nbsp;s: اختبار الإنتاج.</li>
+      </ol>
+
+      <h3 id="flow-camera">صورة من الكاميرا إلى الشاشة (العدسة)</h3>
+      <ol>
+        <li>تفعيل <em>OLED viewfinder</em>: يعرض المفتاح <code>page_viewfinder</code>.</li>
+        <li>حلقة العروض كل 100&nbsp;ms تستدعي <code>cam.request_image()</code>، فتستمر الصور في الوصول حتى لو لم يشاهد أحد الفيديو.</li>
+        <li>مع كل صورة تعمل <code>on_image</code> (الحلقة الرئيسية، النواة 1)؛ وكل 250&nbsp;ms على الأكثر تستدعي <code>demo::submit(&hellip;, JOB_VIEWFINDER)</code> التي تنسخ JPEG وتوقظ المفكّك.</li>
+        <li>مهمة فكّ الترميز (النواة 0) تفكّ بمقياس 1/2، وتصنع الصورة الرمادية، وتنقّطها في المخزن الخلفي، وتبدّل المخزنين، وتضبط <code>vf_new</code>.</li>
+        <li>حلقة الشاشة كل 160&nbsp;ms ترى <code>vf_new</code> فتستدعي <code>oled.update()</code>؛ ترسم <code>page_viewfinder</code> البتّات؛ ويرسل مكوّن SSD1306 ‏1024 بايت عبر I&sup2;C (نحو 100&nbsp;ms).</li>
+      </ol>
+      <p>النتيجة: نحو 4 صور في الثانية على الشاشة، دون أن تنتظر الحلقة الرئيسية فكّ أيّ صورة.</p>
+
+      <h3 id="flow-ota">تحديث البرنامج الثابت</h3>
+      <ol>
+        <li><code>./launch.sh</code> (أو <code>esphome upload</code>) يتصل بالمنفذ 3232، ويرسل بصمة كلمة السر، ثم البرنامج الجديد على دفعات.</li>
+        <li><code>on_begin</code>: ‏<code>stop_all</code>، وإيقاف الشريط مؤقتًا، وعرض صفحة التحديث.</li>
+        <li><code>on_progress</code>، نحو مرة في الثانية: النسبة على الشاشة، ومصباح من الشريط لكل 6&nbsp;%.</li>
+        <li>يُكتب البرنامج في قسم التطبيق الثاني. ‏<code>on_end</code>: «OK»، و16 مصباحًا، و<code>ota_done = true</code> محفوظ في الفلاش.</li>
+        <li><code>on_shutdown</code>: «Restarting&hellip;». يعيد ESP32 التشغيل على القسم الجديد.</li>
+        <li>عند الإقلاع يكون <code>ota_done</code> صحيحًا: «Updated» ووقت البناء مدة 5&nbsp;s، ثم يُمحى.</li>
+      </ol>
+
+      <h2 id="timing">التوقيت: الحلقات والنواتان</h2>
+      <ul>
+        <li><strong>النواة 1</strong> تشغّل الحلقة الرئيسية لـ ESPHome: ‏<code>loop()</code> لكل مكوّن، وكل فاصل زمني، وكل أتمتة، ومعالجات خادم الويب. شيء واحد في كل مرة.</li>
+        <li><strong>النواة 0</strong> تشغّل Wi-Fi ومكدّس الشبكة، ومهمة الالتقاط في مشغّل الكاميرا، ومهمة فكّ الترميز في هذا البرنامج.</li>
+        <li>أبطأ ما في الحلقة الرئيسية هو الشاشة: نحو 100&nbsp;ms للصورة الكاملة على ناقل 100&nbsp;kHz. لهذا لا تعيد حلقة الشاشة الرسم إلا إذا تغيّر شيء، ولهذا يكتب ESPHome أحيانًا «took a long time for an operation».</li>
+        <li>البيانات المشتركة بين النواتين (نتائج المفكّك) يكتبها طرف واحد فقط، وهي معلَّمة <code>volatile</code>، وتُسلَّم عبر أعلام بسيطة؛ وللعدسة مخزنان حتى لا تقرأ الشاشة صورة مكتوبة نصفها.</li>
+      </ul>
+
+      <h2 id="safety">السلامة: ما الذي يوقف العجلات</h2>
+      <ol>
+        <li><strong>عند الإقلاع:</strong> المحرّكان <code>ALWAYS_OFF</code>، ويُشغَّل <code>stop_all</code>، وDemo mode يبدأ دائمًا على Off.</li>
+        <li><strong>كلب الحراسة:</strong> لا أمر قيادة مدة <em>Drive timeout</em> (ثانية واحدة) = توقف. العرض الذي يكفّ عن الإرسال تُصفَّر عجلاته فقط حتى مروره التالي.</li>
+        <li><strong>انقطاع الاتصال:</strong> سقوط Wi-Fi أو الواجهة أثناء القيادة اليدوية = توقف، ومصابيح حمراء.</li>
+        <li><strong>المصدّ:</strong> مفتاح صغير أثناء السير = توقف (المفتاح <em>Switch = bumper stop</em>).</li>
+        <li><strong>Stop</strong> ينهي كل ما يتحرّك: العروض، والرقص، والإنذار، واختبارَي المحرّكات والإنتاج، وStart in.</li>
+        <li><strong>قبل التحديث:</strong> ‏<code>stop_all</code>.</li>
+        <li><strong>Start in</strong> فقط بعد تشغيل حقيقي، وليس أبدًا بعد انهيار أو انخفاض جهد أو تحديث (لا حلقات إعادة تشغيل)، مع عدّ تنازلي من 5&nbsp;s تلغيه أيّ ضغطة.</li>
+      </ol>
+
+      <h2 id="saved">ما يُحفظ بعد إعادة التشغيل</h2>
+      <p>يحفظ ESPHome القيم في فلاش ESP32 (NVS)، مرة في الدقيقة على الأكثر هنا. المحفوظ: Speed، وDrive timeout، وإعدادات السلحفاة ومورس ونصوصهما، والعتبات، ووضع الشريط وخطوته، وStart in، وEyes mood، ومعظم المفاتيح (<code>RESTORE_DEFAULT_ON/OFF</code>)، وأعلام اختبار البطارية والتحديث. ما لا يُحفظ أبدًا، عن قصد: Demo mode، وLab mode، وDrive X/Y، ومفتاح مورس، والعدسة، والمصباح الأمامي، و<code>speed_override</code>. اللوحة التي تعيد التشغيل لا تبدأ السير وحدها أبدًا، إلا عبر <em>Start in</em>.</p>
+
+      <h2 id="build">من YAML إلى لوحة تعمل</h2>
+      <ol>
+        <li><code>esphome config</code>: يدمج الحزم، ويستبدل التعويضات والأسرار، ويفحص كل خيار.</li>
+        <li><code>esphome compile</code>: يكتب برنامج C++ في <code>.esphome/build/esp32-cam-plugin/src/</code> (يحتوي <code>main.cpp</code> كل مكوّن وكل lambda وكل أتمتة)، ثم يبنيه PlatformIO مع نواة Arduino لـ ESP32 ويربطه: نحو 1.46&nbsp;MB، و39&nbsp;% من الذاكرة، و80&nbsp;% من الفلاش.</li>
+        <li><code>esphome upload</code>: عبر USB التسلسلي أول مرة (مع الضغط على SW1 عند إعادة التشغيل)، ثم عبر Wi-Fi.</li>
+        <li><code>launch.sh</code> يفعل كل ذلك من قائمة، ببيئة Python 3.12 خاصة به ومجلد PlatformIO خاص به، ويشغّل اختبارات الحاسوب أولًا.</li>
+      </ol>
+
+      <h2 id="rest">التحكّم باللوحة من سكربت</h2>
+      <p>كل كيان في الصفحة يمكن استعماله من أيّ شيء يتكلّم HTTP. الأسماء مرمّزة للعناوين:</p>
+      <pre dir="ltr"><code>B=http://esp32-cam-plugin-xxxxxx.local
+curl -X POST -d "" "$B/button/Forward/press"
+curl -X POST -d "" "$B/number/Speed/set?value=80"
+curl -X POST -d "" "$B/number/Drive%20Y/set?value=60"      # resend within 1 s
+curl -X POST -d "" "$B/select/LED%20colour/set?option=Green"
+curl -X POST -d "" "$B/switch/OLED%20eyes/turn_on"
+curl -X POST -d "" "$B/button/Stop/press"
+curl "$B/sensor/Light%20level"                             # read a value (JSON)
+curl -N "$B/events"                                        # watch every change live</code></pre>
+
+      <hr>
+      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-hardware-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; كيف تعمل الدارة</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; برنامج ESPHome وعروض توضيحية</a></p>
+
+</article>
+  </div>
+</div>
+
+</body>
+</html>

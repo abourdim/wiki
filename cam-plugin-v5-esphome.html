@@ -75,6 +75,7 @@
           <tr><th>Page web</th><td>Port 80, marche sans internet : conduite, d&eacute;mos, 🧪 Lab, tests, LED, vue 3D de la carte, Drive pad, ❓ Aide</td></tr>
           <tr><th>Vid&eacute;o</th><td>MJPEG sur le port 8080, photo sur 8081</td></tr>
           <tr><th>Fichiers</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a> : <code>esp32_cam_plugin.yaml</code> + <code>packages/</code>, <code>launch.sh</code>, <code>demo.h</code>, <code>demo_logic.h</code>, <code>drive.js</code>, <code>tests/</code></td></tr>
+          <tr><th>Fonctionnement</th><td><a href="cam-plugin-v5-hardware.html">Matériel</a> &middot; <a href="cam-plugin-v5-software.html">Logiciel</a></td></tr>
           <tr><th>Fichiers KiCad</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5">esp32_cam_plugin_v5</a> (+ fichiers de production)</td></tr>
           <tr><th>Entra&icirc;nement</th><td><a href="bench/cam-plugin-v5.html#fr">Banc d'assemblage</a> (dans le navigateur)</td></tr>
           <tr><th>&Eacute;tat</th><td><span class="status-tag pending">tourne sur la carte ; quelques d&eacute;mos &agrave; essayer sur le robot</span></td></tr>
@@ -90,7 +91,7 @@
         </div>
       </div>
 
-      <p class="hatnote">La carte v5 succ&egrave;de &agrave; celle de <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome</a> (rev v4). Elle ajoute deux extenseurs I&sup2;C avec 16 LED, quatre LED RGB, un buzzer, trois interrupteurs et un chargeur de batterie : elle a donc son propre firmware.</p>
+      <p class="hatnote">La carte v5 succ&egrave;de &agrave; celle de <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome</a> (rev v4). Elle ajoute deux extenseurs I&sup2;C avec 16 LED, quatre LED RGB, un buzzer, trois interrupteurs et un chargeur de batterie : elle a donc son propre firmware. Comment elle marche à l&rsquo;intérieur : <a href="cam-plugin-v5-hardware.html">le matériel</a> (le circuit, bloc par bloc) et <a href="cam-plugin-v5-software.html">le logiciel</a> (YAML, C++, page web, d&rsquo;un clic à l&rsquo;action).</p>
       <div class="ambox ambox-notice"><strong>&Eacute;tat :</strong> flash&eacute; et en fonctionnement sur la carte (1,46&nbsp;Mo, 39&nbsp;% de RAM, 80&nbsp;% de flash). V&eacute;rifi&eacute; sur la carte : OLED, les deux extenseurs, LED RGB, buzzer, les deux moteurs et leur sens, la cam&eacute;ra, le photomaton, les contr&ocirc;les de production, l'&eacute;cran de mise &agrave; jour. Reste &agrave; essayer sur le robot : Tortue, Sumo, Suivre et le suiveur de ligne, Coucou, la cl&eacute; Morse, la veilleuse, le pilotage par inclinaison et les modes 🧪 Lab.</div>
       <div class="ambox"><strong>Nouveau (30 nov. &ndash; 1er d&eacute;c. 2026) :</strong> un <a href="#lab">🧪 Lab</a> de modes sciences et maths (th&eacute;r&eacute;mine, cam&eacute;l&eacute;on, enregistreur de lumi&egrave;re, chasse au Wi-Fi, horloge et quiz binaires, Jeu de la vie, QR code) ; un <a href="#demos">suiveur de ligne</a> et <em>Start in</em> (une d&eacute;mo qui d&eacute;marre seule &agrave; l'allumage) ; un panneau <a href="#page">❓ Aide</a> et des groupes plus clairs sur la page web, qui marche maintenant sans internet ; l'adresse sur l'OLED d'un clic ; un <a href="#oled">&eacute;cran de mise &agrave; jour</a> ; un nom par carte (<code>esp32-cam-plugin-xxxxxx.local</code>) ; <code>./launch.sh boards</code> ; des tests sur PC et des contr&ocirc;les GitHub ; et dix corrections issues d'une relecture du code (Stop, LED, vitesse, tampon cam&eacute;ra). D&eacute;tails dans <a href="files/esp32_cam_plugin_v5/firmware/fixes_2026-11-30.html">le journal des corrections</a> (en anglais).</div>
 
@@ -407,7 +408,7 @@ REPEAT 4 [F30 R90] R30 F30 R120 F30    maison</code></pre>
       <p>Depuis le 30 nov. 2026, chaque carte s'appelle <code>esp32-cam-plugin-xxxxxx.local</code>, pour qu'une salle de robots ne partage pas un seul nom. L'OLED affiche le nom complet. Le mDNS de l'ESP32 rate parfois une question : r&eacute;essayez, ou utilisez l'IP.</p>
 
       <hr>
-      <p class="hatnote">Articles connexes : <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome (v4)</a> &middot; <a href="cam-robot-esphome.html">Robot ESP32-CAM v2 &mdash; firmware ESPHome</a> &middot; <a href="cam-robot.html">Robot ESP32-CAM</a></p>
+      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-hardware.html">v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-software.html">v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-esphome.html">Carte d'extension ESP32-CAM &mdash; validation avec ESPHome (v4)</a> &middot; <a href="cam-robot-esphome.html">Robot ESP32-CAM v2 &mdash; firmware ESPHome</a> &middot; <a href="cam-robot.html">Robot ESP32-CAM</a></p>
 
 </article>
   </div>

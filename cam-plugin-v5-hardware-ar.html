@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة توسعة ESP32-CAM v5 &mdash; كيف تعمل الدارة - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="شعار الويكي"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">قاعدة المعرفة الشخصية والمجانية</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="اللغة">
+        <a href="cam-plugin-v5-hardware.html" class="lang-switch-btn" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-hardware-en.html" class="lang-switch-btn" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-hardware-ar.html" class="lang-switch-btn active" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5HardwareAr"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5HardwareAr)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="بحث" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>التصفح</h3>
+    <ul>
+      <li><a href="index-ar.html">الصفحة الرئيسية</a></li>
+      <li><a href="#">أحدث التغييرات</a></li>
+      <li><a href="#">صفحة عشوائية</a></li>
+    </ul>
+    <h3>التصنيفات</h3>
+    <ul>
+      <li><a href="index-ar.html">شبكات</a></li>
+      <li><a href="index-ar.html">Linux</a></li>
+      <li><a href="index-ar.html">Windows</a></li>
+      <li><a href="index-ar.html">إلكترونيات</a></li>
+      <li><a href="index-ar.html">ESP32</a></li>
+      <li><a href="index-ar.html">micro:bit</a></li>
+    </ul>
+    <h3>أدوات</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">عرض الإعدادات</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">عرض <bdi dir="ltr">launch.sh</bdi></a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">المقال</span>
+      <span>نقاش</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">لوحة توسعة ESP32-CAM v5 &mdash; كيف تعمل الدارة</h1>
+
+      <div class="infobox">
+        <div class="infobox-title">العتاد، v5</div>
+        <table>
+          <tr><th>العقل</th><td>وحدة ESP32-CAM من AI-Thinker (ESP32، كاميرا OV2640، ذاكرة PSRAM بسعة 4&nbsp;MB)، مركّبة في مكان U1</td></tr>
+          <tr><th>التغذية</th><td>خلية ليثيوم واحدة، شاحن TP4056 بمنفذ USB-C، مفتاح انزلاقي، منظّم 3.3&nbsp;V من نوع AP2112K</td></tr>
+          <tr><th>المحرّكات</th><td>جسران H من نوع L9110، على خط البطارية</td></tr>
+          <tr><th>الأضواء</th><td>4 مصابيح RGB من نوع TX1812، و16 مصباحًا على موسّعَي PCF8574A</td></tr>
+          <tr><th>أيضًا</th><td>شاشة OLED بمتحكّم SSD1306، طنّان كهرضغطي، زرّ واحد ومفتاحان صغيران</td></tr>
+          <tr><th>المصدر</th><td>قائمة توصيلات <code>esp32_cam_plugin.kicad_sch</code>، مقروءة شبكةً شبكة</td></tr>
+          <tr><th>انظر أيضًا</th><td><a href="cam-plugin-v5-software-ar.html">البرنامج</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">البرنامج الثابت والعروض</a></td></tr>
+        </table>
+      </div>
+
+      <p class="hatnote">تشرح هذه الصفحة دارة <a href="cam-plugin-v5-esphome-ar.html">لوحة توسعة ESP32-CAM v5</a> كتلةً كتلة: من أين يأتي التيار، وما عمل كل شريحة، ولماذا لكل مقاومة قيمتها، وأيّ طرف من ESP32 يتحكّم بماذا. أما <a href="cam-plugin-v5-software-ar.html">صفحة البرنامج</a> فتشرح كيف يستعملها البرنامج الثابت. المخطط: <a href="cam-plugin-v5-schematic.svg">cam-plugin-v5-schematic.svg</a>.</p>
+
+      <div class="toc">
+        <div class="toc-title">المحتويات</div>
+        <ol>
+          <li><a href="#blocks">اللوحة في صورتين</a></li>
+          <li><a href="#power">التغذية: من USB-C إلى 3.3 V</a>
+            <ol>
+              <li><a href="#usbc">مدخل USB-C</a></li>
+              <li><a href="#charger">الشاحن TP4056</a></li>
+              <li><a href="#battery">البطارية ومفتاح التشغيل</a></li>
+              <li><a href="#ldo">منظّم 3.3 V من نوع AP2112K</a></li>
+              <li><a href="#caps">المكثّفات</a></li>
+              <li><a href="#jumpers">جسرا اللحام JP1 وJP2</a></li>
+              <li><a href="#budget">ميزانية التيار</a></li>
+            </ol>
+          </li>
+          <li><a href="#esp">وحدة ESP32-CAM</a></li>
+          <li><a href="#strap">أطراف الإقلاع: لماذا تقلع اللوحة</a></li>
+          <li><a href="#motors">المحرّكات: جسرا H من نوع L9110</a></li>
+          <li><a href="#rgb">مصابيح RGB: سلسلة TX1812</a></li>
+          <li><a href="#i2c">ناقل I&sup2;C على أطراف المنفذ التسلسلي</a></li>
+          <li><a href="#pcf">شريط المصابيح: موسّعا PCF8574A</a></li>
+          <li><a href="#oled">الشاشة OLED</a></li>
+          <li><a href="#buzzer">الطنّان</a></li>
+          <li><a href="#switches">المفاتيح على طرف ساعة الكاميرا</a></li>
+          <li><a href="#camera">أطراف الكاميرا (داخل الوحدة)</a></li>
+          <li><a href="#gpio">كل أطراف GPIO بنظرة واحدة</a></li>
+          <li><a href="#parts">المكوّنات حسب الكتلة</a></li>
+          <li><a href="#limits">حدود وأمور يجب معرفتها</a></li>
+        </ol>
+      </div>
+
+      <h2 id="blocks">اللوحة في صورتين</h2>
+      <p>للوحة نصفان يلتقيان عند ESP32-CAM. <strong>نصف التغذية</strong> يأخذ 5&nbsp;V من USB-C، ويشحن خلية ليثيوم، ويصنع خطّين: <strong>VCC</strong> (البطارية نفسها، 3.0&ndash;4.2&nbsp;V، للمحرّكات ومصابيح RGB) و<strong>3V3</strong> (منظَّم، لـ ESP32 والدارات المنطقية). <strong>نصف الإشارات</strong> هو ESP32 يكلّم المكوّنات: إشارة PWM إلى مشغّلات المحرّكات، وخط بيانات سريع إلى مصابيح RGB، وناقل I&sup2;C إلى موسّعات المصابيح والشاشة، ونغمة إلى الطنّان، ومدخل واحد للمفاتيح الثلاثة.</p>
+      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="شجرة تغذية اللوحة">
+  <defs>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>
+  </defs>
+  <style>
+    .b{fill:#fff;stroke:#555;stroke-width:1.2;rx:6}
+    .t{font-weight:700;fill:#202122}
+    .s{fill:#54595d;font-size:11px}
+    .p{stroke:#b3261e;stroke-width:2.2;fill:none;marker-end:url(#pa)}
+    .rail{font-weight:700;fill:#b3261e;font-size:12px}
+  </style>
+  <!-- row 1 -->
+  <rect class="b" x="10" y="20" width="120" height="58"/><text class="t" x="70" y="42" text-anchor="middle">USB-C · J3</text><text class="s" x="70" y="60" text-anchor="middle">5 V, CC 5.1 k (R10/R11)</text>
+  <rect class="b" x="170" y="20" width="140" height="58"/><text class="t" x="240" y="42" text-anchor="middle">TP4056 · U7</text><text class="s" x="240" y="60" text-anchor="middle" direction="rtl" unicode-bidi="embed">شاحن، ⁦500 mA (R17)⁩</text>
+  <rect class="b" x="350" y="20" width="130" height="58"/><text class="t" x="415" y="42" text-anchor="middle">Li-ion 3.0–4.2 V</text><text class="s" x="415" y="60" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦J4 (JST)⁩ أو ⁦J5⁩ (لولب)</text>
+  <rect class="b" x="520" y="20" width="120" height="58"/><text class="t" x="580" y="42" text-anchor="middle" direction="rtl" unicode-bidi="embed">المفتاح · ⁦U6⁩</text><text class="s" x="580" y="60" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦SK12D07⁩ انزلاقي</text>
+  <path class="p" d="M130 49H168"/><text class="rail" x="134" y="96">+5V</text>
+  <path class="p" d="M310 49H348"/><text class="rail" x="316" y="96">VDDA</text>
+  <path class="p" d="M480 49H518"/>
+  <path class="p" d="M640 49H690V120"/><text class="rail" x="650" y="40">VCC</text>
+  <!-- charge LEDs -->
+  <text class="s" x="170" y="110" text-anchor="end" direction="rtl" unicode-bidi="embed">⁦CHRG: D13⁩ أحمر · ⁦STDBY: D15⁩ أخضر</text>
+  <!-- VCC rail -->
+  <path d="M60 140H740" stroke="#b3261e" stroke-width="3"/><text class="rail" x="10" y="135" text-anchor="end" direction="rtl" unicode-bidi="embed">⁦VCC⁩ (البطارية بعد المفتاح) · ⁦C2 470 µF · C5 1 µF⁩</text>
+  <path class="p" d="M110 140V178"/><path class="p" d="M300 140V178"/><path class="p" d="M560 140V178"/>
+  <rect class="b" x="30" y="180" width="160" height="58"/><text class="t" x="110" y="202" text-anchor="middle">2 × L9110 · U2, U4</text><text class="s" x="110" y="220" text-anchor="middle" direction="rtl" unicode-bidi="embed">إلى المحرّكين ⁦J1⁩، ⁦J2⁩</text>
+  <rect class="b" x="220" y="180" width="160" height="58"/><text class="t" x="300" y="202" text-anchor="middle">4 × TX1812 RGB</text><text class="s" x="300" y="220" text-anchor="middle">D3 → D2 → D1 → D4</text>
+  <rect class="b" x="480" y="180" width="160" height="58"/><text class="t" x="560" y="202" text-anchor="middle">AP2112K-3.3 · U8</text><text class="s" x="560" y="220" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦LDO ‏600 mA⁩، ⁦EN⁩ عبر ⁦R15⁩</text>
+  <!-- 3V3 rail -->
+  <path class="p" d="M560 238V266"/>
+  <path d="M40 268H760" stroke="#1565c0" stroke-width="3"/><text class="rail" x="600" y="262" style="fill:#1565c0">3V3 · C9 470 µF · C7 2.2 µF</text>
+  <text class="s" x="40" y="290" text-anchor="end" direction="rtl" unicode-bidi="embed">⁦ESP32-CAM U1⁩، ⁦PCF8574A U3⁩ و⁦U5⁩، ⁦OLED⁩، ‏⁦16⁩ مصباحًا، مقاومات السحب ⁦R4⁩ و⁦R12⁩ و⁦R13⁩، ضوء التغذية ⁦D23⁩</text>
+  <text class="s" x="40" y="310" style="fill:#b3261e" text-anchor="end" direction="rtl" unicode-bidi="embed">⁦JP2⁩ (مفتوح!) يصل ⁦VCC⁩ بخط ⁦3V3⁩ · طرفا ⁦5V⁩ و⁦VCC⁩ في الوحدة غير مستعملين</text>
+</svg>
+        <div dir="rtl" style="font-size:0.85rem;color:#54595d;margin-top:6px">شجرة التغذية. الأحمر: خطوط بجهد البطارية. الأزرق: خط 3.3&nbsp;V المنظَّم.</div></div>
+      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 360" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="الإشارات بين ESP32-CAM والمكوّنات">
+  <defs>
+    <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
+  </defs>
+  <style>
+    .b{fill:#fff;stroke:#555;stroke-width:1.2}
+    .m{fill:#eaf2fb;stroke:#1565c0;stroke-width:1.6}
+    .t{font-weight:700;fill:#202122}
+    .s{fill:#54595d;font-size:11px}
+    .w{stroke:#1565c0;stroke-width:2;fill:none;marker-end:url(#sa)}
+    .g{fill:#1565c0;font-size:11px;font-weight:700}
+  </style>
+  <rect class="m" x="310" y="20" width="170" height="320" rx="8"/>
+  <text class="t" x="395" y="44" text-anchor="middle">ESP32-CAM · U1</text>
+  <text class="s" x="395" y="62" text-anchor="middle">ESP32 + OV2640</text>
+  <text class="s" x="395" y="77" text-anchor="middle">+ 4 MB PSRAM</text>
+  <text class="s" x="395" y="190" text-anchor="middle" direction="rtl" unicode-bidi="embed">الكاميرا، داخل الوحدة:</text>
+  <text class="s" x="395" y="205" text-anchor="middle">GPIO5,18,19,21,36,39,34,35</text>
+  <text class="s" x="395" y="220" text-anchor="middle">25, 23, 22, 32 · SCCB 26/27</text>
+  <text class="s" x="395" y="235" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦XCLK⁩ على ⁦GPIO0⁩</text>
+  <!-- left side -->
+  <rect class="b" x="10" y="40" width="180" height="56" rx="6"/><text class="t" x="100" y="62" text-anchor="middle">L9110 U2 → J1 · A</text><text class="s" x="100" y="80" text-anchor="middle">IA, IB: PWM 5 kHz</text>
+  <path class="w" d="M310 68H192"/><text class="g" x="304" y="61" text-anchor="end">GPIO13 · GPIO2</text>
+  <rect class="b" x="10" y="110" width="180" height="56" rx="6"/><text class="t" x="100" y="132" text-anchor="middle">L9110 U4 → J2 · B</text><text class="s" x="100" y="150" text-anchor="middle">IA, IB: PWM 5 kHz</text>
+  <path class="w" d="M310 138H192"/><text class="g" x="304" y="131" text-anchor="end">GPIO15 · GPIO14</text>
+  <rect class="b" x="10" y="180" width="180" height="56" rx="6"/><text class="t" x="100" y="202" text-anchor="middle" direction="rtl" unicode-bidi="embed">سلسلة ⁦TX1812 ‏(4 RGB)⁩</text><text class="s" x="100" y="220" text-anchor="middle" direction="rtl" unicode-bidi="embed">بيانات ⁦800 kHz⁩، ⁦GRB⁩</text>
+  <path class="w" d="M310 208H192"/><text class="g" x="304" y="201" text-anchor="end">GPIO4</text>
+  <rect class="b" x="10" y="250" width="180" height="56" rx="6"/><text class="t" x="100" y="272" text-anchor="middle" direction="rtl" unicode-bidi="embed">الطنّان ⁦BZ1⁩</text><text class="s" x="100" y="290" text-anchor="middle" direction="rtl" unicode-bidi="embed">نغمة ⁦PWM⁩، ألحان ⁦RTTTL⁩</text>
+  <path class="w" d="M310 278H192"/><text class="g" x="304" y="271" text-anchor="end">GPIO12</text>
+  <!-- right side: i2c bus -->
+  <text class="g" x="488" y="58">I²C SDA = GPIO3 (U0R)</text>
+  <text class="g" x="488" y="74">I²C SCL = GPIO1 (U0T)</text>
+  <path d="M480 92H560V290" stroke="#1565c0" stroke-width="2.5" fill="none"/>
+  <text class="s" x="568" y="112" text-anchor="end" direction="rtl" unicode-bidi="embed">سحب ⁦R12⁩، ⁦R13 ‏10 k · 100 kHz⁩</text>
+  <path class="w" d="M560 148H598"/><rect class="b" x="600" y="126" width="170" height="46" rx="6"/><text class="t" x="685" y="146" text-anchor="middle">PCF8574A U3 · 0x38</text><text class="s" x="685" y="163" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦8⁩ مصابيح صفراء ⁦D5–D12⁩</text>
+  <path class="w" d="M560 204H598"/><rect class="b" x="600" y="182" width="170" height="46" rx="6"/><text class="t" x="685" y="202" text-anchor="middle">PCF8574A U5 · 0x39</text><text class="s" x="685" y="219" text-anchor="middle" direction="rtl" unicode-bidi="embed">⁦8⁩ خضراء ⁦D14⁩، ⁦D16–D22⁩</text>
+  <path class="w" d="M560 260H598"/><rect class="b" x="600" y="238" width="170" height="46" rx="6"/><text class="t" x="685" y="258" text-anchor="middle">OLED SSD1306 · 0x3C</text><text class="s" x="685" y="275" text-anchor="middle">128 × 64, 0.96″</text>
+  <!-- switches -->
+  <rect class="b" x="600" y="300" width="170" height="48" rx="6"/><text class="t" x="685" y="320" text-anchor="middle">SW1 + SW2 + SW3</text><text class="s" x="685" y="337" text-anchor="middle" direction="rtl" unicode-bidi="embed">إلى ⁦GND⁩ · سحب ⁦R4 ‏10 k⁩</text>
+  <path class="w" d="M598 324H482"/><text class="g" x="490" y="317" text-anchor="end" direction="rtl" unicode-bidi="embed">⁦GPIO0⁩ عبر ⁦R26 ‏1 k⁩</text>
+</svg>
+        <div dir="rtl" style="font-size:0.85rem;color:#54595d;margin-top:6px">الإشارات: أيّ طرف من ESP32 يذهب إلى أيّ مكوّن.</div></div>
+
+      <h2 id="power">التغذية: من USB-C إلى 3.3 V</h2>
+
+      <h3 id="usbc">مدخل USB-C (J3، R10، R11، C4)</h3>
+      <p>J3 مقبس USB-C للتغذية فقط: لا يوصَل فيه إلا VBUS وGND وطرفا CC. الشاحن من نوع USB-C يُبقي جهد 5&nbsp;V <em>مقطوعًا</em> حتى يرى جهازًا في طرف الكابل. والجهاز يعلن عن نفسه بمقاومة 5.1&nbsp;k&Omega; من كل طرف CC إلى الأرضي: هما <strong>R10</strong> (CC2) و<strong>R11</strong> (CC1). بدونهما يعطي كابل USB-C إلى USB-C صفر فولت، ولا يعمل إلا كابل قديم من USB-A إلى USB-C. مقاومتان، واحدة لكل طرف CC، حتى يعمل القابس في الاتجاهين. <strong>C4</strong> (10&nbsp;&micro;F) ينعّم خط 5&nbsp;V المسمّى <code>+5V</code>.</p>
+      <p>خط 5&nbsp;V لا يغذّي إلا الشاحن وضوءيه. لا شيء آخر على اللوحة يعمل مباشرة من USB: الروبوت يعمل دائمًا من البطارية.</p>
+
+      <h3 id="charger">الشاحن TP4056 (U7، R17، D13، D15، R14، R18)</h3>
+      <p>يشحن TP4056 خلية ليثيوم واحدة بالطريقة المعتادة: تيار ثابت أولًا، ثم جهد ثابت عند 4.2&nbsp;V، ويتوقف حين يهبط التيار إلى نحو العُشر.</p>
+      <table class="wikitable">
+        <tr><th>الطرف</th><th>موصول بـ</th><th>السبب</th></tr>
+        <tr><td>VCC (4)</td><td>+5V</td><td>مدخل الشاحن</td></tr>
+        <tr><td>CE (8)</td><td>+5V</td><td>تفعيل الشريحة: مفعّلة دائمًا ما دام USB موصولًا</td></tr>
+        <tr><td>BAT (5)</td><td>خط البطارية VDDA، المكثّف C6 بقيمة 10&nbsp;&micro;F</td><td>مخرج الشحن</td></tr>
+        <tr><td>PROG (2)</td><td>R17 بقيمة 2.4&nbsp;k&Omega; إلى GND</td><td>يحدّد تيار الشحن: I = 1200 / R(k&Omega;) = 1200 / 2.4 = <strong>500&nbsp;mA</strong></td></tr>
+        <tr><td>TEMP (1)</td><td>GND</td><td>مراقبة حرارة البطارية معطّلة (لا يوجد مقاوم حراري)</td></tr>
+        <tr><td>CHRG (7)</td><td>الضوء الأحمر D13، والمقاومة R14 بقيمة 1&nbsp;k&Omega; من +5V</td><td>ينخفض أثناء الشحن: <strong>أحمر = يشحن</strong></td></tr>
+        <tr><td>STDBY (6)</td><td>الضوء الأخضر D15، والمقاومة R18 بقيمة 1&nbsp;k&Omega; من +5V</td><td>ينخفض عند الامتلاء: <strong>أخضر = ممتلئة</strong></td></tr>
+        <tr><td>GND (3)، الوسادة (9)</td><td>GND</td><td>الوسادة تُخرج الحرارة أيضًا</td></tr>
+      </table>
+      <p>ضوءا الشحن يتغذّيان من USB لا من البطارية: (5&nbsp;V &minus; نحو 2&nbsp;V) / 1&nbsp;k&Omega; &asymp; 3&nbsp;mA لكل منهما. عند فصل USB ينطفئان معًا. تيار 500&nbsp;mA يناسب الخلايا من نحو 500&nbsp;mAh فما فوق؛ خلية 1000&nbsp;mAh تمتلئ في ما يزيد قليلًا على ساعتين.</p>
+
+      <h3 id="battery">البطارية ومفتاح التشغيل (J4، J5، U6)</h3>
+      <p>تُوصل الخلية في <strong>J4</strong> (موصل JST PH بخطوة 2&nbsp;mm، قابس بطاريات LiPo المعتاد) أو في <strong>J5</strong> (مربط بلولب، لحامل خلية 18650). كلاهما على الخط نفسه <code>VDDA</code>، فاستعمل واحدًا فقط.</p>
+      <p><strong>U6</strong> هو المفتاح الانزلاقي. طرفه المشترك هو <code>VCC</code> وطرفه الآخر البطارية: وضع <em>التشغيل</em> يصل البطارية بكل شيء؛ ووضع <em>الإيقاف</em> لا يترك موصولًا بالخلية إلا الشاحن. لذلك تُشحن اللوحة والمفتاح على الإيقاف، وهذا أفضل: إذا كان المفتاح على التشغيل يسحب الروبوت التيار من النقطة نفسها التي يغذّيها الشاحن، وقد لا يرى الشاحن التيار ينخفض بما يكفي ليقول «ممتلئة».</p>
+      <p>لا توجد على اللوحة دارة حماية للبطارية (من التفريغ العميق أو القصر): استعمل خلايا فيها لوحة حماية، كما في معظم بطاريات LiPo ذات قابس JST وخلايا 18650 «المحمية».</p>
+
+      <h3 id="ldo">منظّم 3.3 V من نوع AP2112K (U8، R15، C5، C7)</h3>
+      <p>AP2112K-3.3 منظّم خطّي بفرق جهد منخفض (LDO): يحوّل 3.0&ndash;4.2&nbsp;V من البطارية إلى 3.3&nbsp;V ثابتة، حتى 600&nbsp;mA. «فرق جهد منخفض» يعني أنه لا يحتاج إلا إلى نحو 0.25&nbsp;V فوق جهد المخرج عند التيار الكامل، فيبقى 3.3&nbsp;V نظيفًا حتى تنزل الخلية إلى نحو 3.5&nbsp;V. تحت ذلك يتبع خط 3V3 البطارية نزولًا، ويستمر ESP32 في العمل حتى نحو 3.0&nbsp;V قبل أن يعيد كاشف انخفاض الجهد (brown-out) تشغيله.</p>
+      <ul>
+        <li>طرف <strong>EN</strong> (الطرف 3) مسحوب إلى VCC بالمقاومة <strong>R15</strong> (10&nbsp;k&Omega;): يعمل المنظّم بمجرد تشغيل المفتاح.</li>
+        <li><strong>C5</strong> (1&nbsp;&micro;F) عند المدخل و<strong>C7</strong> (2.2&nbsp;&micro;F) عند المخرج هما المكثّفان اللذان يحتاجهما المنظّم ليبقى مستقرًا.</li>
+        <li><strong>D23</strong> (أحمر، مع R27 بقيمة 1&nbsp;k&Omega; من 3V3) هو ضوء التغذية: مضاء = جهد 3.3&nbsp;V موجود.</li>
+      </ul>
+      <p>لماذا لا نرفع الجهد إلى 5&nbsp;V ونستعمل منظّم الوحدة نفسها؟ طرفا <em>5V</em> و<em>VCC</em> في ESP32-CAM غير موصولين؛ اللوحة تغذّي طرف <strong>3V3</strong> في الوحدة مباشرة. منظّم واحد ولا محوّل رافع: مكوّنات أقل، وضجيج أقل، وتكفي خلية واحدة.</p>
+
+      <h3 id="caps">المكثّفات</h3>
+      <table class="wikitable">
+        <tr><th>المكوّن</th><th>القيمة</th><th>الخط</th><th>العمل</th></tr>
+        <tr><td>C2</td><td>470&nbsp;&micro;F بجهد 10&nbsp;V (قطبي)</td><td>VCC</td><td>خزّان لتيار انطلاق المحرّكات ولمصابيح RGB، حتى يقلّ هبوط VCC</td></tr>
+        <tr><td>C9</td><td>470&nbsp;&micro;F بجهد 10&nbsp;V (قطبي)</td><td>3V3</td><td>خزّان لدفعات Wi-Fi في ESP32 (حتى نحو 400&nbsp;mA لبضعة أجزاء من الألف من الثانية)</td></tr>
+        <tr><td>C5</td><td>1&nbsp;&micro;F</td><td>VCC</td><td>مدخل المنظّم</td></tr>
+        <tr><td>C7</td><td>2.2&nbsp;&micro;F</td><td>3V3</td><td>مخرج المنظّم</td></tr>
+        <tr><td>C1، C3، C8</td><td>100&nbsp;nF</td><td>3V3</td><td>فصل: تمدّ الشرائح بقمم التيار السريعة حتى يبقى خط 3V3 نظيفًا</td></tr>
+        <tr><td>C4</td><td>10&nbsp;&micro;F</td><td>+5V</td><td>مدخل USB</td></tr>
+        <tr><td>C6</td><td>10&nbsp;&micro;F</td><td>VDDA</td><td>مخرج الشاحن (يطلبه TP4056)</td></tr>
+      </table>
+      <p>المكثّفان C2 وC9 قطبيان: الشريط (&minus;) إلى الأرضي. إذا لُحما بالعكس يسخنان وقد ينفجران.</p>
+
+      <h3 id="jumpers">جسرا اللحام JP1 وJP2</h3>
+      <ul>
+        <li><strong>JP1</strong> (مفتوح) يصل طرف GND الثالث في ESP32-CAM (الطرف 16 في الموصل، بجانب U0T) بالأرضي. الوحدة موصولة بالأرضي أصلًا عبر طرفَي GND الآخرين، فهو يعمل مفتوحًا أو مغلقًا. وُضع من أجل نسخ الوحدة التي لا يكون فيها هذا الطرف أرضيًا حقيقيًا.</li>
+        <li><strong>JP2</strong> (مفتوح) يصل <strong>VCC مباشرة بخط 3V3</strong>، متجاوزًا المنظّم. <strong>اتركه مفتوحًا.</strong> إذا أُغلق يصل حتى 4.2&nbsp;V من البطارية إلى أجزاء 3.3&nbsp;V (ESP32 والشاشة والموسّعات)، أي فوق حدّها الأقصى 3.6&nbsp;V. لا معنى له إلا مع مصدر تغذية جهده 3.3&nbsp;V أصلًا، ومن دون بطارية.</li>
+      </ul>
+
+      <h3 id="budget">ميزانية التيار</h3>
+      <p>أرقام تقريبية لنرى أين تذهب البطارية. اختبار التحمّل <em>Max power</em> في <a href="cam-plugin-v5-esphome-ar.html#battery">صفحة البرنامج الثابت</a> يشغّلها كلها معًا.</p>
+      <table class="wikitable">
+        <tr><th>الحِمل</th><th>الخط</th><th>المعتاد</th><th>الذروة</th></tr>
+        <tr><td>ESP32 مع تشغيل Wi-Fi</td><td>3V3</td><td>100&ndash;150&nbsp;mA</td><td>نحو 400&nbsp;mA لبضعة أجزاء من الألف من الثانية عند الإرسال</td></tr>
+        <tr><td>الكاميرا OV2640 تعمل</td><td>3V3</td><td>نحو 100&nbsp;mA</td><td></td></tr>
+        <tr><td>مصابيح الشريط الـ16 كلها مضاءة</td><td>3V3</td><td>نحو 90&nbsp;mA (قرابة 5.5&nbsp;mA لكلّ منها)</td><td></td></tr>
+        <tr><td>الشاشة OLED</td><td>3V3</td><td>10&ndash;20&nbsp;mA (أكثر إن كانت بيضاء كلها)</td><td></td></tr>
+        <tr><td>مصابيح RGB الأربعة</td><td>VCC</td><td>بضعة mA بسطوع الحالة</td><td>نحو 200&nbsp;mA أبيض بأقصى سطوع</td></tr>
+        <tr><td>محرّكان بعلبة تروس</td><td>VCC</td><td>100&ndash;300&nbsp;mA لكلّ منهما أثناء الدوران</td><td>حتى نحو 1&nbsp;A لكلّ منهما عند الانطلاق أو التعطّل</td></tr>
+      </table>
+      <p>أحمال 3V3 معًا تقترب من 600&nbsp;mA التي يعطيها المنظّم. الخطر الحقيقي هو المحرّكات: تيار انطلاقها يُهبط VCC، فيتبعه مدخل المنظّم، وإذا هبط 3V3 كثيرًا يعيد ESP32 التشغيل (<em>brown-out</em>). المكثّفان C2 وC9 يمتصّان الهبوطات القصيرة؛ والبرنامج الثابت يرفع سرعة المحرّكات تدريجيًا بدل إطلاقها بأقصى قوة دفعة واحدة.</p>
+
+      <h2 id="esp">وحدة ESP32-CAM (U1)</h2>
+      <p>وحدة ESP32-CAM من AI-Thinker لوحة صغيرة قائمة بذاتها: معالج ESP32 (نواتان بتردد 240&nbsp;MHz، وWi-Fi، وبلوتوث)، وذاكرة فلاش 4&nbsp;MB، وذاكرة PSRAM بسعة 4&nbsp;MB، وكاميرا OV2640، ومقبس بطاقة micro-SD، وضوء فلاش أبيض. يُركَّب موصّلاها ذوا الأطراف الثمانية في لوحة التوسعة.</p>
+      <p>معظم أطراف ESP32 مستعملة داخل الوحدة للكاميرا وذاكرة PSRAM؛ ومقبس بطاقة SD (غير مستعمل هنا) يشترك في الباقي. لا يبقى حرًّا للوحة إلا هذه الأطراف من الموصّل، واللوحة تستعملها كلها:</p>
+      <table class="wikitable">
+        <tr><th>طرف الموصّل</th><th>اسمه في الوحدة</th><th>شبكة اللوحة</th><th>يذهب إلى</th></tr>
+        <tr><td>1</td><td>IO4</td><td>esp32_io_04</td><td>سلسلة TX1812 (DIN في D3)</td></tr>
+        <tr><td>2</td><td>IO2</td><td>esp32_io_02</td><td>IB في U2 (المحرّك A)</td></tr>
+        <tr><td>3</td><td>IO14</td><td>esp32_io_14</td><td>IB في U4 (المحرّك B)</td></tr>
+        <tr><td>4</td><td>IO15</td><td>esp32_io_15</td><td>IA في U4 (المحرّك B)</td></tr>
+        <tr><td>5</td><td>IO13</td><td>esp32_io_13</td><td>IA في U2 (المحرّك A)</td></tr>
+        <tr><td>6</td><td>IO12</td><td>esp32_io_12</td><td>الطنّان BZ1</td></tr>
+        <tr><td>7، 12</td><td>GND</td><td>GND</td><td></td></tr>
+        <tr><td>8</td><td>5V</td><td>&mdash;</td><td>غير موصول</td></tr>
+        <tr><td>9</td><td>3V3</td><td>3V3</td><td>يتغذّى من U8</td></tr>
+        <tr><td>10</td><td>IO16</td><td>&mdash;</td><td>حرّ: هو طرف اختيار شريحة PSRAM داخل الوحدة</td></tr>
+        <tr><td>11</td><td>IO0</td><td>esp32_xclk</td><td>R26 بقيمة 1&nbsp;k&Omega; &larr; المفاتيح؛ وهو أيضًا ساعة الكاميرا</td></tr>
+        <tr><td>13</td><td>VCC</td><td>&mdash;</td><td>غير موصول</td></tr>
+        <tr><td>14</td><td>U0R (GPIO3)</td><td>ftdi_tx</td><td>SDA لناقل I&sup2;C</td></tr>
+        <tr><td>15</td><td>U0T (GPIO1)</td><td>ftdi_rx</td><td>SCL لناقل I&sup2;C</td></tr>
+        <tr><td>16</td><td>GND</td><td>عبر JP1</td><td>انظر <a href="#jumpers">JP1</a></td></tr>
+      </table>
+      <p>بما أن كل الأطراف الحرة مأخوذة، كان لا بدّ من الاشتراك: ناقل I&sup2;C يستعمل أطراف المنفذ التسلسلي، والمفاتيح تستعمل طرف ساعة الكاميرا. الأقسام التالية تشرح الأمرين.</p>
+
+      <h2 id="strap">أطراف الإقلاع: لماذا تقلع اللوحة</h2>
+      <p>عند إعادة التشغيل يقرأ ESP32 بعض الأطراف مرة واحدة ليقرّر كيف يبدأ. مكوّن يسحب أحدها في الاتجاه الخطأ يمنع اللوحة من الإقلاع. أربعة منها على هذه اللوحة:</p>
+      <table class="wikitable">
+        <tr><th>الطرف</th><th>يُقرأ عند إعادة التشغيل على أنه</th><th>على هذه اللوحة</th><th>لماذا لا مشكلة</th></tr>
+        <tr><td>GPIO0</td><td>مرتفع = تشغيل عادي، منخفض = وضع التحميل</td><td>المفاتيح، مقاومة السحب R4</td><td>R4 تُبقيه مرتفعًا؛ والضغط على مفتاح أثناء إعادة التشغيل يعطي وضع التحميل عن قصد (وهذه وظيفة BOOT للزر SW1)</td></tr>
+        <tr><td>GPIO2</td><td>يجب أن يكون منخفضًا أو عائمًا لوضع التحميل</td><td>المدخل IB في L9110 U2</td><td>مدخل المشغّل لا يسحبه إلى الأعلى</td></tr>
+        <tr><td>GPIO12</td><td>جهد ذاكرة الفلاش: مرتفع = 1.8&nbsp;V (لن تقلع)</td><td>طنّان كهرضغطي إلى GND</td><td>الطنّان الكهرضغطي مكثّف: لا مسار للتيار يرفعه، ومقاومة السحب الداخلية في ESP32 تُبقيه منخفضًا</td></tr>
+        <tr><td>GPIO15</td><td>منخفض = رسائل إقلاع صامتة</td><td>المدخل IA في L9110 U4</td><td>تقلع اللوحة بأيّ المستويين</td></tr>
+      </table>
+      <p>لهذا يكتب البرنامج الثابت <code>ignore_strapping_warning: true</code> على GPIO2 وGPIO12 وGPIO15: ESPHome يحذّر من أيّ طرف إقلاع، وعلى هذه اللوحة فُحص كلٌّ منها.</p>
+
+      <h2 id="motors">المحرّكات: جسرا H من نوع L9110 (U2، U4، J1، J2)</h2>
+      <p>يدور محرّك التيار المستمر في اتجاه أو في الآخر حسب أيّ سلكيه هو الموجب. <strong>جسر H</strong> أربعة مفاتيح مرتّبة كالحرف H حول المحرّك: إغلاق زوج قُطري يمرّر التيار في اتجاه، والزوج الآخر في الاتجاه المعاكس. L9110 جسر H صغير جدًا في غلاف SO-8، يعطي 800&nbsp;mA باستمرار لكل قناة، ويعمل من 2.5 إلى 12&nbsp;V. هنا يشغّل كل L9110 محرّكًا واحدًا من <strong>VCC</strong> (البطارية)، ولا يرسل ESP32 إلا إشارتين منطقيتين لكل محرّك.</p>
+      <table class="wikitable">
+        <tr><th>IA</th><th>IB</th><th>المحرّك</th></tr>
+        <tr><td>PWM</td><td>منخفض</td><td>إلى الأمام، السرعة = نسبة التشغيل</td></tr>
+        <tr><td>منخفض</td><td>PWM</td><td>إلى الخلف</td></tr>
+        <tr><td>منخفض</td><td>منخفض</td><td>متوقف</td></tr>
+        <tr><td>مرتفع</td><td>مرتفع</td><td>متوقف: <em>الفرملة</em> في البرنامج الثابت</td></tr>
+      </table>
+      <table class="wikitable">
+        <tr><th>المشغّل</th><th>IA</th><th>IB</th><th>المخارج</th><th>الموصّل</th></tr>
+        <tr><td>U2</td><td>GPIO13</td><td>GPIO2</td><td>OA، OB</td><td>J1 (المحرّك A)</td></tr>
+        <tr><td>U4</td><td>GPIO15</td><td>GPIO14</td><td>OA، OB</td><td>J2 (المحرّك B)</td></tr>
+      </table>
+      <p>تقنية <strong>PWM</strong> (تعديل عرض النبضة) تشغّل المحرّك وتطفئه كليًا 5000 مرة في الثانية؛ نسبة وقت «التشغيل» تحدّد متوسط الجهد، أي السرعة. الطرفية LEDC في ESP32 تصنع PWM بالعتاد، قناة لكل طرف. يستعمل البرنامج الثابت وضع <em>slow decay</em>: في جزء «الإطفاء» من كل دورة يُفرمَل المحرّك (المدخلان بالمستوى نفسه) بدل تركه يدور حرًّا، فتصير السرعات المنخفضة أثبت. طرفا VCC (2، 3) وطرفا GND (5، 8) في كل L9110 موصولة كلها، لتقاسم التيار.</p>
+      <p>بما أن المحرّكين يعملان من البطارية مباشرة، فهما أسرع قليلًا مع خلية ممتلئة (4.2&nbsp;V) منهما مع خلية متعبة (3.5&nbsp;V). إذا دار محرّك في الاتجاه الخطأ، اقلب سلكيه في J1/J2، أو غيّر <code>invert_left</code> / <code>invert_right</code> في البرنامج الثابت.</p>
+
+      <h2 id="rgb">مصابيح RGB: سلسلة TX1812 (D1&ndash;D4)</h2>
+      <p>TX1812 مصباح RGB بحجم 5050 بداخله متحكّم صغير، متوافق مع WS2812 المعروف («NeoPixel»). لكل مصباح DIN (دخل البيانات) وDOUT (خرج البيانات) وVDD وGND. يرسل ESP32 سيلًا من البتّات على سلك واحد بتردد 800&nbsp;kHz: يحتفظ كل مصباح بأول 24 بتًّا (8 للأخضر و8 للأحمر و8 للأزرق: الترتيب <strong>GRB</strong>)، ويمرّر الباقي عبر DOUT. توقّف لأكثر من نحو 50&nbsp;&micro;s يقول لها كلها: اعرضي لونك الجديد.</p>
+      <ul>
+        <li><strong>ترتيب السلسلة:</strong> GPIO4 &larr; D3 &larr; D2 &larr; D1 &larr; D4 (خرج DOUT في D4 غير مستعمل). مصباح تالف يترك كل ما بعده مطفأً: هذا أول ما يُفحص حين تبقى نهاية السلسلة مظلمة.</li>
+        <li><strong>التغذية:</strong> VDD هو VCC (البطارية) لا 3V3: المصابيح أسطع، وتيارها لا يُثقل المنظّم. البيانات تأتي من ESP32 بجهد 3.3&nbsp;V؛ والمصباح يقرأ «1» فوق نحو 0.7 &times; VDD، أي 2.9&nbsp;V مع خلية ممتلئة: فجهد 3.3&nbsp;V يكفي.</li>
+        <li><strong>التوقيت:</strong> طول البتّ 1.25&nbsp;&micro;s، أسرع من أن يصنعه البرنامج. الطرفية RMT في ESP32 (المصنوعة لإشارات أجهزة التحكم بالأشعة تحت الحمراء) تولّدها بالعتاد.</li>
+        <li><strong>ضوء الفلاش:</strong> في وحدة ESP32-CAM يتحكّم GPIO4 أيضًا بضوء الفلاش الأبيض الكبير عبر ترانزستور. يومض حين تمرّ بيانات RGB، ويستعمله كشك الصور فلاشًا حقيقيًا.</li>
+      </ul>
+
+      <h2 id="i2c">ناقل I&sup2;C على أطراف المنفذ التسلسلي (R12، R13)</h2>
+      <p>يحتاج I&sup2;C إلى سلكين: <strong>SDA</strong> (البيانات) و<strong>SCL</strong> (الساعة). لكل شريحة عنوان؛ يبدأ ESP32 كل رسالة بالعنوان، ولا تجيب إلا تلك الشريحة. الخطّان من نوع <em>المصرف المفتوح</em>: الشرائح لا تستطيع إلا سحبهما إلى الأسفل، والمقاومات تعيدهما إلى الأعلى. هنا هما <strong>R12</strong> (SDA) و<strong>R13</strong> (SCL)، بقيمة 10&nbsp;k&Omega; إلى 3V3.</p>
+      <table class="wikitable">
+        <tr><th>الإشارة</th><th>طرف ESP32</th><th>العمل المعتاد لهذا الطرف</th></tr>
+        <tr><td>SDA</td><td>GPIO3</td><td>U0R، استقبال تسلسلي</td></tr>
+        <tr><td>SCL</td><td>GPIO1</td><td>U0T، إرسال تسلسلي</td></tr>
+      </table>
+      <table class="wikitable">
+        <tr><th>العنوان</th><th>الشريحة</th><th>يحدّده</th></tr>
+        <tr><td>0x38</td><td>PCF8574A U3 (المصابيح الصفراء)</td><td>A0 وA1 وA2 كلها إلى GND</td></tr>
+        <tr><td>0x39</td><td>PCF8574A U5 (المصابيح الخضراء)</td><td>A0 إلى 3V3، وA1 وA2 إلى GND</td></tr>
+        <tr><td>0x3C</td><td>الشاشة SSD1306</td><td>ثابت في الوحدة</td></tr>
+      </table>
+      <ul>
+        <li><strong>لماذا أطراف المنفذ التسلسلي؟</strong> كانت آخر طرفين حرّين. الثمن: بعد تشغيل البرنامج الثابت يصبح المنفذ التسلسلي ناقل I&sup2;C، فتمرّ السجلّات عبر Wi-Fi. التحميل الأول يمرّ مع ذلك عبر هذين الطرفين بمحوّل تسلسلي (اسما الشبكتين نفسهما <code>ftdi_tx</code> / <code>ftdi_rx</code>): شرائح I&sup2;C لا ترى إلا ضجيجًا فتتجاهله.</li>
+        <li><strong>لماذا 100&nbsp;kHz؟</strong> PCF8574A مصمّمة لتردد 100&nbsp;kHz، ومقاومات سحب 10&nbsp;k&Omega; مع ثلاث شرائح والمسارات تجعل حواف الصعود بطيئة. الصورة الكاملة للشاشة 1024 بايت، أي نحو 100&nbsp;ms بهذه السرعة.</li>
+      </ul>
+
+      <h2 id="pcf">شريط المصابيح: موسّعا PCF8574A (U3، U5، D5&ndash;D22)</h2>
+      <p>PCF8574A «موسّع منافذ» على I&sup2;C: ثمانية أطراف إضافية (P0&ndash;P7) تُضبط بكتابة بايت واحد على الناقل. اثنان منه يعطيان اللوحة 16 مصباحًا مقابل سلكَي الناقل فقط.</p>
+      <p>مخارجه <em>شبه ثنائية الاتجاه</em>: «0» يسحب الطرف بقوة إلى الأرضي (يمكنه امتصاص نحو 25&nbsp;mA)، لكن «1» لا يرفعه إلا بضعف (نحو 0.1&nbsp;mA). هذا أضعف من أن يضيء مصباحًا من الطرف. لذلك وُصلت المصابيح بالعكس: <strong>المصعد إلى 3V3، والمهبط عبر مقاومة 220&nbsp;&Omega; إلى الطرف</strong>. كتابة 0 تضيء المصباح، وكتابة 1 تطفئه. المصابيح <strong>فعّالة عند المستوى المنخفض</strong>، والبرنامج الثابت يضع <code>inverted: true</code> على كلّ منها.</p>
+      <p>التيار في كل مصباح: (3.3&nbsp;V &minus; نحو 2.0&nbsp;V للأصفر أو الأخضر) / 220&nbsp;&Omega; &asymp; <strong>6&nbsp;mA</strong>. ثمانية مضاءة معًا تعطي نحو 45&nbsp;mA في شريحة واحدة، ضمن حدودها بوضوح.</p>
+      <table class="wikitable">
+        <tr><th>الموسّع</th><th>P0</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>P7</th></tr>
+        <tr><td>U3 @0x38، أصفر</td><td>D5 / R1</td><td>D6 / R2</td><td>D7 / R3</td><td>D8 / R5</td><td>D9 / R6</td><td>D10 / R7</td><td>D11 / R8</td><td>D12 / R9</td></tr>
+        <tr><td>U5 @0x39، أخضر</td><td>D14 / R16</td><td>D16 / R19</td><td>D17 / R20</td><td>D18 / R21</td><td>D19 / R22</td><td>D20 / R23</td><td>D21 / R24</td><td>D22 / R25</td></tr>
+      </table>
+      <p>في البرنامج الثابت، البتّات 0&ndash;7 من الشريط هي P0&ndash;P7 الصفراء، والبتّات 8&ndash;15 هي P0&ndash;P7 الخضراء. أطراف INT (13) غير مستعملة: الموسّعان هنا مخارج فقط.</p>
+
+      <h2 id="oled">الشاشة OLED (BB1)</h2>
+      <p>وحدة OLED بقياس 0.96&Prime; ودقة 128&times;64 بمتحكّم SSD1306، على ناقل I&sup2;C عند العنوان 0x3C. أطرافها الأربعة بالترتيب على اللوحة: <strong>GND، VCC (3V3)، SCL، SDA</strong>. ترتيب الأطراف يختلف من بائع إلى آخر: افحص الكتابة على وحدتك قبل اللحام، فالوحدة المقلوبة تتلقى 3.3&nbsp;V على أرضيّها. يحتفظ البرنامج الثابت بنسخة من الصورة في الذاكرة، ويرسل البايتات الـ1024 كلها مع كل صورة جديدة.</p>
+
+      <h2 id="buzzer">الطنّان (BZ1)</h2>
+      <p>BZ1 طنّان <strong>كهرضغطي</strong> من نوع TDK PS1240، موصول بين GPIO12 وGND. الطنّان الكهرضغطي لا مذبذب فيه: لا يصدر إلا نقرة عند تغيّر الجهد. يصنع ESP32 الصوت بإرسال موجة مربّعة بتردد النغمة (قناة PWM من LEDC بنسبة 50&nbsp;%)؛ وتغيير التردد يعزف لحنًا. لا يستهلك تقريبًا أيّ تيار، فيشغّله الطرف مباشرة بلا ترانزستور. صوته أعلى ما يكون قرب 4&nbsp;kHz، والنغمات المنخفضة أخفت.</p>
+
+      <h2 id="switches">المفاتيح على طرف ساعة الكاميرا (SW1&ndash;SW3، R4، R26)</h2>
+      <p>المفاتيح الثلاثة على التوازي: <strong>SW1</strong> زرّ ضغط، و<strong>SW2</strong> و<strong>SW3</strong> مفتاحان صغيران بذراع، يُستعملان مصدّات. كلٌّ منها يصل الشبكة <code>esp32_io_00</code> بالأرضي عند الضغط. <strong>R4</strong> (10&nbsp;k&Omega;) تسحب هذه الشبكة إلى 3V3، و<strong>R26</strong> (1&nbsp;k&Omega;) تصلها بالطرف IO0 في الوحدة.</p>
+      <p>للطرف IO0 عملان آخران:</p>
+      <ul>
+        <li><strong>وضع الإقلاع.</strong> منخفض عند إعادة التشغيل = وضع التحميل، لتحميل البرنامج عبر الأطراف التسلسلية. الضغط على SW1 أثناء إعادة التشغيل هو طريقة التحميل الأول.</li>
+        <li><strong>ساعة الكاميرا (XCLK).</strong> تحتاج OV2640 إلى ساعة بتردد 20&nbsp;MHz من ESP32، وفي ESP32-CAM تخرج هذه الساعة على IO0. حين تعمل الكاميرا يكون الطرف مخرجًا يتبدّل 20 مليون مرة في الثانية.</li>
+      </ul>
+      <p>R26 تفصل بين هذه الأعمال: حين يُغلق مفتاح والساعة تعمل، يرى مخرج الساعة حِملًا قدره 1&nbsp;k&Omega; (3.3&nbsp;mA) بدل قصر إلى الأرضي. يقرأ البرنامج الثابت المفاتيح بأخذ 200 عيّنة متتالية من الطرف (انظر <a href="cam-plugin-v5-software-ar.html#gpio">صفحة البرنامج</a>). المفاتيح الثلاثة تشترك في طرف واحد، فلا يعرف البرنامج أيّها ضُغط.</p>
+
+      <h2 id="camera">أطراف الكاميرا (داخل الوحدة)</h2>
+      <p>هذه موصولة داخل ESP32-CAM؛ لوحة التوسعة لا تلمسها، لكن البرنامج الثابت يجب أن يسمّيها:</p>
+      <table class="wikitable">
+        <tr><th>إشارة الكاميرا</th><th>GPIO</th><th>العمل</th></tr>
+        <tr><td>D0&ndash;D7</td><td>5، 18، 19، 21، 36، 39، 34، 35</td><td>بيانات البكسلات بثماني بتّات</td></tr>
+        <tr><td>VSYNC</td><td>25</td><td>بداية صورة</td></tr>
+        <tr><td>HREF</td><td>23</td><td>سطر قيد الإرسال</td></tr>
+        <tr><td>PCLK</td><td>22</td><td>ساعة البكسلات من الكاميرا</td></tr>
+        <tr><td>XCLK</td><td>0</td><td>ساعة 20&nbsp;MHz إلى الكاميرا</td></tr>
+        <tr><td>SIOD / SIOC</td><td>26 / 27</td><td>SCCB، ناقل إعدادات الكاميرا الشبيه بـ I&sup2;C (‏OV2640 عند 0x30)</td></tr>
+        <tr><td>PWDN</td><td>32</td><td>إطفاء الكاميرا</td></tr>
+        <tr><td>&mdash;</td><td>16</td><td>اختيار شريحة PSRAM</td></tr>
+        <tr><td>&mdash;</td><td>33</td><td>ضوء أحمر صغير على ظهر الوحدة (غير مستعمل)</td></tr>
+      </table>
+
+      <h2 id="gpio">كل أطراف GPIO بنظرة واحدة</h2>
+      <table class="wikitable">
+        <tr><th>GPIO</th><th>الاتجاه</th><th>المكوّن</th><th>نوع الإشارة</th><th>ملاحظات</th></tr>
+        <tr><td>0</td><td>دخل + خرج</td><td>SW1&ndash;SW3 / ساعة الكاميرا XCLK</td><td>مفتاح إلى GND / ساعة 20&nbsp;MHz</td><td>طرف إقلاع؛ مقاومة سحب R4، وR26 على التوالي</td></tr>
+        <tr><td>1</td><td>مصرف مفتوح</td><td>SCL لناقل I&sup2;C</td><td>100&nbsp;kHz</td><td>U0T؛ مقاومة سحب R13</td></tr>
+        <tr><td>2</td><td>خرج</td><td>IB في U2، المحرّك A</td><td>PWM بتردد 5&nbsp;kHz</td><td>طرف إقلاع</td></tr>
+        <tr><td>3</td><td>مصرف مفتوح</td><td>SDA لناقل I&sup2;C</td><td>100&nbsp;kHz</td><td>U0R؛ مقاومة سحب R12</td></tr>
+        <tr><td>4</td><td>خرج</td><td>سلسلة TX1812</td><td>بيانات 800&nbsp;kHz (RMT)</td><td>وضوء فلاش الوحدة أيضًا</td></tr>
+        <tr><td>12</td><td>خرج</td><td>الطنّان</td><td>نغمة PWM</td><td>طرف إقلاع: يجب أن يكون منخفضًا عند الإقلاع</td></tr>
+        <tr><td>13</td><td>خرج</td><td>IA في U2، المحرّك A</td><td>PWM بتردد 5&nbsp;kHz</td><td></td></tr>
+        <tr><td>14</td><td>خرج</td><td>IB في U4، المحرّك B</td><td>PWM بتردد 5&nbsp;kHz</td><td></td></tr>
+        <tr><td>15</td><td>خرج</td><td>IA في U4، المحرّك B</td><td>PWM بتردد 5&nbsp;kHz</td><td>طرف إقلاع</td></tr>
+        <tr><td>16</td><td>&mdash;</td><td>&mdash;</td><td></td><td>لـ PSRAM، متروك حرًّا</td></tr>
+      </table>
+
+      <h2 id="parts">المكوّنات حسب الكتلة</h2>
+      <table class="wikitable">
+        <tr><th>الكتلة</th><th>المكوّنات</th></tr>
+        <tr><td>USB-C والشاحن</td><td>J3، R10، R11 (5.1&nbsp;k)، C4 (10&nbsp;&micro;F)، U7 TP4056، R17 (2.4&nbsp;k)، C6 (10&nbsp;&micro;F)، D13 أحمر + R14 (1&nbsp;k)، D15 أخضر + R18 (1&nbsp;k)</td></tr>
+        <tr><td>البطارية والمفتاح</td><td>J4 (JST PH)، J5 (مربط بلولب)، U6 SK12D07VG4</td></tr>
+        <tr><td>3.3&nbsp;V</td><td>U8 AP2112K-3.3، R15 (10&nbsp;k)، C5 (1&nbsp;&micro;F)، C7 (2.2&nbsp;&micro;F)، C9 (470&nbsp;&micro;F)، D23 + R27 (1&nbsp;k)، JP2</td></tr>
+        <tr><td>الخزّانات والفصل</td><td>C2 (470&nbsp;&micro;F على VCC)، C1، C3، C8 (100&nbsp;nF)</td></tr>
+        <tr><td>الوحدة</td><td>U1 ESP32-CAM، JP1</td></tr>
+        <tr><td>المحرّكات</td><td>U2، U4 L9110، J1، J2</td></tr>
+        <tr><td>RGB</td><td>D1&ndash;D4 TX1812</td></tr>
+        <tr><td>I&sup2;C</td><td>R12، R13 (10&nbsp;k)، الشاشة BB1</td></tr>
+        <tr><td>شريط المصابيح</td><td>U3، U5 PCF8574A؛ D5&ndash;D12 صفراء، D14 وD16&ndash;D22 خضراء؛ R1&ndash;R3، R5&ndash;R9، R16، R19&ndash;R25 (220&nbsp;&Omega;)</td></tr>
+        <tr><td>الطنّان</td><td>BZ1 PS1240</td></tr>
+        <tr><td>المفاتيح</td><td>SW1 (زرّ)، SW2، SW3 (مفتاحان صغيران)، R4 (10&nbsp;k)، R26 (1&nbsp;k)</td></tr>
+      </table>
+
+      <h2 id="limits">حدود وأمور يجب معرفتها</h2>
+      <ul>
+        <li><strong>لا سجلّات تسلسلية.</strong> أطراف المنفذ التسلسلي هي ناقل I&sup2;C. السجلّات تأتي عبر Wi-Fi (<code>./launch.sh logs</code> أو صفحة الويب).</li>
+        <li><strong>مدخل واحد لثلاثة مفاتيح.</strong> يعرف البرنامج الثابت «مفتاح مضغوط»، ولا يعرف أبدًا أيّها.</li>
+        <li><strong>لا قياس لجهد البطارية.</strong> لم يبقَ طرف في ESP32 لذلك؛ اختبار <em>Max power</em> يقيس مدة التشغيل بدلًا منه.</li>
+        <li><strong>ضجيج المحرّكات.</strong> المحرّكات تشترك في VCC مع مدخل المنظّم. خفّض السرعة، أو أضف مكثّفًا على طرفَي كل محرّك (100&nbsp;nF)، إذا أعادت اللوحة التشغيل أثناء السير.</li>
+        <li><strong>ضوء الفلاش</strong> يومض مع بيانات RGB، لأنه يشترك في GPIO4.</li>
+        <li><strong>اشحن والمفتاح على الإيقاف</strong> حتى لا يرى الشاحن إلا البطارية.</li>
+      </ul>
+
+      <hr>
+      <p class="hatnote">مقالات ذات صلة: <a href="cam-plugin-v5-software-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; كيف يعمل البرنامج</a> &middot; <a href="cam-plugin-v5-esphome-ar.html">لوحة توسعة ESP32-CAM v5 &mdash; برنامج ESPHome وعروض توضيحية</a> &middot; <a href="bench/cam-plugin-v5.html#ar">منصة التجميع</a></p>
+
+</article>
+  </div>
+</div>
+
+</body>
+</html>

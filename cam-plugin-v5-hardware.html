@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le mat&eacute;riel - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="Logo du Wiki"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">La base de connaissances personnelle et gratuite</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a href="cam-plugin-v5-hardware.html" class="lang-switch-btn active" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-hardware-en.html" class="lang-switch-btn" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-hardware-ar.html" class="lang-switch-btn" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5HardwareFr"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5HardwareFr)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="Rechercher" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="index.html">Page principale</a></li>
+      <li><a href="#">Modifications récentes</a></li>
+      <li><a href="#">Page au hasard</a></li>
+    </ul>
+    <h3>Catégories</h3>
+    <ul>
+      <li><a href="index.html">Réseau</a></li>
+      <li><a href="index.html">Linux</a></li>
+      <li><a href="index.html">Windows</a></li>
+      <li><a href="index.html">Électronique</a></li>
+      <li><a href="index.html">ESP32</a></li>
+      <li><a href="index.html">micro:bit</a></li>
+    </ul>
+    <h3>Outils</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">Voir la configuration</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">Voir launch.sh</a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">Article</span>
+      <span>Discussion</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le matériel</h1>
+
+      <div class="infobox">
+        <div class="infobox-title">Matériel, v5</div>
+        <table>
+          <tr><th>Cerveau</th><td>ESP32-CAM AI-Thinker (ESP32, OV2640, 4&nbsp;Mo de PSRAM), enfiché en U1</td></tr>
+          <tr><th>Alimentation</th><td>1 accu Li-ion, chargeur USB-C TP4056, interrupteur à glissière, régulateur 3,3&nbsp;V AP2112K</td></tr>
+          <tr><th>Moteurs</th><td>2 ponts en H L9110, sur la ligne de la batterie</td></tr>
+          <tr><th>Lumières</th><td>4 LED RGB TX1812, 16 LED sur 2 PCF8574A</td></tr>
+          <tr><th>Aussi</th><td>OLED SSD1306, buzzer piézo, 1 bouton + 2 micro-interrupteurs</td></tr>
+          <tr><th>Source</th><td>Netlist de <code>esp32_cam_plugin.kicad_sch</code>, lue net par net</td></tr>
+          <tr><th>Voir aussi</th><td><a href="cam-plugin-v5-software.html">Logiciel</a> &middot; <a href="cam-plugin-v5-esphome.html">Firmware &amp; démos</a></td></tr>
+        </table>
+      </div>
+
+      <p class="hatnote">Cette page explique le circuit de la <a href="cam-plugin-v5-esphome.html">carte d&rsquo;extension ESP32-CAM v5</a>, bloc par bloc : d&rsquo;où vient le courant, ce que fait chaque puce, pourquoi chaque résistance a sa valeur, et quelle broche de l&rsquo;ESP32 commande quoi. La <a href="cam-plugin-v5-software.html">page logiciel</a> explique comment le firmware s&rsquo;en sert. Schéma : <a href="cam-plugin-v5-schematic.svg">cam-plugin-v5-schematic.svg</a>.</p>
+
+      <div class="toc">
+        <div class="toc-title">Sommaire</div>
+        <ol>
+          <li><a href="#blocks">La carte en deux images</a></li>
+          <li><a href="#power">Alimentation : de l&rsquo;USB-C au 3,3 V</a>
+            <ol>
+              <li><a href="#usbc">Entrée USB-C</a></li>
+              <li><a href="#charger">Chargeur TP4056</a></li>
+              <li><a href="#battery">Batterie et interrupteur</a></li>
+              <li><a href="#ldo">Régulateur 3,3 V AP2112K</a></li>
+              <li><a href="#caps">Condensateurs</a></li>
+              <li><a href="#jumpers">Ponts de soudure JP1 et JP2</a></li>
+              <li><a href="#budget">Bilan de courant</a></li>
+            </ol>
+          </li>
+          <li><a href="#esp">Le module ESP32-CAM</a></li>
+          <li><a href="#strap">Broches de strapping : pourquoi la carte démarre</a></li>
+          <li><a href="#motors">Moteurs : deux ponts en H L9110</a></li>
+          <li><a href="#rgb">LED RGB : la chaîne TX1812</a></li>
+          <li><a href="#i2c">Le bus I&sup2;C sur les broches série</a></li>
+          <li><a href="#pcf">Barre de LED : deux extenseurs PCF8574A</a></li>
+          <li><a href="#oled">OLED</a></li>
+          <li><a href="#buzzer">Buzzer</a></li>
+          <li><a href="#switches">Interrupteurs sur la broche d&rsquo;horloge de la caméra</a></li>
+          <li><a href="#camera">Broches de la caméra (dans le module)</a></li>
+          <li><a href="#gpio">Toutes les GPIO d&rsquo;un coup d&rsquo;œil</a></li>
+          <li><a href="#parts">Composants par bloc</a></li>
+          <li><a href="#limits">Limites et choses à savoir</a></li>
+        </ol>
+      </div>
+
+      <h2 id="blocks">La carte en deux images</h2>
+      <p>La carte a deux moitiés qui se rejoignent à l&rsquo;ESP32-CAM. La <strong>moitié alimentation</strong> prend le 5&nbsp;V de l&rsquo;USB-C, charge un accu lithium et fabrique deux lignes : <strong>VCC</strong> (la batterie elle-même, 3,0&ndash;4,2&nbsp;V, pour les moteurs et les LED RGB) et <strong>3V3</strong> (régulée, pour l&rsquo;ESP32 et la logique). La <strong>moitié signaux</strong>, c&rsquo;est l&rsquo;ESP32 qui parle aux composants : PWM vers les drivers de moteurs, une ligne de données rapide vers les LED RGB, un bus I&sup2;C vers les extenseurs de LED et l&rsquo;OLED, une note vers le buzzer, et une entrée pour les trois interrupteurs.</p>
+      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 330" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="Arbre d’alimentation de la carte">
+  <defs>
+    <marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#b3261e"/></marker>
+  </defs>
+  <style>
+    .b{fill:#fff;stroke:#555;stroke-width:1.2;rx:6}
+    .t{font-weight:700;fill:#202122}
+    .s{fill:#54595d;font-size:11px}
+    .p{stroke:#b3261e;stroke-width:2.2;fill:none;marker-end:url(#pa)}
+    .rail{font-weight:700;fill:#b3261e;font-size:12px}
+  </style>
+  <!-- row 1 -->
+  <rect class="b" x="10" y="20" width="120" height="58"/><text class="t" x="70" y="42" text-anchor="middle">USB-C · J3</text><text class="s" x="70" y="60" text-anchor="middle">5 V, CC 5.1 k (R10/R11)</text>
+  <rect class="b" x="170" y="20" width="140" height="58"/><text class="t" x="240" y="42" text-anchor="middle">TP4056 · U7</text><text class="s" x="240" y="60" text-anchor="middle">chargeur, 500 mA (R17)</text>
+  <rect class="b" x="350" y="20" width="130" height="58"/><text class="t" x="415" y="42" text-anchor="middle">Li-ion 3.0–4.2 V</text><text class="s" x="415" y="60" text-anchor="middle">J4 (JST) ou J5 (vis)</text>
+  <rect class="b" x="520" y="20" width="120" height="58"/><text class="t" x="580" y="42" text-anchor="middle">Interrupteur · U6</text><text class="s" x="580" y="60" text-anchor="middle">SK12D07 à glissière</text>
+  <path class="p" d="M130 49H168"/><text class="rail" x="134" y="96">+5V</text>
+  <path class="p" d="M310 49H348"/><text class="rail" x="316" y="96">VDDA</text>
+  <path class="p" d="M480 49H518"/>
+  <path class="p" d="M640 49H690V120"/><text class="rail" x="650" y="40">VCC</text>
+  <!-- charge LEDs -->
+  <text class="s" x="170" y="110">CHRG → D13 rouge · STDBY → D15 verte</text>
+  <!-- VCC rail -->
+  <path d="M60 140H740" stroke="#b3261e" stroke-width="3"/><text class="rail" x="10" y="135">VCC (batterie après l’interrupteur) · C2 470 µF · C5 1 µF</text>
+  <path class="p" d="M110 140V178"/><path class="p" d="M300 140V178"/><path class="p" d="M560 140V178"/>
+  <rect class="b" x="30" y="180" width="160" height="58"/><text class="t" x="110" y="202" text-anchor="middle">2 × L9110 · U2, U4</text><text class="s" x="110" y="220" text-anchor="middle">→ moteurs J1, J2</text>
+  <rect class="b" x="220" y="180" width="160" height="58"/><text class="t" x="300" y="202" text-anchor="middle">4 × TX1812 RGB</text><text class="s" x="300" y="220" text-anchor="middle">D3 → D2 → D1 → D4</text>
+  <rect class="b" x="480" y="180" width="160" height="58"/><text class="t" x="560" y="202" text-anchor="middle">AP2112K-3.3 · U8</text><text class="s" x="560" y="220" text-anchor="middle">LDO 600 mA, EN par R15</text>
+  <!-- 3V3 rail -->
+  <path class="p" d="M560 238V266"/>
+  <path d="M40 268H760" stroke="#1565c0" stroke-width="3"/><text class="rail" x="600" y="262" style="fill:#1565c0">3V3 · C9 470 µF · C7 2.2 µF</text>
+  <text class="s" x="40" y="290">ESP32-CAM U1 (broche 3V3) · PCF8574A U3, U5 · OLED · 16 LED · pull-ups R4, R12, R13 · témoin D23 (R27)</text>
+  <text class="s" x="40" y="310" style="fill:#b3261e">JP2 (ouvert !) relierait VCC au 3V3 · les broches 5 V et VCC du module ne sont pas utilisées</text>
+</svg>
+        <div style="font-size:0.85rem;color:#54595d;margin-top:6px">Arbre d&rsquo;alimentation. Rouge : lignes au niveau de la batterie. Bleu : la ligne 3,3&nbsp;V régulée.</div></div>
+      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 360" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="Signaux entre l’ESP32-CAM et les composants">
+  <defs>
+    <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
+  </defs>
+  <style>
+    .b{fill:#fff;stroke:#555;stroke-width:1.2}
+    .m{fill:#eaf2fb;stroke:#1565c0;stroke-width:1.6}
+    .t{font-weight:700;fill:#202122}
+    .s{fill:#54595d;font-size:11px}
+    .w{stroke:#1565c0;stroke-width:2;fill:none;marker-end:url(#sa)}
+    .g{fill:#1565c0;font-size:11px;font-weight:700}
+  </style>
+  <rect class="m" x="310" y="20" width="170" height="320" rx="8"/>
+  <text class="t" x="395" y="44" text-anchor="middle">ESP32-CAM · U1</text>
+  <text class="s" x="395" y="62" text-anchor="middle">ESP32 + OV2640</text>
+  <text class="s" x="395" y="77" text-anchor="middle">+ 4 MB PSRAM</text>
+  <text class="s" x="395" y="190" text-anchor="middle">caméra, dans le module :</text>
+  <text class="s" x="395" y="205" text-anchor="middle">GPIO5,18,19,21,36,39,34,35</text>
+  <text class="s" x="395" y="220" text-anchor="middle">25, 23, 22, 32 · SCCB 26/27</text>
+  <text class="s" x="395" y="235" text-anchor="middle">XCLK sur GPIO0</text>
+  <!-- left side -->
+  <rect class="b" x="10" y="40" width="180" height="56" rx="6"/><text class="t" x="100" y="62" text-anchor="middle">L9110 U2 → J1 (moteur A)</text><text class="s" x="100" y="80" text-anchor="middle">IA, IB: PWM 5 kHz</text>
+  <path class="w" d="M310 68H192"/><text class="g" x="304" y="61" text-anchor="end">GPIO13 · GPIO2</text>
+  <rect class="b" x="10" y="110" width="180" height="56" rx="6"/><text class="t" x="100" y="132" text-anchor="middle">L9110 U4 → J2 (moteur B)</text><text class="s" x="100" y="150" text-anchor="middle">IA, IB: PWM 5 kHz</text>
+  <path class="w" d="M310 138H192"/><text class="g" x="304" y="131" text-anchor="end">GPIO15 · GPIO14</text>
+  <rect class="b" x="10" y="180" width="180" height="56" rx="6"/><text class="t" x="100" y="202" text-anchor="middle">chaîne TX1812 (4 RGB)</text><text class="s" x="100" y="220" text-anchor="middle">données 800 kHz, GRB</text>
+  <path class="w" d="M310 208H192"/><text class="g" x="304" y="201" text-anchor="end">GPIO4</text>
+  <rect class="b" x="10" y="250" width="180" height="56" rx="6"/><text class="t" x="100" y="272" text-anchor="middle">Buzzer BZ1 (piézo)</text><text class="s" x="100" y="290" text-anchor="middle">note PWM, mélodies RTTTL</text>
+  <path class="w" d="M310 278H192"/><text class="g" x="304" y="271" text-anchor="end">GPIO12</text>
+  <!-- right side: i2c bus -->
+  <text class="g" x="488" y="58">I²C SDA = GPIO3 (U0R)</text>
+  <text class="g" x="488" y="74">I²C SCL = GPIO1 (U0T)</text>
+  <path d="M480 92H560V290" stroke="#1565c0" stroke-width="2.5" fill="none"/>
+  <text class="s" x="568" y="112">pull-ups R12, R13 10 k · 100 kHz</text>
+  <path class="w" d="M560 148H598"/><rect class="b" x="600" y="126" width="170" height="46" rx="6"/><text class="t" x="685" y="146" text-anchor="middle">PCF8574A U3 · 0x38</text><text class="s" x="685" y="163" text-anchor="middle">8 LED jaunes D5–D12</text>
+  <path class="w" d="M560 204H598"/><rect class="b" x="600" y="182" width="170" height="46" rx="6"/><text class="t" x="685" y="202" text-anchor="middle">PCF8574A U5 · 0x39</text><text class="s" x="685" y="219" text-anchor="middle">8 vertes D14, D16–D22</text>
+  <path class="w" d="M560 260H598"/><rect class="b" x="600" y="238" width="170" height="46" rx="6"/><text class="t" x="685" y="258" text-anchor="middle">OLED SSD1306 · 0x3C</text><text class="s" x="685" y="275" text-anchor="middle">128 × 64, 0.96″</text>
+  <!-- switches -->
+  <rect class="b" x="600" y="300" width="170" height="48" rx="6"/><text class="t" x="685" y="320" text-anchor="middle">SW1 + SW2 + SW3</text><text class="s" x="685" y="337" text-anchor="middle">vers GND · pull-up R4 10 k</text>
+  <path class="w" d="M598 324H482"/><text class="g" x="490" y="317">GPIO0 par R26 1 k</text>
+</svg>
+        <div style="font-size:0.85rem;color:#54595d;margin-top:6px">Signaux : quelle broche de l&rsquo;ESP32 va vers quel composant.</div></div>
+
+      <h2 id="power">Alimentation : de l&rsquo;USB-C au 3,3 V</h2>
+
+      <h3 id="usbc">Entrée USB-C (J3, R10, R11, C4)</h3>
+      <p>J3 est une prise USB-C d&rsquo;alimentation seule : seuls VBUS, GND et les deux broches CC sont câblés. Un chargeur USB-C garde son 5&nbsp;V <em>coupé</em> tant qu&rsquo;il ne voit pas d&rsquo;appareil au bout du câble. L&rsquo;appareil se signale par une résistance de 5,1&nbsp;k&Omega; de chaque broche CC vers la masse : ce sont <strong>R10</strong> (CC2) et <strong>R11</strong> (CC1). Sans elles, un câble USB-C vers USB-C donne 0&nbsp;V ; seul un vieux câble USB-A vers USB-C marcherait. Deux résistances, une par broche CC, pour que la prise marche dans les deux sens. <strong>C4</strong> (10&nbsp;&micro;F) lisse la ligne 5&nbsp;V, appelée <code>+5V</code>.</p>
+      <p>La ligne 5&nbsp;V n&rsquo;alimente que le chargeur et ses deux LED. Rien d&rsquo;autre sur la carte ne tourne directement sur l&rsquo;USB : le robot tourne toujours sur la batterie.</p>
+
+      <h3 id="charger">Chargeur TP4056 (U7, R17, D13, D15, R14, R18)</h3>
+      <p>Le TP4056 charge un accu lithium de la façon standard : d&rsquo;abord à courant constant, puis à tension constante de 4,2&nbsp;V, et il s&rsquo;arrête quand le courant tombe à environ un dixième.</p>
+      <table class="wikitable">
+        <tr><th>Broche</th><th>Reliée à</th><th>Pourquoi</th></tr>
+        <tr><td>VCC (4)</td><td>+5V</td><td>entrée du chargeur</td></tr>
+        <tr><td>CE (8)</td><td>+5V</td><td>activation de la puce : toujours active quand l&rsquo;USB est branché</td></tr>
+        <tr><td>BAT (5)</td><td>ligne batterie VDDA, C6 10&nbsp;&micro;F</td><td>sortie de charge</td></tr>
+        <tr><td>PROG (2)</td><td>R17 2,4&nbsp;k&Omega; vers GND</td><td>fixe le courant de charge : I = 1200 / R(k&Omega;) = 1200 / 2,4 = <strong>500&nbsp;mA</strong></td></tr>
+        <tr><td>TEMP (1)</td><td>GND</td><td>surveillance de température de l&rsquo;accu désactivée (pas de thermistance)</td></tr>
+        <tr><td>CHRG (7)</td><td>LED rouge D13, R14 1&nbsp;k&Omega; depuis +5V</td><td>tirée à la masse pendant la charge : <strong>rouge = en charge</strong></td></tr>
+        <tr><td>STDBY (6)</td><td>LED verte D15, R18 1&nbsp;k&Omega; depuis +5V</td><td>tirée à la masse quand c&rsquo;est plein : <strong>vert = plein</strong></td></tr>
+        <tr><td>GND (3), pastille (9)</td><td>GND</td><td>la pastille évacue aussi la chaleur</td></tr>
+      </table>
+      <p>Les LED de charge sont alimentées par l&rsquo;USB, pas par la batterie : (5&nbsp;V &minus; ~2&nbsp;V) / 1&nbsp;k&Omega; &asymp; 3&nbsp;mA chacune. Débranchées, elles sont éteintes toutes les deux. 500&nbsp;mA convient aux accus d&rsquo;environ 500&nbsp;mAh et plus ; un accu de 1000&nbsp;mAh se remplit en un peu plus de deux heures.</p>
+
+      <h3 id="battery">Batterie et interrupteur (J4, J5, U6)</h3>
+      <p>L&rsquo;accu se branche sur <strong>J4</strong> (JST PH 2&nbsp;mm, la prise LiPo habituelle) ou <strong>J5</strong> (bornier à vis, pour un support de 18650). Les deux sont sur la même ligne, <code>VDDA</code> : n&rsquo;en utiliser qu&rsquo;un.</p>
+      <p><strong>U6</strong> est l&rsquo;interrupteur à glissière. Sa broche commune est <code>VCC</code>, l&rsquo;autre est la batterie : <em>marche</em> relie la batterie à tout le reste ; <em>arrêt</em> ne laisse que le chargeur relié à l&rsquo;accu. La carte charge donc interrupteur sur arrêt, et c&rsquo;est la meilleure façon de charger : interrupteur sur marche, le robot consomme au même point que celui que le chargeur alimente, et le chargeur risque de ne jamais voir le courant baisser assez pour dire « plein ».</p>
+      <p>Il n&rsquo;y a pas de circuit de protection de batterie sur la carte (décharge profonde, court-circuit) : utiliser des accus avec une protection intégrée, ce qu&rsquo;ont la plupart des packs LiPo à prise JST et les 18650 « protégés ».</p>
+
+      <h3 id="ldo">Régulateur 3,3 V AP2112K (U8, R15, C5, C7)</h3>
+      <p>L&rsquo;AP2112K-3.3 est un régulateur linéaire à faible chute (LDO) : il transforme les 3,0&ndash;4,2&nbsp;V de la batterie en un 3,3&nbsp;V stable, jusqu&rsquo;à 600&nbsp;mA. « Faible chute » veut dire qu&rsquo;il n&rsquo;a besoin que d&rsquo;environ 0,25&nbsp;V de plus à l&rsquo;entrée qu&rsquo;à la sortie à plein courant : il garde un 3,3&nbsp;V propre jusqu&rsquo;à ce que l&rsquo;accu descende vers 3,5&nbsp;V. En dessous, le 3V3 suit simplement la batterie, et l&rsquo;ESP32 continue jusqu&rsquo;à environ 3,0&nbsp;V avant que son détecteur de sous-tension (brown-out) ne le redémarre.</p>
+      <ul>
+        <li><strong>EN</strong> (broche 3) est tirée vers VCC par <strong>R15</strong> (10&nbsp;k&Omega;) : le régulateur s&rsquo;allume dès que l&rsquo;interrupteur est sur marche.</li>
+        <li><strong>C5</strong> (1&nbsp;&micro;F) en entrée et <strong>C7</strong> (2,2&nbsp;&micro;F) en sortie sont les condensateurs dont le régulateur a besoin pour rester stable.</li>
+        <li><strong>D23</strong> (rouge, R27 1&nbsp;k&Omega; depuis le 3V3) est le témoin d&rsquo;alimentation : allumée = le 3,3&nbsp;V est là.</li>
+      </ul>
+      <p>Pourquoi pas un élévateur 5&nbsp;V et le régulateur du module ? Les broches <em>5V</em> et <em>VCC</em> de l&rsquo;ESP32-CAM ne sont pas reliées ; la carte alimente directement la broche <strong>3V3</strong> du module. Un seul régulateur, pas de convertisseur élévateur : moins de composants, moins de bruit, et un seul accu suffit.</p>
+
+      <h3 id="caps">Condensateurs</h3>
+      <table class="wikitable">
+        <tr><th>Composant</th><th>Valeur</th><th>Ligne</th><th>Rôle</th></tr>
+        <tr><td>C2</td><td>470&nbsp;&micro;F 10&nbsp;V (polarisé)</td><td>VCC</td><td>réserve pour le courant de démarrage des moteurs et les LED RGB, pour que VCC chute moins</td></tr>
+        <tr><td>C9</td><td>470&nbsp;&micro;F 10&nbsp;V (polarisé)</td><td>3V3</td><td>réserve pour les pointes du Wi-Fi de l&rsquo;ESP32 (jusqu&rsquo;à ~400&nbsp;mA pendant quelques ms)</td></tr>
+        <tr><td>C5</td><td>1&nbsp;&micro;F</td><td>VCC</td><td>entrée du régulateur</td></tr>
+        <tr><td>C7</td><td>2,2&nbsp;&micro;F</td><td>3V3</td><td>sortie du régulateur</td></tr>
+        <tr><td>C1, C3, C8</td><td>100&nbsp;nF</td><td>3V3</td><td>découplage : ils fournissent les pics de courant rapides des puces pour que la ligne 3V3 reste propre</td></tr>
+        <tr><td>C4</td><td>10&nbsp;&micro;F</td><td>+5V</td><td>entrée USB</td></tr>
+        <tr><td>C6</td><td>10&nbsp;&micro;F</td><td>VDDA</td><td>sortie du chargeur (le TP4056 la demande)</td></tr>
+      </table>
+      <p>C2 et C9 sont polarisés : la bande (&minus;) va à la masse. Soudés à l&rsquo;envers, ils chauffent et peuvent éclater.</p>
+
+      <h3 id="jumpers">Ponts de soudure JP1 et JP2</h3>
+      <ul>
+        <li><strong>JP1</strong> (ouvert) relie la troisième broche GND de l&rsquo;ESP32-CAM (broche 16 du connecteur, à côté de U0T) à la masse. Le module est déjà à la masse par ses deux autres broches GND : ouvert ou fermé, les deux marchent. Il est là pour les copies du module dont cette broche n&rsquo;est pas une vraie masse.</li>
+        <li><strong>JP2</strong> (ouvert) relie <strong>VCC directement au 3V3</strong>, en contournant le régulateur. <strong>Laisse-le ouvert.</strong> Fermé, jusqu&rsquo;à 4,2&nbsp;V de la batterie arrivent sur les composants 3,3&nbsp;V (ESP32, OLED, extenseurs), au-dessus de leur maximum de 3,6&nbsp;V. Il n&rsquo;a de sens qu&rsquo;avec une alimentation qui fait déjà 3,3&nbsp;V, sans batterie.</li>
+      </ul>
+
+      <h3 id="budget">Bilan de courant</h3>
+      <p>Des ordres de grandeur, pour voir où part la batterie. Le test d&rsquo;autonomie <em>Max power</em> de la <a href="cam-plugin-v5-esphome.html#battery">page firmware</a> les allume tous en même temps.</p>
+      <table class="wikitable">
+        <tr><th>Charge</th><th>Ligne</th><th>Typique</th><th>Pointe</th></tr>
+        <tr><td>ESP32 avec le Wi-Fi</td><td>3V3</td><td>100&ndash;150&nbsp;mA</td><td>~400&nbsp;mA pendant quelques ms en émission</td></tr>
+        <tr><td>Caméra OV2640 en marche</td><td>3V3</td><td>~100&nbsp;mA</td><td></td></tr>
+        <tr><td>16 LED de la barre, toutes allumées</td><td>3V3</td><td>~90&nbsp;mA (environ 5,5&nbsp;mA chacune)</td><td></td></tr>
+        <tr><td>OLED</td><td>3V3</td><td>10&ndash;20&nbsp;mA (tout blanc : plus)</td><td></td></tr>
+        <tr><td>4 LED RGB</td><td>VCC</td><td>quelques mA à la luminosité d&rsquo;état</td><td>~200&nbsp;mA tout blanc à fond</td></tr>
+        <tr><td>2 motoréducteurs</td><td>VCC</td><td>100&ndash;300&nbsp;mA chacun en marche</td><td>jusqu&rsquo;à ~1&nbsp;A chacun au démarrage ou bloqué</td></tr>
+      </table>
+      <p>Les charges du 3V3 ensemble approchent les 600&nbsp;mA du régulateur. Le vrai danger, ce sont les moteurs : leur courant de démarrage fait chuter VCC, l&rsquo;entrée du régulateur suit, et si le 3V3 descend trop l&rsquo;ESP32 redémarre (un <em>brown-out</em>). C2 et C9 absorbent les creux courts ; le firmware fait aussi monter les moteurs en vitesse progressivement au lieu de les lancer à fond d&rsquo;un coup.</p>
+
+      <h2 id="esp">Le module ESP32-CAM (U1)</h2>
+      <p>L&rsquo;ESP32-CAM AI-Thinker est une petite carte à lui seul : un ESP32 (deux cœurs à 240&nbsp;MHz, Wi-Fi, Bluetooth), 4&nbsp;Mo de flash, 4&nbsp;Mo de PSRAM, une caméra OV2640, un lecteur micro-SD et une LED flash blanche. Ses deux connecteurs de 8 broches s&rsquo;enfichent dans la carte d&rsquo;extension.</p>
+      <p>La plupart des broches de l&rsquo;ESP32 sont prises dans le module par la caméra et la PSRAM ; le lecteur SD (non utilisé ici) partage le reste. Seules ces broches du connecteur sont libres pour la carte, et la carte les utilise toutes :</p>
+      <table class="wikitable">
+        <tr><th>Broche</th><th>Nom sur le module</th><th>Net de la carte</th><th>Va vers</th></tr>
+        <tr><td>1</td><td>IO4</td><td>esp32_io_04</td><td>chaîne TX1812 (DIN de D3)</td></tr>
+        <tr><td>2</td><td>IO2</td><td>esp32_io_02</td><td>U2 IB (moteur A)</td></tr>
+        <tr><td>3</td><td>IO14</td><td>esp32_io_14</td><td>U4 IB (moteur B)</td></tr>
+        <tr><td>4</td><td>IO15</td><td>esp32_io_15</td><td>U4 IA (moteur B)</td></tr>
+        <tr><td>5</td><td>IO13</td><td>esp32_io_13</td><td>U2 IA (moteur A)</td></tr>
+        <tr><td>6</td><td>IO12</td><td>esp32_io_12</td><td>buzzer BZ1</td></tr>
+        <tr><td>7, 12</td><td>GND</td><td>GND</td><td></td></tr>
+        <tr><td>8</td><td>5V</td><td>&mdash;</td><td>non reliée</td></tr>
+        <tr><td>9</td><td>3V3</td><td>3V3</td><td>alimentée par U8</td></tr>
+        <tr><td>10</td><td>IO16</td><td>&mdash;</td><td>libre : c&rsquo;est le chip select de la PSRAM dans le module</td></tr>
+        <tr><td>11</td><td>IO0</td><td>esp32_xclk</td><td>R26 1&nbsp;k&Omega; &rarr; interrupteurs ; aussi l&rsquo;horloge de la caméra</td></tr>
+        <tr><td>13</td><td>VCC</td><td>&mdash;</td><td>non reliée</td></tr>
+        <tr><td>14</td><td>U0R (GPIO3)</td><td>ftdi_tx</td><td>SDA de l&rsquo;I&sup2;C</td></tr>
+        <tr><td>15</td><td>U0T (GPIO1)</td><td>ftdi_rx</td><td>SCL de l&rsquo;I&sup2;C</td></tr>
+        <tr><td>16</td><td>GND</td><td>via JP1</td><td>voir <a href="#jumpers">JP1</a></td></tr>
+      </table>
+      <p>Toutes les broches libres étant prises, il a fallu partager : le bus I&sup2;C utilise les broches du port série, et les interrupteurs la broche d&rsquo;horloge de la caméra. Les sections suivantes expliquent les deux.</p>
+
+      <h2 id="strap">Broches de strapping : pourquoi la carte démarre</h2>
+      <p>Au reset, l&rsquo;ESP32 lit une fois quelques broches pour décider comment démarrer. Un composant qui tire l&rsquo;une d&rsquo;elles du mauvais côté empêche la carte de démarrer. Quatre d&rsquo;entre elles sont sur cette carte :</p>
+      <table class="wikitable">
+        <tr><th>Broche</th><th>Lue au reset comme</th><th>Sur cette carte</th><th>Pourquoi ça marche</th></tr>
+        <tr><td>GPIO0</td><td>haut = démarrage normal, bas = mode téléchargement</td><td>interrupteurs, pull-up R4</td><td>R4 la tient haute ; tenir un interrupteur pendant le reset donne le mode téléchargement exprès (c&rsquo;est le rôle BOOT de SW1)</td></tr>
+        <tr><td>GPIO2</td><td>doit être basse ou flottante pour le mode téléchargement</td><td>entrée IB du L9110 U2</td><td>l&rsquo;entrée du driver ne la tire pas vers le haut</td></tr>
+        <tr><td>GPIO12</td><td>tension de la flash : haut = 1,8&nbsp;V (ne démarrerait pas)</td><td>buzzer piézo vers GND</td><td>un piézo est un condensateur : aucun chemin de courant pour la tirer en haut, et le pull-down interne de l&rsquo;ESP32 la garde basse</td></tr>
+        <tr><td>GPIO15</td><td>bas = messages de démarrage muets</td><td>entrée IA du L9110 U4</td><td>les deux niveaux démarrent</td></tr>
+      </table>
+      <p>C&rsquo;est pourquoi le firmware écrit <code>ignore_strapping_warning: true</code> sur GPIO2, GPIO12 et GPIO15 : ESPHome avertit pour toute broche de strapping, et sur cette carte chacune a été vérifiée.</p>
+
+      <h2 id="motors">Moteurs : deux ponts en H L9110 (U2, U4, J1, J2)</h2>
+      <p>Un moteur à courant continu tourne dans un sens ou dans l&rsquo;autre selon le fil qui est au plus. Un <strong>pont en H</strong>, ce sont quatre interrupteurs disposés comme la lettre H autour du moteur : fermer une paire en diagonale envoie le courant dans un sens, l&rsquo;autre paire dans l&rsquo;autre sens. Le L9110 est un minuscule pont en H en boîtier SO-8, 800&nbsp;mA en continu par voie, alimenté de 2,5 à 12&nbsp;V. Ici chaque L9110 commande un moteur, depuis <strong>VCC</strong> (la batterie), et l&rsquo;ESP32 n&rsquo;envoie que deux signaux logiques par moteur.</p>
+      <table class="wikitable">
+        <tr><th>IA</th><th>IB</th><th>Moteur</th></tr>
+        <tr><td>PWM</td><td>bas</td><td>avant, vitesse = rapport cyclique</td></tr>
+        <tr><td>bas</td><td>PWM</td><td>arrière</td></tr>
+        <tr><td>bas</td><td>bas</td><td>arrêt</td></tr>
+        <tr><td>haut</td><td>haut</td><td>arrêté : le <em>frein</em> du firmware</td></tr>
+      </table>
+      <table class="wikitable">
+        <tr><th>Driver</th><th>IA</th><th>IB</th><th>Sorties</th><th>Connecteur</th></tr>
+        <tr><td>U2</td><td>GPIO13</td><td>GPIO2</td><td>OA, OB</td><td>J1 (moteur A)</td></tr>
+        <tr><td>U4</td><td>GPIO15</td><td>GPIO14</td><td>OA, OB</td><td>J2 (moteur B)</td></tr>
+      </table>
+      <p>La <strong>PWM</strong> (modulation de largeur d&rsquo;impulsion) allume et coupe complètement le moteur 5000 fois par seconde ; la part de temps « allumé » fixe la tension moyenne, donc la vitesse. Le périphérique LEDC de l&rsquo;ESP32 fabrique la PWM en matériel, un canal par broche. Le firmware utilise le mode <em>slow decay</em> : pendant la partie « coupée » de chaque période, le moteur est freiné (les deux entrées au même niveau) au lieu d&rsquo;être laissé en roue libre, ce qui rend les petites vitesses plus régulières. Les deux broches VCC (2, 3) et les deux GND (5, 8) de chaque L9110 sont câblées, pour partager le courant.</p>
+      <p>Comme les moteurs tournent directement sur la batterie, ils vont un peu plus vite avec un accu plein (4,2&nbsp;V) qu&rsquo;avec un accu fatigué (3,5&nbsp;V). Si un moteur tourne à l&rsquo;envers, inverser ses deux fils dans J1/J2, ou changer <code>invert_left</code> / <code>invert_right</code> dans le firmware.</p>
+
+      <h2 id="rgb">LED RGB : la chaîne TX1812 (D1&ndash;D4)</h2>
+      <p>La TX1812 est une LED RGB 5050 avec un petit contrôleur intégré, compatible avec la célèbre WS2812 (« NeoPixel »). Chaque LED a DIN (entrée de données), DOUT (sortie de données), VDD et GND. L&rsquo;ESP32 envoie un flot de bits sur un seul fil à 800&nbsp;kHz : chaque LED garde les 24 premiers bits (8 vert, 8 rouge, 8 bleu : ordre <strong>GRB</strong>) et passe le reste par DOUT. Une pause de plus de 50&nbsp;&micro;s environ leur dit à toutes d&rsquo;afficher leur nouvelle couleur.</p>
+      <ul>
+        <li><strong>Ordre de la chaîne :</strong> GPIO4 &rarr; D3 &rarr; D2 &rarr; D1 &rarr; D4 (le DOUT de D4 n&rsquo;est pas utilisé). Une LED morte laisse éteintes toutes celles d&rsquo;après : c&rsquo;est la première chose à vérifier quand la fin de la chaîne reste noire.</li>
+        <li><strong>Alimentation :</strong> VDD est VCC (la batterie), pas le 3V3 : les LED sont plus lumineuses et leur courant ne charge pas le régulateur. Les données viennent de l&rsquo;ESP32 en 3,3&nbsp;V ; la LED lit un « 1 » au-dessus d&rsquo;environ 0,7 &times; VDD, soit 2,9&nbsp;V avec un accu plein : 3,3&nbsp;V suffit.</li>
+        <li><strong>Timing :</strong> les bits durent 1,25&nbsp;&micro;s, trop vite pour du logiciel. Le périphérique RMT de l&rsquo;ESP32 (fait pour les signaux de télécommande infrarouge) les génère en matériel.</li>
+        <li><strong>LED flash :</strong> sur le module ESP32-CAM, GPIO4 commande aussi la grosse LED flash blanche via un transistor. Elle clignote quand les données RGB passent, et le photomaton s&rsquo;en sert comme vrai flash.</li>
+      </ul>
+
+      <h2 id="i2c">Le bus I&sup2;C sur les broches série (R12, R13)</h2>
+      <p>L&rsquo;I&sup2;C a besoin de deux fils : <strong>SDA</strong> (données) et <strong>SCL</strong> (horloge). Chaque puce a une adresse ; l&rsquo;ESP32 commence chaque message par l&rsquo;adresse, et seule cette puce répond. Les lignes sont à <em>drain ouvert</em> : les puces ne peuvent que les tirer vers le bas ; des résistances les ramènent en haut. Ici ce sont <strong>R12</strong> (SDA) et <strong>R13</strong> (SCL), 10&nbsp;k&Omega; vers le 3V3.</p>
+      <table class="wikitable">
+        <tr><th>Signal</th><th>Broche ESP32</th><th>Rôle habituel de cette broche</th></tr>
+        <tr><td>SDA</td><td>GPIO3</td><td>U0R, réception série</td></tr>
+        <tr><td>SCL</td><td>GPIO1</td><td>U0T, émission série</td></tr>
+      </table>
+      <table class="wikitable">
+        <tr><th>Adresse</th><th>Puce</th><th>Fixée par</th></tr>
+        <tr><td>0x38</td><td>PCF8574A U3 (LED jaunes)</td><td>A0, A1, A2 à la masse</td></tr>
+        <tr><td>0x39</td><td>PCF8574A U5 (LED vertes)</td><td>A0 au 3V3, A1, A2 à la masse</td></tr>
+        <tr><td>0x3C</td><td>OLED SSD1306</td><td>fixée par le module</td></tr>
+      </table>
+      <ul>
+        <li><strong>Pourquoi les broches série ?</strong> C&rsquo;étaient les deux dernières libres. Le prix : une fois le firmware lancé, le port série est le bus I&sup2;C, donc les logs passent par le Wi-Fi. Le premier flash passe quand même par ces broches avec un adaptateur série (les nets s&rsquo;appellent même <code>ftdi_tx</code> / <code>ftdi_rx</code>) : les puces I&sup2;C ne voient que du bruit et l&rsquo;ignorent.</li>
+        <li><strong>Pourquoi 100&nbsp;kHz ?</strong> Le PCF8574A est spécifié pour 100&nbsp;kHz, et des pull-ups de 10&nbsp;k&Omega; avec trois puces et les pistes font des fronts montants lents. Une image complète de l&rsquo;OLED fait 1024 octets, environ 100&nbsp;ms à cette vitesse.</li>
+      </ul>
+
+      <h2 id="pcf">Barre de LED : deux extenseurs PCF8574A (U3, U5, D5&ndash;D22)</h2>
+      <p>Un PCF8574A est un « extenseur de ports » I&sup2;C : huit broches en plus (P0&ndash;P7), réglées en écrivant un octet sur le bus. Deux d&rsquo;entre eux donnent à la carte 16 LED pour seulement les deux fils du bus.</p>
+      <p>Ses sorties sont <em>quasi bidirectionnelles</em> : un « 0 » tire la broche franchement à la masse (elle peut absorber environ 25&nbsp;mA), mais un « 1 » ne la tire vers le haut que faiblement (environ 0,1&nbsp;mA). C&rsquo;est trop faible pour allumer une LED depuis la broche. Les LED sont donc câblées dans l&rsquo;autre sens : <strong>anode au 3V3, cathode par une résistance de 220&nbsp;&Omega; vers la broche</strong>. Écrire 0 allume la LED ; écrire 1 l&rsquo;éteint. Les LED sont <strong>actives à l&rsquo;état bas</strong>, et le firmware met <code>inverted: true</code> sur chacune.</p>
+      <p>Courant par LED : (3,3&nbsp;V &minus; environ 2,0&nbsp;V pour du jaune ou du vert) / 220&nbsp;&Omega; &asymp; <strong>6&nbsp;mA</strong>. Huit allumées ensemble font environ 45&nbsp;mA dans une puce, bien dans sa limite.</p>
+      <table class="wikitable">
+        <tr><th>Extenseur</th><th>P0</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th><th>P6</th><th>P7</th></tr>
+        <tr><td>U3 @0x38, jaune</td><td>D5 / R1</td><td>D6 / R2</td><td>D7 / R3</td><td>D8 / R5</td><td>D9 / R6</td><td>D10 / R7</td><td>D11 / R8</td><td>D12 / R9</td></tr>
+        <tr><td>U5 @0x39, vert</td><td>D14 / R16</td><td>D16 / R19</td><td>D17 / R20</td><td>D18 / R21</td><td>D19 / R22</td><td>D20 / R23</td><td>D21 / R24</td><td>D22 / R25</td></tr>
+      </table>
+      <p>Dans le firmware, les bits 0&ndash;7 de la barre sont les P0&ndash;P7 jaunes et les bits 8&ndash;15 les P0&ndash;P7 verts. Les broches INT (13) ne sont pas utilisées : les extenseurs ne servent ici qu&rsquo;en sortie.</p>
+
+      <h2 id="oled">OLED (BB1)</h2>
+      <p>Un module OLED 0,96&Prime; de 128&times;64 avec un contrôleur SSD1306, sur le bus I&sup2;C à 0x3C. Ses quatre broches, dans l&rsquo;ordre sur la carte : <strong>GND, VCC (3V3), SCL, SDA</strong>. L&rsquo;ordre des broches change d&rsquo;un vendeur à l&rsquo;autre : vérifier les inscriptions du tien avant de souder, car un module retourné reçoit le 3,3&nbsp;V sur sa masse. Le firmware garde une copie de l&rsquo;image en RAM et envoie les 1024 octets à chaque nouvelle image.</p>
+
+      <h2 id="buzzer">Buzzer (BZ1)</h2>
+      <p>BZ1 est un buzzer <strong>piézo</strong> TDK PS1240, câblé entre GPIO12 et GND. Un piézo n&rsquo;a pas d&rsquo;oscillateur intégré : il ne fait que cliquer quand la tension change. L&rsquo;ESP32 fait le son en envoyant un signal carré à la fréquence de la note (un canal PWM LEDC à 50&nbsp;%) ; changer la fréquence joue un air. Il ne consomme presque rien, donc la broche le commande directement, sans transistor. Le piézo est le plus fort vers 4&nbsp;kHz ; les notes graves sont plus faibles.</p>
+
+      <h2 id="switches">Interrupteurs sur la broche d&rsquo;horloge de la caméra (SW1&ndash;SW3, R4, R26)</h2>
+      <p>Les trois interrupteurs sont en parallèle : <strong>SW1</strong> est un bouton-poussoir, <strong>SW2</strong> et <strong>SW3</strong> sont des micro-interrupteurs (à levier, utilisés comme pare-chocs). Chacun relie le net <code>esp32_io_00</code> à la masse quand on appuie. <strong>R4</strong> (10&nbsp;k&Omega;) tire ce net vers le 3V3, et <strong>R26</strong> (1&nbsp;k&Omega;) le relie à l&rsquo;IO0 du module.</p>
+      <p>IO0 a deux autres rôles :</p>
+      <ul>
+        <li><strong>Mode de démarrage.</strong> Bas au reset = mode téléchargement, pour flasher par les broches série. Tenir SW1 pendant le reset, c&rsquo;est comme ça qu&rsquo;on fait le premier flash.</li>
+        <li><strong>Horloge de la caméra (XCLK).</strong> L&rsquo;OV2640 a besoin d&rsquo;une horloge de 20&nbsp;MHz venant de l&rsquo;ESP32, et sur l&rsquo;ESP32-CAM cette horloge sort sur IO0. Quand la caméra tourne, la broche est une sortie qui bascule 20 millions de fois par seconde.</li>
+      </ul>
+      <p>R26 sépare ces rôles : quand un interrupteur est fermé pendant que l&rsquo;horloge tourne, la sortie d&rsquo;horloge voit une charge de 1&nbsp;k&Omega; (3,3&nbsp;mA) au lieu d&rsquo;un court-circuit à la masse. Le firmware lit les interrupteurs en échantillonnant la pastille 200 fois de suite (voir la <a href="cam-plugin-v5-software.html#gpio">page logiciel</a>). Les trois interrupteurs partagent une broche : le firmware ne peut pas savoir lequel a été appuyé.</p>
+
+      <h2 id="camera">Broches de la caméra (dans le module)</h2>
+      <p>Elles sont câblées dans l&rsquo;ESP32-CAM ; la carte d&rsquo;extension n&rsquo;y touche pas, mais le firmware doit les nommer :</p>
+      <table class="wikitable">
+        <tr><th>Signal caméra</th><th>GPIO</th><th>Rôle</th></tr>
+        <tr><td>D0&ndash;D7</td><td>5, 18, 19, 21, 36, 39, 34, 35</td><td>données des pixels sur 8 bits</td></tr>
+        <tr><td>VSYNC</td><td>25</td><td>début d&rsquo;une image</td></tr>
+        <tr><td>HREF</td><td>23</td><td>une ligne est en cours d&rsquo;envoi</td></tr>
+        <tr><td>PCLK</td><td>22</td><td>horloge des pixels venant de la caméra</td></tr>
+        <tr><td>XCLK</td><td>0</td><td>horloge 20&nbsp;MHz vers la caméra</td></tr>
+        <tr><td>SIOD / SIOC</td><td>26 / 27</td><td>SCCB, le bus de réglages de la caméra, proche de l&rsquo;I&sup2;C (OV2640 à 0x30)</td></tr>
+        <tr><td>PWDN</td><td>32</td><td>mise en veille de la caméra</td></tr>
+        <tr><td>&mdash;</td><td>16</td><td>chip select de la PSRAM</td></tr>
+        <tr><td>&mdash;</td><td>33</td><td>petite LED rouge au dos du module (non utilisée)</td></tr>
+      </table>
+
+      <h2 id="gpio">Toutes les GPIO d&rsquo;un coup d&rsquo;œil</h2>
+      <table class="wikitable">
+        <tr><th>GPIO</th><th>Sens</th><th>Composant</th><th>Type de signal</th><th>Remarques</th></tr>
+        <tr><td>0</td><td>entrée + sortie</td><td>SW1&ndash;SW3 / XCLK caméra</td><td>interrupteur vers GND / horloge 20&nbsp;MHz</td><td>strapping ; pull-up R4, R26 en série</td></tr>
+        <tr><td>1</td><td>drain ouvert</td><td>SCL I&sup2;C</td><td>100&nbsp;kHz</td><td>U0T ; pull-up R13</td></tr>
+        <tr><td>2</td><td>sortie</td><td>U2 IB, moteur A</td><td>PWM 5&nbsp;kHz</td><td>strapping</td></tr>
+        <tr><td>3</td><td>drain ouvert</td><td>SDA I&sup2;C</td><td>100&nbsp;kHz</td><td>U0R ; pull-up R12</td></tr>
+        <tr><td>4</td><td>sortie</td><td>chaîne TX1812</td><td>données 800&nbsp;kHz (RMT)</td><td>aussi la LED flash du module</td></tr>
+        <tr><td>12</td><td>sortie</td><td>buzzer</td><td>PWM (note)</td><td>strapping : doit être basse au démarrage</td></tr>
+        <tr><td>13</td><td>sortie</td><td>U2 IA, moteur A</td><td>PWM 5&nbsp;kHz</td><td></td></tr>
+        <tr><td>14</td><td>sortie</td><td>U4 IB, moteur B</td><td>PWM 5&nbsp;kHz</td><td></td></tr>
+        <tr><td>15</td><td>sortie</td><td>U4 IA, moteur B</td><td>PWM 5&nbsp;kHz</td><td>strapping</td></tr>
+        <tr><td>16</td><td>&mdash;</td><td>&mdash;</td><td></td><td>PSRAM, laissée libre</td></tr>
+      </table>
+
+      <h2 id="parts">Composants par bloc</h2>
+      <table class="wikitable">
+        <tr><th>Bloc</th><th>Composants</th></tr>
+        <tr><td>USB-C et chargeur</td><td>J3, R10, R11 (5,1&nbsp;k), C4 (10&nbsp;&micro;F), U7 TP4056, R17 (2,4&nbsp;k), C6 (10&nbsp;&micro;F), D13 rouge + R14 (1&nbsp;k), D15 verte + R18 (1&nbsp;k)</td></tr>
+        <tr><td>Batterie et interrupteur</td><td>J4 (JST PH), J5 (vis), U6 SK12D07VG4</td></tr>
+        <tr><td>3,3&nbsp;V</td><td>U8 AP2112K-3.3, R15 (10&nbsp;k), C5 (1&nbsp;&micro;F), C7 (2,2&nbsp;&micro;F), C9 (470&nbsp;&micro;F), D23 + R27 (1&nbsp;k), JP2</td></tr>
+        <tr><td>Réserve et découplage</td><td>C2 (470&nbsp;&micro;F sur VCC), C1, C3, C8 (100&nbsp;nF)</td></tr>
+        <tr><td>Module</td><td>U1 ESP32-CAM, JP1</td></tr>
+        <tr><td>Moteurs</td><td>U2, U4 L9110, J1, J2</td></tr>
+        <tr><td>RGB</td><td>D1&ndash;D4 TX1812</td></tr>
+        <tr><td>I&sup2;C</td><td>R12, R13 (10&nbsp;k), BB1 OLED</td></tr>
+        <tr><td>Barre de LED</td><td>U3, U5 PCF8574A ; D5&ndash;D12 jaunes, D14 et D16&ndash;D22 vertes ; R1&ndash;R3, R5&ndash;R9, R16, R19&ndash;R25 (220&nbsp;&Omega;)</td></tr>
+        <tr><td>Buzzer</td><td>BZ1 PS1240</td></tr>
+        <tr><td>Interrupteurs</td><td>SW1 (bouton), SW2, SW3 (micro-interrupteurs), R4 (10&nbsp;k), R26 (1&nbsp;k)</td></tr>
+      </table>
+
+      <h2 id="limits">Limites et choses à savoir</h2>
+      <ul>
+        <li><strong>Pas de logs série.</strong> Les broches série sont le bus I&sup2;C. Les logs arrivent par le Wi-Fi (<code>./launch.sh logs</code> ou la page web).</li>
+        <li><strong>Une entrée pour trois interrupteurs.</strong> Le firmware sait « un interrupteur est appuyé », jamais lequel.</li>
+        <li><strong>Pas de mesure de la tension de la batterie.</strong> Il ne restait aucune broche de l&rsquo;ESP32 ; le test <em>Max power</em> mesure l&rsquo;autonomie à la place.</li>
+        <li><strong>Bruit des moteurs.</strong> Les moteurs partagent VCC avec l&rsquo;entrée du régulateur. Baisser la vitesse, ou ajouter un condensateur aux bornes de chaque moteur (100&nbsp;nF), si la carte redémarre en roulant.</li>
+        <li><strong>La LED flash</strong> clignote avec les données RGB, car elle partage GPIO4.</li>
+        <li><strong>Charger interrupteur sur arrêt</strong> pour que le chargeur ne voie que la batterie.</li>
+      </ul>
+
+      <hr>
+      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-software.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-v5-esphome.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; firmware ESPHome &amp; démos</a> &middot; <a href="bench/cam-plugin-v5.html#fr">Banc d&rsquo;assemblage</a></p>
+
+</article>
+  </div>
+</div>
+
+</body>
+</html>

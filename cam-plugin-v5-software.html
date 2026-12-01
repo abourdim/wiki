@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le logiciel - Wiki</title>
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+
+<div class="masthead">
+  <div class="masthead-inner">
+    <a class="wiki-logo" href="https://workshop-diy.org"><img src="logo.png" alt="Logo du Wiki"></a>
+    <a class="masthead-site-link" href="https://workshop-diy.org">workshop-diy.org</a>
+    <div class="masthead-title">
+      Wiki
+      <span class="sub">La base de connaissances personnelle et gratuite</span>
+    </div>
+    <div class="masthead-actions">
+      <div class="lang-switch" role="group" aria-label="Langue">
+        <a href="cam-plugin-v5-software.html" class="lang-switch-btn active" title="Français"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="20" height="40" fill="#002395"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#ED2939"/></svg></a>
+        <a href="cam-plugin-v5-software-en.html" class="lang-switch-btn" title="English"><svg width="24" height="16" viewBox="0 0 60 40"><rect width="60" height="40" fill="#012169"/><path d="M0 0L60 40M60 0L0 40" stroke="#fff" stroke-width="6.5"/><path d="M0 0L60 40M60 0L0 40" stroke="#C8102E" stroke-width="3.5"/><path d="M30 0V40M0 20H60" stroke="#fff" stroke-width="11"/><path d="M30 0V40M0 20H60" stroke="#C8102E" stroke-width="6.5"/></svg></a>
+        <a href="cam-plugin-v5-software-ar.html" class="lang-switch-btn" title="العربية"><svg width="24" height="16" viewBox="0 0 900 600"><defs><clipPath id="glCamPluginV5SoftwareFr"><rect width="450" height="600"/></clipPath></defs><rect width="450" height="600" fill="#006233"/><rect x="450" width="450" height="600" fill="#FFF"/><g fill="#D21034" transform="translate(450,300)"><circle r="125"/><circle cx="25" r="100" fill="#FFF"/><g clip-path="url(#glCamPluginV5SoftwareFr)" transform="translate(-450,-300)"><circle cx="475" cy="300" r="100" fill="#006233"/></g><path d="M85-12l22 67h71l-57 42 22 67-58-42-57 42 21-67-57-42h71z"/></g></svg></a>
+      </div>
+      <div class="masthead-search">
+        <input type="text" placeholder="Rechercher" disabled>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="wiki-layout">
+
+  <div class="sidebar">
+    <h3>Navigation</h3>
+    <ul>
+      <li><a href="index.html">Page principale</a></li>
+      <li><a href="#">Modifications récentes</a></li>
+      <li><a href="#">Page au hasard</a></li>
+    </ul>
+    <h3>Catégories</h3>
+    <ul>
+      <li><a href="index.html">Réseau</a></li>
+      <li><a href="index.html">Linux</a></li>
+      <li><a href="index.html">Windows</a></li>
+      <li><a href="index.html">Électronique</a></li>
+      <li><a href="index.html">ESP32</a></li>
+      <li><a href="index.html">micro:bit</a></li>
+    </ul>
+    <h3>Outils</h3>
+    <ul>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/esp32_cam_plugin.yaml">Voir la configuration</a></li>
+      <li><a href="https://github.com/abourdim/wiki/blob/main/files/esp32_cam_plugin_v5/firmware/launch.sh">Voir launch.sh</a></li>
+    </ul>
+  </div>
+
+  <div class="content-wrap">
+    <div class="article-tabs">
+      <span class="active">Article</span>
+      <span>Discussion</span>
+    </div>
+
+    <article>
+      <h1 class="page-title">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le logiciel</h1>
+
+      <div class="infobox">
+        <div class="infobox-title">Logiciel, v5</div>
+        <table>
+          <tr><th>Framework</th><td>ESPHome 2026.7.3, cœur Arduino, compilé par PlatformIO</td></tr>
+          <tr><th>Config</th><td><code>esp32_cam_plugin.yaml</code> + 10 fichiers dans <code>packages/</code></td></tr>
+          <tr><th>C++</th><td><code>demo_logic.h</code> (sans code ESP32, testé sur PC), <code>demo.h</code> (caméra, yeux, son)</td></tr>
+          <tr><th>Web</th><td>Page web ESPHome v3 (servie par la carte) + <code>drive.js</code></td></tr>
+          <tr><th>Ports</th><td>80 page web &middot; 8080 vidéo &middot; 8081 photo &middot; 6053 API Home Assistant &middot; 3232 mises à jour</td></tr>
+          <tr><th>Fichiers</th><td><a href="https://github.com/abourdim/wiki/tree/main/files/esp32_cam_plugin_v5/firmware">firmware/</a></td></tr>
+          <tr><th>Voir aussi</th><td><a href="cam-plugin-v5-hardware.html">Matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">Firmware &amp; démos</a></td></tr>
+        </table>
+      </div>
+
+      <p class="hatnote">Cette page explique le firmware de la <a href="cam-plugin-v5-esphome.html">carte d&rsquo;extension ESP32-CAM v5</a> de l&rsquo;intérieur : ce qu&rsquo;ESPHome fait du YAML, chaque section du fichier principal, comment chaque GPIO est configurée, ce que font le C++ et le JavaScript, et ce qui se passe étape par étape entre un clic sur la page web et les roues qui tournent. La <a href="cam-plugin-v5-hardware.html">page matériel</a> explique le circuit en dessous.</p>
+
+      <div class="toc">
+        <div class="toc-title">Sommaire</div>
+        <ol>
+          <li><a href="#esphome">Ce qu&rsquo;ESPHome fait d&rsquo;un fichier YAML</a></li>
+          <li><a href="#files">Les fichiers</a></li>
+          <li><a href="#main">Le fichier principal, section par section</a></li>
+          <li><a href="#gpio">Comment chaque GPIO est configurée</a></li>
+          <li><a href="#packages">Les packages, un par un</a></li>
+          <li><a href="#cpp">Le code C++</a></li>
+          <li><a href="#web">La page web et drive.js</a></li>
+          <li><a href="#flows">D&rsquo;un clic à l&rsquo;action</a>
+            <ol>
+              <li><a href="#flow-forward">Le bouton Forward</a></li>
+              <li><a href="#flow-pad">Le joystick du Drive pad</a></li>
+              <li><a href="#flow-demo">Choisir une démo</a></li>
+              <li><a href="#flow-led">Une LED de la barre</a></li>
+              <li><a href="#flow-rgb">Une couleur RGB</a></li>
+              <li><a href="#flow-switch">Un interrupteur de la carte</a></li>
+              <li><a href="#flow-camera">Une image de la caméra jusqu&rsquo;à l&rsquo;OLED</a></li>
+              <li><a href="#flow-ota">Une mise à jour du firmware</a></li>
+            </ol>
+          </li>
+          <li><a href="#timing">Le temps : boucles et deux cœurs</a></li>
+          <li><a href="#safety">Sécurité : ce qui arrête les roues</a></li>
+          <li><a href="#saved">Ce qui est gardé après un redémarrage</a></li>
+          <li><a href="#build">Du YAML à la carte qui tourne</a></li>
+          <li><a href="#rest">Piloter la carte depuis un script</a></li>
+        </ol>
+      </div>
+
+      <h2 id="esphome">Ce qu&rsquo;ESPHome fait d&rsquo;un fichier YAML</h2>
+      <p>ESPHome est un générateur de code. Le fichier YAML ne tourne pas sur la carte : il <em>décrit</em> la carte. À la compilation, ESPHome le lit, le vérifie et écrit un programme C++ complet pour l&rsquo;ESP32, que PlatformIO compile ensuite en <code>firmware.bin</code>.</p>
+      <ul>
+        <li><strong>Composants.</strong> Chaque bloc YAML (<code>wifi:</code>, <code>i2c:</code>, <code>output:</code>, <code>light:</code>&hellip;) devient un objet C++ de la bibliothèque d&rsquo;ESPHome. ESPHome appelle le <code>setup()</code> de chaque objet une fois au démarrage, par ordre de priorité, puis son <code>loop()</code> encore et encore.</li>
+        <li><strong>Entités.</strong> Tout ce qui a un <code>name:</code> (un bouton, un interrupteur, un capteur, un curseur) devient une <em>entité</em> : elle apparaît sur la page web et dans Home Assistant, et peut être lue ou changée par le réseau.</li>
+        <li><strong>ids.</strong> Un <code>id:</code> est le nom de l&rsquo;objet dans le C++ généré. Dans un lambda, <code>id(speed_pct)</code> donne cet objet (un pointeur), et <code>id(speed_pct).state</code> sa valeur.</li>
+        <li><strong>Lambdas.</strong> Un bloc <code>lambda: |-</code> est du C++ recopié tel quel dans le programme. C&rsquo;est comme ça que ce firmware fait tout ce pour quoi ESPHome n&rsquo;a pas de bloc tout fait.</li>
+        <li><strong>Automatisations.</strong> <code>on_press:</code>, <code>on_value:</code>, des listes d&rsquo;actions <code>then:</code> (<code>script.execute</code>, <code>delay</code>, <code>light.turn_on</code>&hellip;) s&rsquo;exécutent quand quelque chose arrive. Un <code>delay</code> ne bloque pas : la liste d&rsquo;actions attend pendant que le reste du programme continue.</li>
+        <li><strong>Globals</strong> : des variables partagées par tous les lambdas. Avec <code>restore_value: true</code>, elles sont gardées en flash.</li>
+        <li><strong>Scripts</strong> : des listes d&rsquo;actions nommées, appelées comme des fonctions, avec des paramètres. Leur <code>mode</code> dit ce qui se passe si on en appelle un qui tourne encore (<code>single</code> : ignoré, <code>restart</code> : il recommence).</li>
+        <li><strong>Intervals</strong> : une liste d&rsquo;actions exécutée toutes les N millisecondes. La logique temporelle de ce firmware (conduite, barre de LED, OLED, démos) vit dans des intervals.</li>
+      </ul>
+      <p>Tout tourne dans <strong>une seule boucle principale</strong> sur le cœur 1 de l&rsquo;ESP32 : un composant à la fois, rien en parallèle. Aucun lambda ne doit donc être long : un lambda de 200&nbsp;ms gèle la page web, l&rsquo;OLED et les moteurs pendant 200&nbsp;ms. La seule exception ici est le décodage de la caméra, qui tourne dans une tâche à part sur le cœur 0.</p>
+
+      <h2 id="files">Les fichiers</h2>
+      <table class="wikitable">
+        <tr><th>Fichier</th><th>Contenu</th></tr>
+        <tr><td><code>esp32_cam_plugin.yaml</code></td><td>La carte : broches (en substitutions), démarrage et arrêt, Wi-Fi, API, mises à jour, groupes de la page web, bus I&sup2;C, extenseurs, heure, et la liste des packages</td></tr>
+        <tr><td><code>packages/state.yaml</code></td><td>Les globals : état de conduite, propriétaires des LED, état des démos, test de batterie, écran de mise à jour&hellip;</td></tr>
+        <tr><td><code>packages/outputs.yaml</code></td><td>Sorties PWM (moteurs, buzzer), les 16 sorties des extenseurs, le lecteur RTTTL, les deux moteurs en ponts en H <code>fan</code></td></tr>
+        <tr><td><code>packages/lights.yaml</code></td><td>La chaîne RGB et ses effets, et les 16 LED seules en lumières</td></tr>
+        <tr><td><code>packages/display.yaml</code></td><td>Polices et les 14 pages de l&rsquo;OLED</td></tr>
+        <tr><td><code>packages/controls.yaml</code></td><td>Tout ce qu&rsquo;on peut appuyer ou régler : boutons, curseurs, listes, interrupteurs, champs de texte</td></tr>
+        <tr><td><code>packages/scripts.yaml</code></td><td>Les scripts : drive, stop_all, propriété des LED, danse, Start in, tests, photomaton, reprise de la caméra, écran de mise à jour</td></tr>
+        <tr><td><code>packages/loops.yaml</code></td><td>Les intervals : boucle de conduite, couleur d&rsquo;état, barre de LED, pages OLED, coucou, Morse, minutes de batterie, veilleuse, yeux, démos</td></tr>
+        <tr><td><code>packages/sensors.yaml</code></td><td>L&rsquo;entrée des interrupteurs et les valeurs en lecture seule (Wi-Fi, temps de marche, lumière, compteurs, résultats texte)</td></tr>
+        <tr><td><code>packages/camera.yaml</code></td><td>L&rsquo;OV2640, ce qu&rsquo;on fait de chaque image, les serveurs vidéo et photo</td></tr>
+        <tr><td><code>packages/lab.yaml</code></td><td>Les modes 🧪 Lab : leur liste, leurs globals, leur boucle de 100&nbsp;ms, le QR code</td></tr>
+        <tr><td><code>demo_logic.h</code></td><td>Du C++ pur sans code ESP32 : numéros des modes, mélange et rampe de conduite, taille JPEG, langage Tortue, Morse, outils du Lab</td></tr>
+        <tr><td><code>demo.h</code></td><td>Du C++ ESP32 : tâche de décodage de la caméra, tramage, suivi de mouvement, posemètre, yeux, note du buzzer</td></tr>
+        <tr><td><code>drive.js</code></td><td>Ajouté à la page web : vue 3D de la carte, Drive pad, ❓ Aide</td></tr>
+        <tr><td><code>tests/</code></td><td><code>run.sh</code> et <code>test_demo_logic.cpp</code> : 149 vérifications de <code>demo_logic.h</code> sur PC</td></tr>
+        <tr><td><code>secrets.yaml</code></td><td>Nom et mot de passe du Wi-Fi, clé de l&rsquo;API, mots de passe de mise à jour et du point d&rsquo;accès (jamais dans git)</td></tr>
+        <tr><td><code>launch.sh</code></td><td>Le menu : installer, vérifier, compiler, flasher, logs, tests, trouver les cartes</td></tr>
+      </table>
+      <p>Les packages sont fusionnés dans le fichier principal avant tout le reste : pour ESPHome c&rsquo;est une seule grande configuration, et tout lambda peut utiliser n&rsquo;importe quel <code>id</code> de n&rsquo;importe quel fichier.</p>
+
+      <h2 id="main">Le fichier principal, section par section</h2>
+
+      <h3>substitutions</h3>
+      <p>Des noms pour des valeurs utilisées plusieurs fois : <code>${pin_motor_a_in1}</code> devient <code>GPIO13</code> partout. Toutes les broches, les adresses I&sup2;C, le modèle d&rsquo;OLED, la fréquence PWM des moteurs, quel moteur est à gauche (<code>left_motor: motor_a</code>), les corrections de sens (<code>invert_left: "true"</code>), le pas de la rampe de vitesse, le type de LED et l&rsquo;ordre des couleurs, la taille et la cadence de la caméra. Changer de carte, c&rsquo;est changer ce bloc, pas le code.</p>
+
+      <h3>esphome</h3>
+      <ul>
+        <li><code>name: esp32-cam-plugin</code> avec <code>name_add_mac_suffix: true</code> : chaque carte ajoute la fin de son adresse MAC, par exemple <code>esp32-cam-plugin-86384c</code>, pour qu&rsquo;une classe pleine de robots ne partage pas un seul nom réseau.</li>
+        <li><code>includes:</code> copie <code>demo_logic.h</code> et <code>demo.h</code> dans la compilation, pour que tout lambda puisse appeler <code>demo::&hellip;</code>.</li>
+        <li><code>on_boot</code>, <strong>priorité 300</strong> (avant le démarrage du Wi-Fi, qui est en priorité 250) : renomme le point d&rsquo;accès de secours en <code>&lt;nom de la carte&gt; fallback</code>, coupé à 32 caractères.</li>
+        <li><code>on_boot</code>, <strong>priorité &minus;100</strong> (une fois tout configuré) :
+          <ol>
+            <li>remplit <code>bar_y</code> / <code>bar_g</code>, deux listes des 16 objets LED, pour que les boucles puissent dire « LED numéro i » ;</li>
+            <li>lance <code>stop_all</code> (moteurs freinés, démos arrêtées) ;</li>
+            <li>lit le mode de barre de LED sauvegardé ;</li>
+            <li>met <code>boot_done</code> : à partir de là, les boucles peuvent commander les LED ;</li>
+            <li>joue la mélodie de démarrage, lance l&rsquo;autotest (couleurs RGB, puis chenillard) et le script de reprise de la caméra ;</li>
+            <li>si un test de batterie tournait, trouve pourquoi il s&rsquo;est arrêté grâce à la raison du reset (mise sous tension = la batterie est vide ; brown-out dans les 5 premières minutes = pointe des moteurs ; autre chose = interrompu) et affiche le résultat ;</li>
+            <li>après une mise à jour, affiche « Updated » et l&rsquo;heure de compilation pendant 5&nbsp;s ;</li>
+            <li>si <em>Start in</em> est réglé et que c&rsquo;était une vraie mise sous tension, lance son compte à rebours de 5&nbsp;s.</li>
+          </ol>
+        </li>
+        <li><code>on_shutdown</code> : avant un redémarrage prévu (après une mise à jour, le bouton Restart), affiche « Restarting&hellip; » sur l&rsquo;OLED.</li>
+      </ul>
+
+      <h3>esp32, psram, preferences, logger</h3>
+      <ul>
+        <li><code>board: esp32cam</code>, <code>framework: arduino</code>, <code>toolchain: platformio</code>. Le cœur Arduino fournit le driver de caméra et le décodeur JPEG utilisés par <code>demo.h</code>.</li>
+        <li><code>psram:</code> active les 4&nbsp;Mo de PSRAM. Les tampons d&rsquo;images de la caméra et ceux du décodeur y vivent.</li>
+        <li><code>preferences: flash_write_interval: 1min</code> : les valeurs sauvegardées sont écrites en flash au plus une fois par minute (la flash s&rsquo;use à l&rsquo;écriture). C&rsquo;est pour ça que le test de batterie compte en minutes.</li>
+        <li><code>logger: baud_rate: 0</code> : pas de logs sur le port série, puisque ses broches sont le bus I&sup2;C. Les logs vont quand même à la page web et à l&rsquo;API. Quelques composants bavards sont réglés sur INFO.</li>
+      </ul>
+
+      <h3>wifi, captive_portal</h3>
+      <ul>
+        <li>Nom et mot de passe du réseau depuis <code>secrets.yaml</code>. <code>power_save_mode: none</code> : avec l&rsquo;économie d&rsquo;énergie, le Wi-Fi de l&rsquo;ESP32-CAM rate des réponses, et les commandes de conduite seraient en retard. <code>fast_connect</code> : pas de scan, directement sur le réseau.</li>
+        <li><code>reboot_timeout: 0s</code> : jamais de redémarrage faute de Wi-Fi (ça finirait un test de batterie).</li>
+        <li><code>ap:</code> le point d&rsquo;accès de secours, ouvert quand le réseau est injoignable ; <code>captive_portal:</code> y sert une page pour taper un nouveau mot de passe Wi-Fi.</li>
+        <li><code>on_connect</code> : affiche l&rsquo;adresse sur l&rsquo;OLED pendant 10&nbsp;s. <code>on_disconnect</code> : lance <code>link_lost_stop</code>.</li>
+      </ul>
+
+      <h3>api, ota</h3>
+      <ul>
+        <li><code>api:</code> le lien chiffré vers Home Assistant (port 6053). <code>reboot_timeout: 0s</code> : pas de redémarrage sans Home Assistant connecté. <code>on_client_disconnected</code> : <code>link_lost_stop</code>.</li>
+        <li><code>ota:</code> les mises à jour par Wi-Fi (port 3232) avec le mot de passe de <code>secrets.yaml</code> (vide = sans mot de passe). Ses hooks dessinent l&rsquo;écran de mise à jour : <code>on_begin</code> arrête tout et affiche la page, <code>on_progress</code> met à jour le pourcentage et allume 1 LED de la barre tous les 6&nbsp;%, <code>on_end</code> dit OK et sauvegarde <code>ota_done</code>, <code>on_error</code> / <code>on_abort</code> affichent l&rsquo;échec. Pendant un envoi, la boucle principale ne fait rien d&rsquo;autre : ces hooks écrivent donc eux-mêmes l&rsquo;OLED et les LED.</li>
+      </ul>
+
+      <h3>web_server</h3>
+      <p>Port 80, <code>version: 3</code> (cartes en groupes), <code>local: true</code> (le JavaScript de la page est stocké sur la carte : elle marche sans internet), <code>js_include: drive.js</code> (ajouté à la page). <code>sorting_groups</code> définit les groupes et leur ordre : 🚗 Drive (10), 🎮 Demos (15), 👀 Eyes (15.5), 🐢 Turtle (16), 📡 Morse (17), 🕐 Clock (18), 🧪 Lab (19), 🌈 Lights (20), 💡 LED bar (22), 🧰 Test (25), 📷 Camera (30), ⚙️ Settings (40), ❤️ Health (50), 🔦 Single LEDs (60). Chaque entité dit dans quel groupe elle va avec <code>web_server: { sorting_group_id: &hellip;, sorting_weight: &hellip; }</code>.</p>
+
+      <h3>i2c, pcf8574, time, packages</h3>
+      <ul>
+        <li><code>i2c:</code> deux bus. <code>bus_main</code> sur GPIO3/GPIO1 à 100&nbsp;kHz pour les extenseurs et l&rsquo;OLED ; <code>cam_i2c</code> sur GPIO26/27 pour les réglages de la caméra. <code>scan: true</code> liste les puces trouvées dans le log au démarrage.</li>
+        <li><code>pcf8574:</code> les deux extenseurs, à 0x38 et 0x39 (<code>pcf8575: false</code> : la version 8 broches).</li>
+        <li><code>time: sntp</code> : l&rsquo;heure d&rsquo;internet, pour l&rsquo;horloge et l&rsquo;horloge binaire.</li>
+        <li><code>packages:</code> les dix fichiers de <code>packages/</code>, fusionnés.</li>
+      </ul>
+
+      <h2 id="gpio">Comment chaque GPIO est configurée</h2>
+      <table class="wikitable">
+        <tr><th>GPIO</th><th>YAML</th><th>Réglages</th><th>Pourquoi</th></tr>
+        <tr><td>13, 2</td><td><code>output: platform: ledc</code> (motor_a_in1, motor_a_in2)</td><td>canaux 2, 3 ; 5&nbsp;kHz ; GPIO2 <code>ignore_strapping_warning</code></td><td>PWM matérielle du moteur A. Les canaux à partir de 2 laissent le canal 0 (et son timer) à l&rsquo;horloge de la caméra</td></tr>
+        <tr><td>15, 14</td><td><code>output: ledc</code> (motor_b_in1, motor_b_in2)</td><td>canaux 4, 5 ; 5&nbsp;kHz ; GPIO15 <code>ignore_strapping_warning</code></td><td>moteur B</td></tr>
+        <tr><td colspan="2">(les 4 sorties ci-dessus)</td><td><code>fan: platform: hbridge</code>, <code>decay_mode: slow</code>, <code>restore_mode: ALWAYS_OFF</code>, <code>internal: true</code></td><td>fait de deux sorties PWM un moteur avec vitesse et sens ; caché de la page car la boucle de conduite le possède</td></tr>
+        <tr><td>12</td><td><code>output: ledc</code> (buzzer_out) + <code>rtttl:</code></td><td>canal 6 (son propre timer) ; <code>ignore_strapping_warning</code></td><td>le lecteur de mélodies change la fréquence de ce canal à chaque note : il ne doit pas partager un timer avec les moteurs</td></tr>
+        <tr><td>4</td><td><code>light: platform: esp32_rmt_led_strip</code></td><td><code>num_leds: 4</code>, <code>chipset: WS2812</code>, <code>rgb_order: GRB</code>, <code>restore_mode: ALWAYS_OFF</code></td><td>le périphérique RMT fabrique le signal LED à 800&nbsp;kHz en matériel</td></tr>
+        <tr><td>3, 1</td><td><code>i2c: bus_main</code></td><td><code>frequency: 100kHz</code> ; logger <code>baud_rate: 0</code></td><td>le bus I&sup2;C sur les broches série</td></tr>
+        <tr><td>&mdash;</td><td><code>output: platform: gpio</code>, <code>pin: { pcf8574: &hellip;, number: n, inverted: true }</code></td><td>16 sorties, out_y1&hellip;out_g8</td><td>chaque LED est une broche d&rsquo;un extenseur ; <code>inverted</code> car les LED s&rsquo;allument sur un 0</td></tr>
+        <tr><td>&mdash;</td><td><code>light: platform: binary</code></td><td>l_y1&hellip;l_g8, une par sortie</td><td>fait de chaque LED une lumière marche/arrêt avec un interrupteur sur la page</td></tr>
+        <tr><td>0</td><td><code>esp32_camera: external_clock: pin: GPIO0, frequency: 20MHz</code></td><td></td><td>l&rsquo;horloge de la caméra</td></tr>
+        <tr><td>0</td><td><code>binary_sensor: platform: template</code> (sw_any)</td><td>un lambda lit la pastille ; filtres <code>delayed_on/off: 30ms</code></td><td>les interrupteurs, lus pendant que l&rsquo;horloge tourne (ci-dessous)</td></tr>
+        <tr><td>5&hellip;39, 25, 23, 22, 32</td><td><code>esp32_camera:</code> data_pins, vsync, href, pixel_clock, power_down</td><td></td><td>fixées par le module</td></tr>
+        <tr><td>26, 27</td><td><code>i2c: cam_i2c</code></td><td></td><td>le bus de réglages de la caméra</td></tr>
+        <tr><td>16</td><td><code>psram:</code></td><td></td><td>utilisée par la PSRAM, rien d&rsquo;autre</td></tr>
+      </table>
+
+      <h3>Lire les interrupteurs sur GPIO0</h3>
+      <p>GPIO0 porte l&rsquo;horloge de 20&nbsp;MHz de la caméra : un binary sensor <code>gpio</code> ordinaire lirait du bruit. <code>sw_any</code> est un binary sensor template dont le lambda tourne à chaque passage de la boucle principale :</p>
+      <pre><code>gpio_input_enable(GPIO_NUM_0);            // lire la pastille sans arrêter l'horloge
+for (int i = 0; i &lt; 200; i++) {
+  if (gpio_get_level(GPIO_NUM_0)) return false;   // un 1 = horloge ou pull-up : pas appuyé
+  for (volatile int j = 0; j &lt; (i % 5); j++) {}    // gigue, pour ne pas échantillonner au rythme de l'horloge
+}
+return true;                              // 200 zéros : un interrupteur tient la ligne à 0</code></pre>
+      <p>Si la caméra n&rsquo;a pas démarré, il n&rsquo;y a pas d&rsquo;horloge : le lambda fait une fois de GPIO0 une simple entrée avec pull-up, et la même boucle marche encore. Les filtres <code>delayed_on</code> / <code>delayed_off</code> (30&nbsp;ms) enlèvent les rebonds. Au-dessus de ce capteur, <code>on_click</code> trie les appuis selon leur durée : 30&ndash;800&nbsp;ms clic, 1&ndash;2,5&nbsp;s autotest, 3&ndash;10&nbsp;s test de production.</p>
+
+      <h2 id="packages">Les packages, un par un</h2>
+
+      <h3>state.yaml : les globals</h3>
+      <p>Une soixantaine de variables. Les groupes importants :</p>
+      <ul>
+        <li><strong>Conduite :</strong> <code>drive_x</code>, <code>drive_y</code> (ce qui est demandé, &minus;1&hellip;1), <code>cur_l</code>, <code>cur_r</code> (ce que reçoivent les roues maintenant, après la rampe), <code>last_cmd</code> (heure de la dernière commande, pour le chien de garde), <code>speed_override</code> (les 100&nbsp;% du Sumo, le SPEED de la Tortue ; &minus;1 = utiliser le curseur).</li>
+        <li><strong>Qui possède les LED :</strong> <code>leds_owners</code> compte les modes qui tiennent les LED RGB ; <code>leds_were_auto</code> retient si les couleurs d&rsquo;état étaient actives avant que le premier les prenne. <code>dance_leds</code>, <code>guard_leds</code>, <code>rgb_leds</code> disent si ces scripts les tiennent en ce moment, pour que <code>stop_all</code> les rende exactement une fois.</li>
+        <li><strong>Barre de LED :</strong> <code>bar_y</code>, <code>bar_g</code> (les objets LED), <code>bar_mode</code>, <code>bar_mask</code> (les 16 bits écrits en dernier, &minus;1 = inconnu), <code>bar_step</code>, <code>bar_paused</code>.</li>
+        <li><strong>Démos :</strong> <code>demo_mode</code> (un numéro <code>demo::Mode</code>), <code>demo_state</code>, <code>demo_t0</code>, <code>demo_span</code> (l&rsquo;étape de la machine à états de chaque démo et sa durée), plus les valeurs propres à chaque démo.</li>
+        <li><strong>Gardées en flash</strong> (<code>restore_value: true</code>) : <code>bt_running</code>, <code>bt_minutes</code>, <code>bt_last</code>, <code>bt_last_how</code> (test de batterie), <code>ota_done</code>.</li>
+        <li><strong>OLED :</strong> <code>oled_hold_until</code> (garder la page actuelle jusque-là), <code>oled_owned</code>, <code>test_msg</code>, <code>ota_state</code>, <code>ota_pct</code>.</li>
+      </ul>
+
+      <h3>outputs.yaml et lights.yaml</h3>
+      <p>La chaîne de sortie est toujours <em>broche &rarr; output &rarr; light ou fan</em>. Un <code>output</code> sait régler une broche (un niveau PWM, ou marche/arrêt via un extenseur). Un <code>light</code> ou un <code>fan</code> ajoute un état au-dessus : marche/arrêt, luminosité, couleur, effets, vitesse, sens, et une entité sur la page.</p>
+      <ul>
+        <li>La chaîne RGB a 8 effets : Rainbow, Colour wipe, Scanner, Twinkle, Fireworks, Police (un lambda : moitié rouge, moitié bleu, échangées toutes les 150&nbsp;ms), Strobe, Pulse.</li>
+        <li>Son lambda <code>on_state</code> compare ce qui vient d&rsquo;être réglé avec la couleur d&rsquo;état. Si ce n&rsquo;est pas exactement la couleur d&rsquo;état, c&rsquo;est une personne qui l&rsquo;a choisie, et <em>Status LEDs auto</em> se coupe tout seul pour que la boucle d&rsquo;état ne l&rsquo;écrase pas.</li>
+        <li><code>rtttl:</code> joue des mélodies écrites en texte (<code>"beep:d=16,o=6,b=200:c,e,g"</code>). Son <code>on_finished_playback</code> remet une note que Morse ou Max power avait allumée (<code>demo::tone</code> s&rsquo;en souvient).</li>
+      </ul>
+
+      <h3>display.yaml : les pages de l&rsquo;OLED</h3>
+      <p>Trois polices (Roboto 12&nbsp;px ; chiffres gras de 38&nbsp;px pour l&rsquo;horloge ; « 1 2 3 » gras de 56&nbsp;px pour le compte à rebours photo : seuls les caractères nécessaires sont stockés). Le SSD1306 est redessiné toutes les 500&nbsp;ms, sauf si quelque chose appelle <code>oled.update()</code> plus tôt. Chaque page est un lambda qui dessine avec <code>it.print</code>, <code>it.line</code>, <code>it.filled_circle</code>&hellip; :</p>
+      <table class="wikitable">
+        <tr><th>Page</th><th>Affiche</th></tr>
+        <tr><td>page_network</td><td>force du Wi-Fi, adresse IP, nom de la carte ; ou le nom et le mot de passe du point d&rsquo;accès</td></tr>
+        <tr><td>page_drive</td><td>% roue gauche/droite, Ready / Driving / STOP, vitesse, temps de marche</td></tr>
+        <tr><td>page_board</td><td>LED allumées, <code>test_msg</code>, RGB marche/arrêt, mode de la barre</td></tr>
+        <tr><td>page_viewfinder</td><td>l&rsquo;image tramée de la caméra</td></tr>
+        <tr><td>page_eyes</td><td>les yeux du robot (<code>demo::eyes::draw</code>)</td></tr>
+        <tr><td>page_clock</td><td>grande horloge avec une barre des secondes</td></tr>
+        <tr><td>page_morse</td><td>le Morse tapé ou envoyé</td></tr>
+        <tr><td>page_photo</td><td>anneau du compte à rebours, puis la photo</td></tr>
+        <tr><td>page_test</td><td>résultat du test de production, 4 lignes</td></tr>
+        <tr><td>page_power</td><td>test Max power : chronomètre</td></tr>
+        <tr><td>page_battery</td><td>dernier résultat du test de batterie</td></tr>
+        <tr><td>page_ota</td><td>mise à jour : pourcentage et barre, OK, échec, redémarrage, mis à jour</td></tr>
+        <tr><td>page_lab</td><td>un dessin par mode Lab (note, couleur, graphe, signal, binaire, quiz, Vie, QR)</td></tr>
+        <tr><td>page_health</td><td>temps de marche, température de la puce, vitesse, RAM et PSRAM libres</td></tr>
+      </table>
+
+      <h3>controls.yaml : ce qu&rsquo;on peut appuyer et régler</h3>
+      <ul>
+        <li><strong>Boutons</strong> (<code>platform: template</code>) : Forward, Back, Left, Right, Stop, Dance, les tests, Turtle run/stop, Morse send/clear, Photo booth, Production test, Max power start, Camera retry, Restart. Chaque <code>on_press</code> appelle un script.</li>
+        <li><strong>Nombres</strong> : Speed (20&ndash;100&nbsp;%), Drive timeout, Drive X / Drive Y (&minus;100&hellip;100, ce qu&rsquo;envoie le Drive pad), cm/s et &deg;/s de la Tortue, vitesse du Morse, seuil du chien de garde, niveau de la veilleuse, pas de la barre. <code>optimistic: true</code> : la valeur est acceptée dès qu&rsquo;elle est réglée. <code>restore_value: true</code> : sauvegardée.</li>
+        <li><strong>Listes</strong> : Demo mode (jamais sauvegardé : la carte démarre toujours immobile), Start in (sauvegardé), Eyes mood, LED bar mode, Speed preset, LED colour, Turtle example. Leurs lambdas <code>on_value</code> / <code>set_action</code> font le travail.</li>
+        <li><strong>Interrupteurs</strong> : yeux OLED, viseur, horloge, veilleuse, Status LEDs auto, phare, coucou, yeux qui suivent/miroir, clé Morse, interrupteur = pare-chocs, couleur de la ligne, retournement/miroir de la caméra. <code>restore_mode</code> dit leur état après un redémarrage.</li>
+        <li><strong>Texte</strong> : le programme de la Tortue et le texte Morse (sauvegardés).</li>
+      </ul>
+
+      <h3>scripts.yaml : les actions</h3>
+      <table class="wikitable">
+        <tr><th>Script</th><th>Ce qu&rsquo;il fait</th></tr>
+        <tr><td><code>drive(x, y)</code></td><td>annule un compte à rebours Start in, garde la commande (limitée à &minus;1&hellip;1), note l&rsquo;heure, efface <em>link lost</em>. Il ne touche pas aux moteurs : c&rsquo;est la boucle de conduite qui le fait.</td></tr>
+        <tr><td><code>stop_all</code></td><td>annule Start in, met Demo mode sur Off, arrête danse / alarme / test moteurs / test de production, rend leurs LED, met la conduite à zéro, coupe les deux moteurs et les freine</td></tr>
+        <tr><td><code>link_lost_stop</code></td><td>Wi-Fi ou API perdu : si on conduit à la main, arrêt (LED rouges, bip triste). Les démos ne sont pas télécommandées, elles continuent.</td></tr>
+        <tr><td><code>leds_take</code> / <code>leds_give_back</code></td><td>emprunter les LED RGB aux couleurs d&rsquo;état, en comptant, pour que les prises puissent s&rsquo;imbriquer (une alarme pendant la veilleuse) ; le dernier rendu remet les couleurs d&rsquo;état</td></tr>
+        <tr><td><code>dance</code></td><td>6 balancements gauche/droite via <code>drive</code>, arc-en-ciel, mélodie</td></tr>
+        <tr><td><code>start_in_countdown</code> / <code>start_in_cancel</code></td><td>compte à rebours de 5&nbsp;s sur l&rsquo;OLED avec bips, puis choisit la démo sauvegardée</td></tr>
+        <tr><td><code>sw_click_action</code></td><td>un clic : compteur, petit son ; dans certains modes Lab c&rsquo;est une entrée ; sinon la page de l&rsquo;adresse pendant 5&nbsp;s</td></tr>
+        <tr><td><code>morse_send</code></td><td>transforme le texte en temps marche/arrêt ; la boucle Morse de 20&nbsp;ms les joue</td></tr>
+        <tr><td><code>guard_alarm</code></td><td>sirène, gyrophare, bond en avant et en arrière</td></tr>
+        <tr><td><code>prod_test</code></td><td>vérifications automatiques (les puces I&sup2;C répondent, images de la caméra, taille de la PSRAM, posemètre, Wi-Fi, température), puis chaque composant montré tour à tour ; PASS/FAIL</td></tr>
+        <tr><td><code>photo_booth</code> / <code>_run</code></td><td>3-2-1 sur la barre et l&rsquo;OLED, flash, la première image après = la photo</td></tr>
+        <tr><td><code>cam_recover</code> / <code>cam_boot_recover</code></td><td>si la caméra a échoué au démarrage : la désinitialiser, relancer son setup, la remettre avec les deux serveurs vidéo dans la boucle ; jusqu&rsquo;à 3 essais, à 3&nbsp;s d&rsquo;écart</td></tr>
+        <tr><td><code>ota_leds(n)</code>, <code>ota_failed</code></td><td>progression de la mise à jour sur la barre (directement sur les sorties des extenseurs), écran d&rsquo;échec</td></tr>
+        <tr><td><code>led_chase</code>, <code>rgb_test</code>, <code>motor_test</code>, <code>selftest</code></td><td>les tests de la carte</td></tr>
+        <tr><td><code>bar_all</code>, <code>bar_set_mode</code></td><td>toute la barre allumée/éteinte, changer le mode de la barre par son nom</td></tr>
+      </table>
+
+      <h3>loops.yaml : les intervals</h3>
+      <table class="wikitable">
+        <tr><th>Toutes les</th><th>Fait</th></tr>
+        <tr><td>20&nbsp;ms</td><td>Barre de LED : calcule le motif de 16 bits du mode et n&rsquo;écrit que les LED qui changent (une écriture I&sup2;C chacune)</td></tr>
+        <tr><td>20&nbsp;ms</td><td>Morse : ferme les lettres et les mots tapés sur l&rsquo;interrupteur ; joue le temps suivant d&rsquo;un texte en cours d&rsquo;envoi</td></tr>
+        <tr><td>40&nbsp;ms</td><td>Boucle de conduite : chien de garde, mélange, rampe, moteurs (voir <a href="#flow-forward">plus bas</a>)</td></tr>
+        <tr><td>100&nbsp;ms</td><td>Démos : demande des images à la caméra si besoin, puis un pas de la machine à états de la démo en cours</td></tr>
+        <tr><td>160&nbsp;ms</td><td>Propriétaire de l&rsquo;OLED : choisit la page (Max power &gt; Morse &gt; Lab &gt; yeux/horloge &gt; viseur) et redessine si besoin</td></tr>
+        <tr><td>200&nbsp;ms</td><td>Coucou : caméra couverte / découverte, d&rsquo;après le niveau de lumière</td></tr>
+        <tr><td>250&nbsp;ms</td><td>Couleur d&rsquo;état : bleu sans Wi-Fi, rouge lien perdu, orange en route, vert prêt (écrite seulement quand elle change)</td></tr>
+        <tr><td>2&nbsp;s</td><td>Veilleuse : lueur chaude après 10&nbsp;s de noir, éteinte après 3&nbsp;s de lumière</td></tr>
+        <tr><td>4&nbsp;s</td><td>Rotation des pages OLED (sautée quand un mode possède l&rsquo;OLED ou qu&rsquo;une page est tenue)</td></tr>
+        <tr><td>1&nbsp;min</td><td>Test de batterie : une minute de plus, sauvegardée</td></tr>
+      </table>
+      <p>Les modes Lab ajoutent leur propre boucle de 100&nbsp;ms dans <code>lab.yaml</code>.</p>
+
+      <h3>sensors.yaml, camera.yaml, lab.yaml</h3>
+      <ul>
+        <li><strong>sensors.yaml :</strong> l&rsquo;entrée des interrupteurs (ci-dessus), et des valeurs pour la page : RSSI du Wi-Fi, temps de marche, température de la puce, niveau de lumière, mouvement, compteurs (photos, alarmes, clics), résultats texte (test de batterie, Tortue, Morse, test de production), IP, version d&rsquo;ESPHome.</li>
+        <li><strong>camera.yaml :</strong> l&rsquo;OV2640 en 320&times;240, qualité JPEG 12, jusqu&rsquo;à 15&nbsp;i/s, 0,1&nbsp;i/s quand personne ne regarde. Son <code>on_image</code> tourne pour <em>chaque</em> image ; les serveurs sur 8080 (vidéo) et 8081 (photo).</li>
+        <li><strong>lab.yaml :</strong> la liste des modes Lab, ses globals, un composant QR code, et une boucle de 100&nbsp;ms avec une branche par mode. Un mode Lab peut demander la barre de LED (<code>lab_bar</code> &ge; 0) et les LED RGB (<code>lab_leds</code>).</li>
+      </ul>
+
+      <h2 id="cpp">Le code C++</h2>
+
+      <h3>demo_logic.h : la logique testable sur PC</h3>
+      <p>Aucun en-tête ESP32 dedans, exprès : <code>tests/run.sh</code> le compile avec g++ sur un ordinateur et lance 149 vérifications en une seconde.</p>
+      <ul>
+        <li><code>enum Mode</code>, <code>enum Lab</code> : les numéros derrière les listes Demo mode et Lab mode (même ordre que leurs options).</li>
+        <li><code>mix(x, y, k, l, r)</code> : du joystick aux roues. <code>l = y + x</code>, <code>r = y &minus; x</code>, ramenés si l&rsquo;un dépasse 1, puis multipliés par la vitesse <code>k</code>.</li>
+        <li><code>ramp(cur, tgt, step)</code> : accélérer se fait par <code>step</code> à chaque pas de 40&nbsp;ms (0,10 : de 0 à 100&nbsp;% en 0,4&nbsp;s) ; ralentir, s&rsquo;arrêter et changer de sens sont immédiats.</li>
+        <li><code>jpeg_size</code> : lit la largeur et la hauteur dans l&rsquo;en-tête d&rsquo;un JPEG, pour dimensionner le tampon de décodage sur l&rsquo;image réelle.</li>
+        <li><code>turtle::</code> le langage Tortue : découpeur, analyseur avec <code>REPEAT n [ &hellip; ]</code> imbriqués, une liste d&rsquo;étapes, et <code>step_ms</code> (durée d&rsquo;un déplacement à une vitesse donnée).</li>
+        <li><code>morse::</code> table de codes, décodeur de la clé (point ou trait selon la durée d&rsquo;appui ; une lettre se ferme après 3 unités de silence, un mot après 7) et émetteur (texte vers temps marche/arrêt).</li>
+        <li><code>lab::</code> <code>to_binary</code>, <code>life_step</code> (Jeu de la vie sur une image de 1 bit, bords qui se rejoignent), <code>line_find</code> (où est le ruban dans les lignes du bas), <code>theremin_hz</code> (lumière vers une note pentatonique), <code>rssi_leds</code> (dBm vers 0&ndash;16 LED).</li>
+      </ul>
+
+      <h3>demo.h : caméra, yeux et son</h3>
+      <ul>
+        <li><strong>Décodeur en tâche de fond.</strong> <code>submit()</code> copie une image JPEG dans un tampon en PSRAM et réveille une tâche FreeRTOS épinglée sur le cœur 0 (<code>xTaskCreatePinnedToCore</code>). Si l&rsquo;image précédente est encore en décodage, la nouvelle est sautée. La tâche (<code>job_loop</code>) décode et signale le résultat par des drapeaux (<code>vf_new</code>, <code>photo_done</code>) que la boucle principale surveille.</li>
+        <li><strong><code>decode_gray</code>.</strong> <code>jpg2rgb565</code> à l&rsquo;échelle 1/2 (image) ou 1/4 (suivi seul, environ 4&times; plus rapide), puis une passe qui fait une image grise de 128&times;64, une grille de moyennes de 32&times;16, la couleur moyenne du centre (Caméléon) et la position de la ligne (suiveur de ligne). Puis l&rsquo;auto-contraste : le pixel le plus sombre devient noir, le plus clair blanc.</li>
+        <li><strong>Suivi de mouvement.</strong> La grille est comparée à l&rsquo;image précédente ; les cases qui ont changé de plus de 18 comptent. Quelques cases = une main ; leur centre pondéré donne <code>track_x</code>, <code>track_y</code>. La moitié de l&rsquo;image ou plus = la lumière a changé ou le robot a bougé : ignoré.</li>
+        <li><strong><code>dither</code>.</strong> Floyd&ndash;Steinberg : chaque pixel devient noir ou blanc, et son erreur est répartie sur ses voisins, donc le gris apparaît comme un motif de points. Le viseur a deux tampons : l&rsquo;OLED en affiche un pendant que le décodeur remplit l&rsquo;autre, puis ils s&rsquo;échangent.</li>
+        <li><strong><code>light_level</code>.</strong> Lit les registres d&rsquo;exposition et de gain de l&rsquo;OV2640. Une pièce sombre demande une longue exposition et un fort gain : 100 &minus; 10&middot;log&#8322;(exposition &times; gain) fait un posemètre, sans capteur de plus.</li>
+        <li><strong><code>motion_update</code>.</strong> Un JPEG grossit quand la scène a plus de détails ; un saut de taille par rapport à une moyenne lente = du mouvement (chien de garde).</li>
+        <li><strong><code>eyes::draw</code>.</strong> Deux rectangles arrondis, clignements et regards en fonction du temps, humeurs dessinées en découpant des formes (joues joyeuses, sourcils fâchés, paupières fatiguées, cœurs).</li>
+        <li><strong><code>tone(out, hz)</code>.</strong> Règle la fréquence PWM du buzzer à 50&nbsp;%, et s&rsquo;en souvient pour après une mélodie.</li>
+      </ul>
+
+      <h2 id="web">La page web et drive.js</h2>
+      <p>La page à <code>http://&lt;carte&gt;/</code> est celle d&rsquo;ESPHome (version 3), stockée dans le firmware. Elle parle à la carte de deux façons :</p>
+      <ul>
+        <li><strong>Commandes :</strong> un <code>POST</code> HTTP par action, l&rsquo;URL nommant l&rsquo;entité : <code>/button/Forward/press</code>, <code>/number/Speed/set?value=80</code>, <code>/select/Demo%20mode/set?option=Moth%20%F0%9F%A6%8B</code>, <code>/switch/OLED%20eyes/turn_on</code>, <code>/light/RGB%20LEDs/turn_on?r=255&amp;g=0&amp;b=0</code>.</li>
+        <li><strong>États :</strong> la page garde une connexion ouverte sur <code>/events</code> (Server-Sent Events). Chaque fois qu&rsquo;une entité change, sur la carte ou depuis un autre téléphone, la carte pousse le nouvel état et la carte de la page se met à jour.</li>
+      </ul>
+      <p><code>drive.js</code> est ajouté à la fin de la page. Il construit trois choses en DOM simple :</p>
+      <ol>
+        <li><strong>La vue de la carte</strong> en haut : les images 3D de KiCad, intégrées au script (pas besoin d&rsquo;internet), qui basculent entre dessus et dessous.</li>
+        <li><strong>Le 🎮 Drive pad</strong> : le flux de la caméra sur le port 8080, un joystick tactile et la conduite par inclinaison du téléphone. Toutes les 160&nbsp;ms il envoie <code>/number/Drive%20X/set</code> et <code>/number/Drive%20Y/set</code> ; lâcher, fermer le pad ou cacher l&rsquo;onglet pendant qu&rsquo;il est ouvert envoie <code>/button/Stop/press</code>.</li>
+        <li><strong>Le panneau ❓ Aide</strong> : une ligne par commande, groupées comme la page, avec une recherche.</li>
+      </ol>
+
+      <h2 id="flows">D&rsquo;un clic à l&rsquo;action</h2>
+
+      <h3 id="flow-forward">Le bouton Forward</h3>
+      <div class="diagram" style="text-align:center"><svg viewBox="0 0 780 300" xmlns="http://www.w3.org/2000/svg" direction="ltr" style="max-width:100%;height:auto;font-family:system-ui,Arial,sans-serif;font-size:12px" role="img" aria-label="Du bouton Forward au moteur">
+  <defs>
+    <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#1565c0"/></marker>
+    <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e7d32"/></marker>
+  </defs>
+  <style>
+    .fb{fill:#fff;stroke:#555;stroke-width:1.2}
+    .fk{fill:#eaf2fb;stroke:#1565c0;stroke-width:1.4}
+    .fh{fill:#fdf0e6;stroke:#c25e00;stroke-width:1.4}
+    .ft{font-weight:700;fill:#202122}
+    .fs{fill:#54595d;font-size:11px}
+    .fw{stroke:#1565c0;stroke-width:2;fill:none;marker-end:url(#fa)}
+    .fe{stroke:#2e7d32;stroke-width:2;fill:none;stroke-dasharray:5 4;marker-end:url(#fb)}
+  </style>
+  <rect class="fb" x="10" y="20" width="140" height="56" rx="6"/><text class="ft" x="80" y="42" text-anchor="middle">Navigateur</text><text class="fs" x="80" y="60" text-anchor="middle">clic « Forward »</text>
+  <path class="fw" d="M150 48H190"/><text class="fs" x="152" y="40">HTTP</text>
+  <rect class="fk" x="192" y="20" width="170" height="56" rx="6"/><text class="ft" x="277" y="42" text-anchor="middle">web_server :80</text><text class="fs" x="277" y="60" text-anchor="middle">POST /button/Forward/press</text>
+  <path class="fw" d="M362 48H402"/>
+  <rect class="fk" x="404" y="20" width="170" height="56" rx="6"/><text class="ft" x="489" y="42" text-anchor="middle">button on_press</text><text class="fs" x="489" y="60" text-anchor="middle">script drive(x=0, y=1)</text>
+  <path class="fw" d="M574 48H614"/>
+  <rect class="fk" x="616" y="20" width="155" height="56" rx="6"/><text class="ft" x="693" y="42" text-anchor="middle">globals</text><text class="fs" x="693" y="60" text-anchor="middle">drive_x, drive_y, last_cmd</text>
+  <path class="fw" d="M693 76V112"/>
+  <rect class="fk" x="560" y="114" width="210" height="70" rx="6"/><text class="ft" x="665" y="136" text-anchor="middle">interval 40 ms (conduite)</text><text class="fs" x="665" y="154" text-anchor="middle">watchdog · demo::mix · demo::ramp</text><text class="fs" x="665" y="170" text-anchor="middle">apply() seulement si changé</text>
+  <path class="fw" d="M560 149H520"/>
+  <rect class="fk" x="350" y="114" width="168" height="70" rx="6"/><text class="ft" x="434" y="136" text-anchor="middle">fan hbridge</text><text class="fs" x="434" y="154" text-anchor="middle">motor_a / motor_b</text><text class="fs" x="434" y="170" text-anchor="middle">vitesse %, sens</text>
+  <path class="fw" d="M350 149H310"/>
+  <rect class="fk" x="160" y="114" width="148" height="70" rx="6"/><text class="ft" x="234" y="136" text-anchor="middle">LEDC PWM</text><text class="fs" x="234" y="154" text-anchor="middle">canaux 2–5, 5 kHz</text><text class="fs" x="234" y="170" text-anchor="middle">GPIO13, 2, 15, 14</text>
+  <path class="fw" d="M160 149H120"/>
+  <rect class="fh" x="10" y="114" width="108" height="70" rx="6"/><text class="ft" x="64" y="136" text-anchor="middle">L9110</text><text class="fs" x="64" y="154" text-anchor="middle">U2, U4</text><text class="fs" x="64" y="170" text-anchor="middle">→ roues</text>
+  <path class="fe" d="M277 20V8H80V18"/><text class="fs" x="286" y="12" style="fill:#2e7d32">/events : nouveaux états renvoyés à la page</text>
+  <rect class="fb" x="10" y="214" width="760" height="70" rx="6"/>
+  <text class="ft" x="24" y="236">Pas de nouvelle commande avant « Drive timeout » (1 s) ?</text>
+  <text class="fs" x="24" y="256">la même boucle de 40 ms appelle stop_all : drive_x = drive_y = 0, moteurs coupés, puis frein (entrées du L9110 en haut).</text>
+  <text class="fs" x="24" y="274">Appuyer de nouveau, ou le Drive pad qui envoie 6 fois par seconde, fait continuer.</text>
+</svg></div>
+      <ol>
+        <li><strong>Navigateur.</strong> La carte <em>Forward</em> envoie <code>POST /button/Forward/press</code>.</li>
+        <li><strong>web_server</strong> trouve l&rsquo;entité bouton nommée « Forward » et l&rsquo;appuie.</li>
+        <li><strong>controls.yaml :</strong> son <code>on_press</code> lance <code>script.execute: { id: drive, x: 0, y: 1 }</code>.</li>
+        <li><strong>scripts.yaml, <code>drive</code> :</strong> <code>drive_x = 0</code>, <code>drive_y = 1</code>, <code>last_cmd = millis()</code>, <code>link_lost = false</code>. C&rsquo;est tout : la requête reçoit sa réponse.</li>
+        <li><strong>loops.yaml, la boucle de conduite de 40&nbsp;ms</strong>, à son passage suivant (au plus 40&nbsp;ms plus tard) :
+          <ol>
+            <li>chien de garde : une commande attend et la dernière a moins de <em>Drive timeout</em> : on continue ;</li>
+            <li>vitesse : <code>k = Speed / 100</code> (ou <code>speed_override</code>), par exemple 0,6 ;</li>
+            <li><code>demo::mix(0, 1, 0.6)</code> donne gauche = droite = 0,6 ;</li>
+            <li><code>demo::ramp</code> rapproche <code>cur_l</code>, <code>cur_r</code> de 0,10 par passage : 0,1, 0,2&hellip; 0,6 en 6 passages (240&nbsp;ms) ;</li>
+            <li><code>apply()</code> : le moteur A reçoit &minus;0,6 car <code>invert_left</code> est vrai, le moteur B +0,6. Un moteur n&rsquo;est écrit que si sa vitesse ou son sens change.</li>
+          </ol>
+        </li>
+        <li><strong>outputs.yaml, <code>fan: hbridge</code> :</strong> vitesse 60, sens avant ou arrière, deviennent deux niveaux PWM pour les deux broches du moteur.</li>
+        <li><strong>LEDC</strong> change le rapport cyclique sur GPIO13/GPIO2 et GPIO15/GPIO14 ; les <strong>L9110</strong> envoient la batterie dans les moteurs.</li>
+        <li><strong>Retour vers la page :</strong> la boucle d&rsquo;état (250&nbsp;ms) met les LED RGB en orange ; le compteur de vitesse sur la barre (toutes les 50&nbsp;ms) montre 5 LED jaunes et 5 vertes ; <code>/events</code> pousse les nouvelles valeurs.</li>
+        <li><strong>Une seconde plus tard</strong> (Drive timeout), pas de nouvelle commande : la boucle de conduite lance <code>stop_all</code> : roues coupées et freinées, LED de nouveau vertes. Appuyer de nouveau sur <em>Forward</em> avant la seconde fait continuer.</li>
+      </ol>
+
+      <h3 id="flow-pad">Le joystick du Drive pad</h3>
+      <ol>
+        <li>Bouger le bouton donne x, y entre &minus;100 et 100 (arrondis à 5). L&rsquo;inclinaison fait pareil à partir de l&rsquo;angle du téléphone.</li>
+        <li>Toutes les 160&nbsp;ms, <code>drive.js</code> envoie <code>POST /number/Drive%20X/set?value=x</code> et pareil pour Y.</li>
+        <li>Le <code>set_action</code> de chaque nombre lance <code>drive</code> avec <code>x / 100</code> et la valeur actuelle de l&rsquo;autre : X et Y arrivent séparément mais se combinent.</li>
+        <li>Ensuite, c&rsquo;est la même boucle de conduite. Comme le pad envoie 6 fois par seconde, bien dans le délai d&rsquo;1&nbsp;s, le robot roule tant qu&rsquo;on tient le bouton, et s&rsquo;arrête en moins d&rsquo;une seconde si le téléphone perd le Wi-Fi.</li>
+      </ol>
+
+      <h3 id="flow-demo">Choisir une démo</h3>
+      <ol>
+        <li>La liste envoie <code>POST /select/Demo%20mode/set?option=Explorer%20%F0%9F%A4%96</code>.</li>
+        <li>Le lambda <code>on_value</code> de <code>demo_sel</code> reçoit le numéro <code>i</code> de l&rsquo;option : <code>demo_mode = i</code>, <code>demo_state = 0</code>, règle ou efface <code>speed_override</code>, lance ou termine un test de batterie, remet à zéro les valeurs de la démo et règle le message de l&rsquo;OLED.</li>
+        <li>La <strong>boucle des démos de 100&nbsp;ms</strong> fait tourner la machine à états de ce mode. Explorer : l&rsquo;état 0 avance pendant 3&ndash;8&nbsp;s, l&rsquo;état 2 tourne pendant un temps au hasard, l&rsquo;état 1 recule après un choc. Chaque passage appelle <code>go(x, y)</code>, c&rsquo;est-à-dire <code>drive(x, y)</code> : la démo passe donc par la même boucle de conduite, le même curseur Speed, la même rampe et le même chien de garde qu&rsquo;une personne.</li>
+        <li>Un appui sur un micro-interrupteur met <code>bump_pending</code> (dans l&rsquo;<code>on_press</code> de <code>sw_any</code>) ; le passage suivant va à l&rsquo;état 1.</li>
+        <li><em>Stop</em> ou Demo mode sur Off : <code>stop_all</code> remet la liste sur Off, ce qui relance <code>on_value</code> avec <code>i = 0</code>.</li>
+      </ol>
+
+      <h3 id="flow-led">Une LED de la barre</h3>
+      <ol>
+        <li>Avec <em>LED bar mode</em> sur Manual, l&rsquo;interrupteur <em>🟡 Y3 · D7</em> envoie <code>POST /light/%F0%9F%9F%A1%20Y3%20%C2%B7%20D7/turn_on</code>.</li>
+        <li>La lumière <code>binary</code> <code>l_y3</code> allume sa sortie <code>out_y3</code>.</li>
+        <li><code>out_y3</code> est la broche 2 de <code>pcf_yellow</code>, <code>inverted: true</code> : allumer veut dire écrire 0.</li>
+        <li>Le composant PCF8574 garde les 8 bits de la puce ; il met le bit 2 à 0 et écrit l&rsquo;octet entier à l&rsquo;adresse 0x38 sur le bus I&sup2;C (environ 0,2&nbsp;ms à 100&nbsp;kHz).</li>
+        <li>P2 de U3 passe à 0 : le courant va du 3V3 à travers D7 et R3 dans la broche, et D7 s&rsquo;allume.</li>
+      </ol>
+      <p>Dans tout autre mode de barre, la boucle de 20&nbsp;ms fait la même chose pour plusieurs LED à la fois, en n&rsquo;écrivant que celles qui changent.</p>
+
+      <h3 id="flow-rgb">Une couleur RGB</h3>
+      <ol>
+        <li><em>LED colour</em> &rarr; Blue envoie <code>POST /select/LED%20colour/set?option=Blue</code>.</li>
+        <li>Son <code>set_action</code> coupe <em>Status LEDs auto</em> (pour que la boucle d&rsquo;état laisse les LED tranquilles), puis appelle <code>rgb_chain.turn_on()</code> avec l&rsquo;effet None, RGB (0, 0, 1), luminosité 0,6.</li>
+        <li>Le composant light calcule les valeurs sur 8 bits de chaque LED (avec correction gamma), les met dans l&rsquo;ordre GRB, et le périphérique RMT envoie 4 &times; 24 bits sur GPIO4.</li>
+        <li>D3 garde les 24 premiers bits et passe le reste à D2, D1, D4.</li>
+      </ol>
+
+      <h3 id="flow-switch">Un interrupteur de la carte</h3>
+      <ol>
+        <li>Appui sur SW1 : GPIO0 est tenue à 0. Le lambda de <code>sw_any</code> voit 200 zéros et renvoie vrai ; 30&nbsp;ms plus tard (le filtre), le capteur passe à vrai.</li>
+        <li><code>on_press</code> : annule Start in, note l&rsquo;heure (les yeux ont l&rsquo;air surpris), lance une note de Morse si la clé Morse est active, met <code>bump_pending</code> en Explorer et en Sumo, ou arrête les roues si <em>Switch = bumper stop</em> est actif et que le robot roule.</li>
+        <li>Relâché après 30&ndash;800&nbsp;ms : <code>on_click</code> lance <code>sw_click_action</code> : compteur +1, petit clic ; en Binary quiz il ajoute à ta réponse, dans Life il repart de la caméra, en Theremin et Wi-Fi hunt il coupe le son ; sinon <code>oled_hold_until = maintenant + 5 s</code> et <code>page_network</code> est affichée. Toutes les boucles de pages respectent cette attente : l&rsquo;adresse reste 5&nbsp;s quel que soit le mode.</li>
+        <li>Tenu 1&ndash;2,5&nbsp;s : autotest. Tenu 3&ndash;10&nbsp;s : test de production.</li>
+      </ol>
+
+      <h3 id="flow-camera">Une image de la caméra jusqu&rsquo;à l&rsquo;OLED (viseur)</h3>
+      <ol>
+        <li><em>OLED viewfinder</em> activé : l&rsquo;interrupteur affiche <code>page_viewfinder</code>.</li>
+        <li>La boucle des démos de 100&nbsp;ms appelle <code>cam.request_image()</code> : les images continuent d&rsquo;arriver même si personne ne regarde la vidéo.</li>
+        <li>Pour chaque image, <code>on_image</code> (boucle principale, cœur 1) tourne ; au plus toutes les 250&nbsp;ms il appelle <code>demo::submit(&hellip;, JOB_VIEWFINDER)</code>, qui copie le JPEG et réveille le décodeur.</li>
+        <li>La tâche de décodage (cœur 0) décode à l&rsquo;échelle 1/2, fait l&rsquo;image grise, la trame dans le tampon de derrière, échange les tampons, met <code>vf_new</code>.</li>
+        <li>La boucle OLED de 160&nbsp;ms voit <code>vf_new</code> et appelle <code>oled.update()</code> ; <code>page_viewfinder</code> dessine les bits ; le composant SSD1306 envoie 1024 octets par l&rsquo;I&sup2;C (environ 100&nbsp;ms).</li>
+      </ol>
+      <p>Résultat : environ 4 images par seconde sur l&rsquo;OLED, sans que la boucle principale attende jamais un décodage.</p>
+
+      <h3 id="flow-ota">Une mise à jour du firmware</h3>
+      <ol>
+        <li><code>./launch.sh</code> (ou <code>esphome upload</code>) se connecte au port 3232, envoie l&rsquo;empreinte du mot de passe, puis le nouveau firmware par blocs.</li>
+        <li><code>on_begin</code> : <code>stop_all</code>, barre de LED en pause, page de mise à jour affichée.</li>
+        <li><code>on_progress</code>, environ une fois par seconde : pourcentage sur l&rsquo;OLED, une LED de la barre tous les 6&nbsp;%.</li>
+        <li>Le firmware est écrit dans la deuxième partition d&rsquo;application. <code>on_end</code> : « OK », 16 LED, <code>ota_done = true</code> sauvegardé en flash.</li>
+        <li><code>on_shutdown</code> : « Restarting&hellip; ». L&rsquo;ESP32 redémarre sur la nouvelle partition.</li>
+        <li>Au démarrage, <code>ota_done</code> est vrai : « Updated » et l&rsquo;heure de compilation pendant 5&nbsp;s, puis il est effacé.</li>
+      </ol>
+
+      <h2 id="timing">Le temps : boucles et deux cœurs</h2>
+      <ul>
+        <li><strong>Le cœur 1</strong> fait tourner la boucle principale d&rsquo;ESPHome : le <code>loop()</code> de chaque composant, chaque interval, chaque automatisation, les réponses du serveur web. Une chose à la fois.</li>
+        <li><strong>Le cœur 0</strong> fait tourner le Wi-Fi et la pile réseau, la tâche de capture du driver de caméra, et la tâche de décodage de ce firmware.</li>
+        <li>La chose la plus lente de la boucle principale est l&rsquo;OLED : environ 100&nbsp;ms par image complète sur le bus à 100&nbsp;kHz. C&rsquo;est pour ça que la boucle OLED ne redessine que si quelque chose a changé, et qu&rsquo;ESPHome écrit parfois « took a long time for an operation ».</li>
+        <li>Les données partagées entre les cœurs (les résultats du décodeur) ne sont écrites que d&rsquo;un côté, marquées <code>volatile</code>, et transmises par de simples drapeaux ; le viseur utilise deux tampons pour que l&rsquo;OLED ne lise jamais une image à moitié écrite.</li>
+      </ul>
+
+      <h2 id="safety">Sécurité : ce qui arrête les roues</h2>
+      <ol>
+        <li><strong>Au démarrage :</strong> moteurs <code>ALWAYS_OFF</code>, <code>stop_all</code> lancé, Demo mode démarre toujours sur Off.</li>
+        <li><strong>Chien de garde :</strong> pas de commande de conduite pendant <em>Drive timeout</em> (1&nbsp;s) = arrêt. Une démo qui n&rsquo;envoie plus rien n&rsquo;a que ses roues remises à zéro, jusqu&rsquo;à son passage suivant.</li>
+        <li><strong>Lien perdu :</strong> le Wi-Fi ou l&rsquo;API tombe pendant qu&rsquo;on conduit à la main = arrêt, LED rouges.</li>
+        <li><strong>Pare-chocs :</strong> un micro-interrupteur pendant qu&rsquo;on roule = arrêt (interrupteur <em>Switch = bumper stop</em>).</li>
+        <li><strong>Stop</strong> arrête tout ce qui bouge : démos, danse, alarme, tests moteurs et de production, Start in.</li>
+        <li><strong>Avant une mise à jour :</strong> <code>stop_all</code>.</li>
+        <li><strong>Start in</strong> seulement après une vraie mise sous tension, jamais après un plantage, un brown-out ou une mise à jour (pas de boucle de redémarrages), avec un compte à rebours de 5&nbsp;s que tout appui annule.</li>
+      </ol>
+
+      <h2 id="saved">Ce qui est gardé après un redémarrage</h2>
+      <p>ESPHome garde des valeurs dans la flash de l&rsquo;ESP32 (NVS), au plus une fois par minute ici. Gardés : Speed, Drive timeout, les réglages et textes de la Tortue et du Morse, les seuils, le mode et le pas de la barre, Start in, Eyes mood, la plupart des interrupteurs (<code>RESTORE_DEFAULT_ON/OFF</code>), et les drapeaux du test de batterie et de la mise à jour. Jamais gardés, exprès : Demo mode, Lab mode, Drive X/Y, la clé Morse, le viseur, le phare, et <code>speed_override</code>. Une carte qui redémarre ne se met jamais à rouler toute seule, sauf par <em>Start in</em>.</p>
+
+      <h2 id="build">Du YAML à la carte qui tourne</h2>
+      <ol>
+        <li><code>esphome config</code> : fusionne les packages, remplace les substitutions et les secrets, vérifie chaque option.</li>
+        <li><code>esphome compile</code> : écrit le programme C++ dans <code>.esphome/build/esp32-cam-plugin/src/</code> (<code>main.cpp</code> contient chaque composant, lambda et automatisation), puis PlatformIO le compile avec le cœur Arduino ESP32 et fait l&rsquo;édition de liens : environ 1,46&nbsp;Mo, 39&nbsp;% de RAM, 80&nbsp;% de flash.</li>
+        <li><code>esphome upload</code> : par USB-série la première fois (SW1 tenu au reset), puis par Wi-Fi.</li>
+        <li><code>launch.sh</code> fait tout ça depuis un menu, avec son propre environnement Python 3.12 et son propre dossier PlatformIO, et lance d&rsquo;abord les tests sur PC.</li>
+      </ol>
+
+      <h2 id="rest">Piloter la carte depuis un script</h2>
+      <p>Toute entité de la page s&rsquo;utilise depuis n&rsquo;importe quoi qui parle HTTP. Les noms sont encodés pour l&rsquo;URL :</p>
+      <pre><code>B=http://esp32-cam-plugin-xxxxxx.local
+curl -X POST -d "" "$B/button/Forward/press"
+curl -X POST -d "" "$B/number/Speed/set?value=80"
+curl -X POST -d "" "$B/number/Drive%20Y/set?value=60"      # renvoyer avant 1 s
+curl -X POST -d "" "$B/select/LED%20colour/set?option=Green"
+curl -X POST -d "" "$B/switch/OLED%20eyes/turn_on"
+curl -X POST -d "" "$B/button/Stop/press"
+curl "$B/sensor/Light%20level"                             # lire une valeur (JSON)
+curl -N "$B/events"                                        # voir chaque changement en direct</code></pre>
+
+      <hr>
+      <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-hardware.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; firmware ESPHome &amp; démos</a></p>
+
+</article>
+  </div>
+</div>
+
+</body>
+</html>
