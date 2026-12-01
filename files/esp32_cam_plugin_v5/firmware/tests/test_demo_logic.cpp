@@ -148,6 +148,10 @@ static void test_turtle_timing() {
   CHECK(t::step_ms({t::LEFT, 90}, 20, 180, 60, 100) == 300);         // faster: shorter
   CHECK(t::step_ms({t::WAIT, 300}, 20, 180, 60, 30) == 300);         // waits are not stretched
   CHECK(t::step_ms({t::BEEP, 0}, 20, 180, 60, 60) == 0);
+  // ramp compensation: at 60 % the start takes 240 ms and loses half of it
+  CHECK(t::step_ms({t::FWD, 30}, 20, 180, 60, 60, 400) == 1620);
+  CHECK(t::step_ms({t::RIGHT, 90}, 20, 180, 60, 100, 400) == 500);  // 300 ms + 200 ms ramp
+  CHECK(t::step_ms({t::WAIT, 300}, 20, 180, 60, 60, 400) == 300);   // waits: no ramp
   CHECK(t::step_ms({t::FWD, 10}, 0, 0, 0, 0) == 10000);              // bad settings: no divide by 0
 }
 
@@ -157,9 +161,19 @@ static void test_modes() {
   CHECK(demo::MODE_SUMO == 6);
   CHECK(demo::MODE_MAXPOWER == 7);
   CHECK(demo::MODE_LINE == 8);
-  CHECK(demo::MODE_COUNT == 9);
+  CHECK(demo::MODE_CARDS == 9 && demo::MODE_MAZE == 10 && demo::MODE_HUNT == 11);
+  CHECK(demo::MODE_COUNT == 12);
+  // colour cards / hunt: what the camera's average colour means
+  CHECK(demo::classify_colour(200, 40, 40) == demo::COL_RED);
+  CHECK(demo::classify_colour(40, 180, 60) == demo::COL_GREEN);
+  CHECK(demo::classify_colour(40, 80, 200) == demo::COL_BLUE);
+  CHECK(demo::classify_colour(210, 190, 40) == demo::COL_YELLOW);
+  CHECK(demo::classify_colour(220, 140, 40) == demo::COL_YELLOW);   // orange-ish yellow paper
+  CHECK(demo::classify_colour(200, 200, 195) == demo::COL_NONE);    // white floor
+  CHECK(demo::classify_colour(120, 110, 100) == demo::COL_NONE);    // grey / beige floor
+  CHECK(demo::classify_colour(30, 10, 10) == demo::COL_NONE);       // too dark
   // must match the "Lab mode" options
-  CHECK(demo::LAB_OFF == 0 && demo::LAB_THEREMIN == 1 && demo::LAB_QR == 8 && demo::LAB_COUNT == 9);
+  CHECK(demo::LAB_OFF == 0 && demo::LAB_THEREMIN == 1 && demo::LAB_QR == 8 && demo::LAB_PET == 9 && demo::LAB_COUNT == 10);
 }
 
 namespace lab = demo::lab;
@@ -234,7 +248,45 @@ static void test_theremin_and_wifi() {
   CHECK(lab::rssi_leds(0) == 0);                                    // no reading
 }
 
+static void test_bright_spot() {
+  int col[100];
+  float x = 0, wide = 0;
+  for (int i = 0; i < 100; i++) col[i] = 60;                 // a flat grey picture: no light
+  CHECK(!demo::bright_spot(col, 100, 60, x, wide));
+  for (int i = 80; i < 90; i++) col[i] = 250;                // a lamp on the right
+  CHECK(demo::bright_spot(col, 100, 70, x, wide));
+  CHECK(x > 0.6f && x < 0.8f);
+  CHECK(wide > 0.09f && wide < 0.11f);
+  for (int i = 0; i < 100; i++) col[i] = 60;
+  for (int i = 5; i < 15; i++) col[i] = 240;                 // on the left
+  CHECK(demo::bright_spot(col, 100, 70, x, wide) && x < -0.7f);
+  for (int i = 0; i < 100; i++) col[i] = 60;
+  for (int i = 45; i < 55; i++) col[i] = 230;                // straight ahead
+  CHECK(demo::bright_spot(col, 100, 70, x, wide) && std::fabs(x) < 0.05f);
+  for (int i = 0; i < 100; i++) col[i] = i < 70 ? 250 : 120; // right in front of it: wide
+  CHECK(demo::bright_spot(col, 100, 180, x, wide) && wide > 0.6f);
+  CHECK(!demo::bright_spot(col, 1, 0, x, wide));             // too small
+}
+
+static void test_finish_line() {
+  namespace lab = demo::lab;
+  const int w = 40, h = 30;
+  static int16_t g[w * h];
+  for (int i = 0; i < w * h; i++) g[i] = 200;                        // a light floor
+  CHECK(!lab::finish_line(g, w, h, 6, false));
+  for (int y = 24; y < 30; y++) for (int x = 18; x < 22; x++) g[y * w + x] = 30;   // the line itself: narrow
+  CHECK(!lab::finish_line(g, w, h, 6, false));
+  for (int y = 24; y < 30; y++) for (int x = 0; x < w; x++) g[y * w + x] = 30;     // a strip across: finish
+  CHECK(lab::finish_line(g, w, h, 6, false));
+  CHECK(!lab::finish_line(g, w, h, 6, true));                       // a light line track: not this
+  for (int i = 0; i < w * h; i++) g[i] = 30;                         // all dark (a shadow): no
+  CHECK(!lab::finish_line(g, w, h, 6, false));
+  CHECK(!lab::finish_line(g, w, h, 20, false));                     // band too tall for the picture
+}
+
 int main() {
+  test_finish_line();
+  test_bright_spot();
   test_turtle();
   test_morse();
   test_jpeg_size();

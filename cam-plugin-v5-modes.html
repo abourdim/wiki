@@ -69,7 +69,7 @@
           <tr><th>Où</th><td>Page web, carte 🎮 Demos, <em>Demo mode</em></td></tr>
           <tr><th>Code</th><td><code>packages/loops.yaml</code> (un pas toutes les 100&nbsp;ms), <code>demo.h</code> (caméra), <code>demo_logic.h</code> (calculs, testés sur PC)</td></tr>
           <tr><th>Capteurs</th><td>la caméra, les 3 interrupteurs sur GPIO0</td></tr>
-          <tr><th>Modes</th><td>Explorer, Papillon, Chien de garde, Suivre, Tortue, Sumo, Max power, Suiveur de ligne</td></tr>
+          <tr><th>Modes</th><td>Explorer, Papillon, Chien de garde, Suivre, Tortue, Sumo, Max power, Suiveur de ligne, Cartes de couleur, Labyrinthe, Chasse à la couleur (+ l'Animal, un mode Labo)</td></tr>
           <tr><th>Voir aussi</th><td><a href="cam-plugin-v5-software.html">Logiciel</a> &middot; <a href="cam-plugin-v5-hardware.html">Matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">Firmware &amp; démos</a></td></tr>
         </table>
       </div>
@@ -89,6 +89,10 @@
           <li><a href="#line">Suiveur de ligne 🛣️</a></li>
           <li><a href="#turtle">Tortue 🐢</a></li>
           <li><a href="#maxpower">Max power ⚡</a></li>
+          <li><a href="#cards">Cartes de couleur 🎨</a></li>
+          <li><a href="#maze">Labyrinthe 🧩</a></li>
+          <li><a href="#hunt">Chasse à la couleur 🎯</a></li>
+          <li><a href="#pet">Animal 🐶 (Labo)</a></li>
         </ol>
       </div>
 
@@ -193,6 +197,21 @@
       <div class="cpw" data-w="m_maxpower"></div>
       <p>Comment donner le résultat si la batterie est morte ? Chaque minute, le compteur de minutes est sauvé en flash. Au prochain allumage, la carte lit la <em>raison du redémarrage</em> : une mise sous tension veut dire que la batterie est vide ; un brown-out dans les 5 premières minutes veut dire que les moteurs ont fait chuter la tension (ce n&rsquo;est pas un résultat de batterie) ; autre chose (un redémarrage, une mise à jour) a seulement interrompu le test. Le résultat s&rsquo;affiche sur l&rsquo;OLED et la page web : « Last max-power run ».</p>
 
+
+      <h2 id="cards">Cartes de couleur 🎨</h2>
+      <p>Programmer sans écran : posez des cartes en papier au sol, le robot leur obéit. Il avance doucement (45&nbsp;%) et, dans chaque image, fait la moyenne de la couleur du sol juste devant : le quart bas de l'image, le tiers du milieu de sa largeur.</p>
+      <table class="wikitable"><tr><th>Carte</th><th>Ordre</th></tr>
+        <tr><td>🟩 verte</td><td>un sprint : pleine vitesse pendant 1,2&nbsp;s</td></tr>
+        <tr><td>🟥 rouge</td><td>stop pendant 3&nbsp;s</td></tr>
+        <tr><td>🟦 bleue</td><td>un quart de tour à gauche</td></tr>
+        <tr><td>🟨 jaune (ou orange)</td><td>un quart de tour à droite</td></tr></table>
+      <p>Quelle couleur ? <code>classify_colour</code> (dans <code>demo_logic.h</code>, testé sur PC) écarte d'abord ce qui n'est pas une couleur : trop sombre (canal le plus fort sous 50), ou gris, blanc et beige (le canal le plus fort moins de 35&nbsp;% au-dessus du plus faible). Puis le plus grand de rouge, vert, bleu gagne ; un rouge avec beaucoup de vert est jaune. La même couleur dans <strong>deux images de suite</strong> donne un ordre (une seule image peut être le bord d'une carte). Après un ordre, le robot roule 0,9&nbsp;s pour sortir de la carte avant de relire. Les quarts de tour utilisent l'étalonnage Tortue (<em>Tortue degrés par seconde</em>) : étalonnez d'abord la Tortue, et bleu + bleu = un demi-tour.</p>
+      <h2 id="maze">Labyrinthe 🧩</h2>
+      <p>Le plus vieux truc des labyrinthes : garder une main sur le mur et marcher. Le robot n'a pas de capteur de côté, donc il <em>tourne doucement à droite</em> (28&nbsp;% de virage, 75&nbsp;% d'avance) jusqu'à ce que ses boutons avant touchent un mur. Un choc = recule 0,35&nbsp;s et tourne à gauche 0,38&nbsp;s ; un deuxième choc en moins de 2,5&nbsp;s = un coin : tourne plus longtemps (0,65&nbsp;s). Suivre le mur de droite sort toujours d'un labyrinthe dont tous les murs sont reliés au mur extérieur ; une île au milieu peut le tromper (essayez !).</p>
+      <h2 id="hunt">Chasse à la couleur 🎯</h2>
+      <p>Le Papillon avec une couleur. Choisissez <em>Couleur à chasser</em> (rouge, vert, bleu, jaune). Dans chaque image, chaque pixel est classé comme une carte ; une colonne avec 4 pixels ou plus de la couleur compte, et 3 colonnes font une cible. Sa place (gauche &hellip; droite) et sa largeur dirigent le robot exactement comme la lumière du Papillon : regarder, tourner selon l'écart, s'approcher ; rien vu = tourner pour chercher ; la couleur remplit presque la moitié de la vue = <em>trouvé</em>, une mélodie et une danse.</p>
+      <h2 id="pet">Animal 🐶 (mode Labo)</h2>
+      <p>Pas une démo mais un mode Labo : un animal robot avec un sentiment, la <em>joie</em>, de 0 à 100. Il perd 1 point toutes les 4&nbsp;s. Une caresse (un clic sur un bouton) donne 12 et il ronronne, avec des yeux amoureux ; 6 caresses en 4&nbsp;s, c'est trop : il grogne et perd 10. Quand la caméra dit qu'il fait noir (niveau de lumière sous 12), il s'endort et retrouve doucement sa joie. Sous 25 il est triste et gémit toutes les 20&nbsp;s. Ses yeux montrent son humeur, l'anneau jaune et une barre sur l'OLED sa joie, et les LED RVB sa couleur (vert content, rose amoureux, bleu triste, violet endormi, rouge fâché).</p>
       <hr>
       <p class="hatnote">Articles connexes : <a href="cam-plugin-v5-software.html">Carte d&rsquo;extension ESP32-CAM v5 &mdash; comment fonctionne le logiciel</a> &middot; <a href="cam-plugin-v5-hardware.html">v5 &mdash; comment fonctionne le matériel</a> &middot; <a href="cam-plugin-v5-esphome.html">v5 &mdash; firmware ESPHome &amp; démos</a></p>
 

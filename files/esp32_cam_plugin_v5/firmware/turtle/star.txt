@@ -1,0 +1,2 @@
+# A five-pointed star: turn 144 degrees five times (5 x 144 = 720 = two full turns)
+REPEAT 5 [F40 R144]

@@ -193,6 +193,10 @@ script:
             case demo::LAB_LIFE:
               id(life_seeded) = false;                  // start again from the camera
               return;
+            case demo::LAB_PET:                         // a pat
+              id(pet_clicks)++;
+              id(pet_click_ms) = millis();
+              return;
             case demo::LAB_THEREMIN:
             case demo::LAB_WIFI_HUNT:
               id(lab_mute) = !id(lab_mute);
@@ -202,9 +206,47 @@ script:
             default:
               break;
           }
+          // Double click: say the address (Morse + LED rings), for when the OLED can't be read
+          static uint32_t last_click = 0;
+          const uint32_t now = millis();
+          if (now - last_click < 700) { last_click = 0; id(say_address).execute(); }
+          else last_click = now;
           id(oled_hold_until) = millis() + 5000;
           id(oled).show_page(id(page_network));
           id(oled).update();
+
+  # Double click: the address without the OLED (out of sight, or broken). The last
+  # number of the IP, 192.168.1.<19>, in Morse beeps and white flashes, and in
+  # binary on the yellow ring (Y1 = 1, Y2 = 2 ... Y8 = 128) for 12 s; the green
+  # ring shows the number before it (192.168.<1>.19). On a PC: robot.py find.
+  - id: say_address
+    mode: restart
+    then:
+      - lambda: |-
+          int a = 0, b = 0, c = 0, d = 0;
+          if (sscanf(id(ip).state.c_str(), "%d.%d.%d.%d", &a, &b, &c, &d) != 4) {
+            id(buzzer).play("no:d=8,o=5,b=160:g,c");                    // no address yet
+            return;
+          }
+          ESP_LOGI("switch", "Double click: the address ends in %d (%s)", d, id(ip).state.c_str());
+          id(test_msg) = "Address ..." + to_string(c) + "." + to_string(d);
+          const bool was_sending = demo::morse::sending_index >= 0;   // as morse_send does
+          demo::morse::prepare(to_string(d));
+          if (!was_sending) id(leds_take).execute();
+          demo::morse::sending_index = 0;
+          demo::morse::beat_end = millis() + 600;
+          id(morse_dirty) = true;
+          id(bar_paused) = true;                                       // the rings are ours for 12 s
+          const uint32_t m = (uint32_t) (d & 0xFF) | ((uint32_t) (c & 0xFF) << 8);
+          for (int i = 0; i < 16; i++) {
+            auto *l = i < 8 ? id(bar_y)[i] : id(bar_g)[i - 8];
+            auto call = (m & (1u << i)) ? l->turn_on() : l->turn_off();
+            call.perform();
+          }
+          id(bar_mask) = (int) m;
+      - delay: 12s
+      - globals.set: { id: bar_paused, value: "false" }
+      - globals.set: { id: bar_mask, value: "-1" }    # the animation writes every LED again
 
   # ------------------------------------------------------------ Morse send
   - id: morse_send
@@ -233,6 +275,11 @@ script:
       - lambda: |-
           id(guard_count)++;
           id(test_msg) = "INTRUDER! #" + to_string(id(guard_count));
+          // the intruder's photo: the next camera frame, decoded like the photo booth's
+          if (!id(cam).is_failed() && !id(photo_booth_run).is_running()) {
+            demo::photo_done = false;
+            id(photo_pending) = true;
+          }
           id(guard_alarms).publish_state(id(guard_count));
           if (!id(eyes_switch).state) {            // with eyes on, they get angry instead
             id(oled_hold_until) = millis() + 6000;
@@ -244,19 +291,74 @@ script:
       - script.execute: leds_take
       - globals.set: { id: guard_leds, value: "true" }
       - light.turn_on: { id: rgb_chain, brightness: 100%, effect: "Police" }
-      - rtttl.play: "siren:d=8,o=6,b=180:c,g5,c,g5,c,g5,c,g5"
+      - lambda: |-
+          // "Guard sound": 0 Bark, 1 Siren, 2 Both (the siren, then the barks)
+          const auto s = id(guard_sound_sel).active_index();
+          const int k = s.has_value() ? (int) s.value() : 0;
+          if (k == 1 || k == 2) id(buzzer).play("siren:d=8,o=6,b=180:c,g5,c,g5,c,g5,c,g5");
+          if (k == 0) id(bark).execute(5);
+          if (k == 2) id(bark_later).execute();
+      - wait_until:                                    # the photo first: no blur from the lunge
+          condition:
+            lambda: "return demo::photo_done || !id(photo_pending);"
+          timeout: 400ms
       - script.execute: { id: drive, x: 0, y: 1 }      # lunge forward and back
       - delay: 200ms
       - script.execute: { id: drive, x: 0, y: -1 }
       - delay: 200ms
       - script.execute: { id: drive, x: 0, y: 0 }
+      - lambda: |-
+          id(photo_pending) = false;
+          if (demo::photo_done && demo::photo_valid) {   // "CAUGHT YOU!" + the photo for 5 s
+            id(oled_hold_until) = millis() + 5000;
+            id(oled).show_page(id(page_photo));
+            id(oled).update();
+          }
       - delay: 4s
       - globals.set: { id: guard_leds, value: "false" }
       - script.execute: leds_give_back
       - lambda: |-
           demo::motion_avg = 0;     // the lunge moved the camera: learn the scene again
           demo::motion_score = 0;
+          demo::track_reset = true; // the motion grid too
       - globals.set: { id: test_msg, value: '"Guard: watching"' }
+
+  # A small robot dog: each "yap" is a quick slide from a high note down to a
+  # low one (the piezo can't make noise, but the slide sounds like a bark).
+  # yap-yap, pause, yap-yap-yap. One flat repeat (a repeat inside a repeat
+  # does not compile): step 0..7 = the slide, 8 = the gap after the yap.
+  - id: bark
+    mode: restart
+    parameters: { times: int }
+    then:
+      - lambda: "id(buzzer).stop();"
+      - repeat:
+          count: !lambda "return times * 9;"
+          then:
+            - lambda: |-
+                static const float slide[8] = {1900, 1650, 1400, 1200, 1020, 880, 760, 660};
+                const int step = (int) (iteration % 9);
+                demo::tone(id(buzzer_out), step < 8 ? slide[step] : 0);
+            - delay: !lambda |-
+                const int step = (int) (iteration % 9), yap = (int) (iteration / 9);
+                if (step < 8) return 16;                          // the slide: 8 x 16 ms
+                return yap == 1 ? 420 : 140;                       // yap-yap ... yap-yap-yap
+      - lambda: "demo::tone(id(buzzer_out), 0);"
+  - id: growl                            # a low wobbling "grrr": something small moved
+    mode: single
+    then:
+      - lambda: "id(buzzer).stop();"
+      - repeat:
+          count: 14
+          then:
+            - lambda: "demo::tone(id(buzzer_out), (iteration % 2) ? 380 : 470);"
+            - delay: 35ms
+      - lambda: "demo::tone(id(buzzer_out), 0);"
+  - id: bark_later                       # "Both": the barks after the siren (1.3 s)
+    mode: restart
+    then:
+      - delay: 1400ms
+      - script.execute: { id: bark, times: 3 }
 
   # Production test: automatic checks, then one visible step per part.
   # Result on the OLED (page held 60 s) and in the "Production test" sensor.
@@ -434,6 +536,7 @@ script:
             if (!c->is_failed()) { c->disable_loop(); c->enable_loop(); }
           }
           ESP_LOGI("cam", "Camera recovered: video on :8080, snapshot on :8081");
+      - script.execute: cam_apply          # setup() put back the YAML settings: apply the saved ones
   - id: cam_boot_recover
     mode: single
     then:
@@ -448,6 +551,7 @@ script:
                   - script.execute: cam_recover
                   - script.wait: cam_recover
       - globals.set: { id: cam_retry_done, value: "true" }
+      - script.execute: cam_apply          # saved Video size, brightness, effect... (packages/camera.yaml)
 
   # ------------------------------------------------------------ LED bar
   # ------------------------------------------------------------ firmware update screen

@@ -334,7 +334,8 @@ interval:
           const int labm = id(lab_mode);
           if (id(vf_switch).state || mode == demo::MODE_GUARD || mode == demo::MODE_FOLLOW || mode == demo::MODE_MAXPOWER ||
               mode == demo::MODE_MOTH || mode == demo::MODE_SUMO || (id(eyes_switch).state && id(peekaboo).state) ||
-              mode == demo::MODE_LINE || id(pt_running) || id(photo_pending) ||
+              mode == demo::MODE_LINE || mode == demo::MODE_CARDS || mode == demo::MODE_HUNT || labm == demo::LAB_PET ||
+              id(pt_running) || id(photo_pending) ||
               (id(eyes_switch).state && id(eyes_follow).state) ||
               labm == demo::LAB_THEREMIN || labm == demo::LAB_CHAMELEON || labm == demo::LAB_LOGGER || labm == demo::LAB_LIFE)
             id(cam).request_image(camera::WEB_REQUESTER);
@@ -525,6 +526,117 @@ interval:
               case 3:
                 go(0, 0);
                 if (dt > id(demo_span)) { t::pc++; next(1, 0); }
+                break;
+            }
+          } else if (mode == demo::MODE_CARDS) {                          // ---- Colour cards
+            // Programming with paper: drive slowly; a card on the floor just ahead
+            // (seen in two pictures in a row) is an order. Green = a fast dash,
+            // red = stop 3 s, blue = turn left 90°, yellow = turn right 90°. After
+            // an order the robot drives off the card before it reads again.
+            // The 90° turns use the Turtle calibration (Turtle degrees per second).
+            static uint32_t seen_ms = 0;
+            static int last_col = demo::COL_NONE, votes = 0;
+            auto turn90 = [&]() {
+              const demo::turtle::Step st{demo::turtle::RIGHT, 90.0f};
+              return demo::turtle::step_ms(st, id(turtle_cm_s).state, id(turtle_deg_s).state, id(speed_pct).state,
+                                           id(speed_pct).state, 40.0f / ${ramp_step});
+            };
+            switch (id(demo_state)) {
+              case 0: {                                     // creep forward, read the floor
+                go(0, 0.45f);
+                if (demo::floor_ms == seen_ms || dt < 300) break;
+                seen_ms = demo::floor_ms;
+                const int col = demo::classify_colour(demo::floor_r, demo::floor_g, demo::floor_b);
+                votes = col == last_col ? votes + 1 : 1;
+                last_col = col;
+                if (col == demo::COL_NONE || votes < 2) break;
+                votes = 0;
+                if (col == demo::COL_GREEN) { id(test_msg) = "Cards: GREEN, go!"; id(buzzer).play("g:d=16,o=6,b=200:c,g"); next(3, 1200); }
+                else if (col == demo::COL_RED) { id(test_msg) = "Cards: RED, stop"; id(buzzer).play("r:d=8,o=5,b=160:g,c"); next(1, 3000); }
+                else {
+                  id(demo_dir) = col == demo::COL_YELLOW ? 1 : -1;
+                  id(test_msg) = col == demo::COL_YELLOW ? "Cards: YELLOW, right" : "Cards: BLUE, left";
+                  id(buzzer).play("t:d=16,o=6,b=200:e,c");
+                  next(2, turn90());
+                }
+                break;
+              }
+              case 1:                                       // red: wait
+                go(0, 0);
+                if (dt > id(demo_span)) next(4, 900);
+                break;
+              case 2:                                       // turn a quarter
+                go(id(demo_dir), 0);
+                if (dt > id(demo_span)) next(4, 900);
+                break;
+              case 3:                                       // green: a dash
+                go(0, 1);
+                if (dt > id(demo_span)) next(4, 300);
+                break;
+              case 4:                                       // drive off the card, then read again
+                go(0, 0.45f);
+                if (dt > id(demo_span)) { last_col = demo::COL_NONE; votes = 0; next(0, 0); }
+                break;
+            }
+          } else if (mode == demo::MODE_MAZE) {                           // ---- Maze
+            // Right hand on the wall: curve gently right, so the robot keeps finding
+            // the wall on its right. A bump (a switch) = back up a little and turn
+            // left; bumped again soon = a corner: turn left more. A maze with all
+            // its walls joined is always solved this way.
+            static uint32_t last_bump = 0;
+            if (id(bump_pending)) {
+              id(bump_pending) = false;
+              const bool corner = last_bump && now - last_bump < 2500;
+              last_bump = now;
+              id(test_msg) = corner ? "Maze: a corner, turn more" : "Maze: wall! turn left";
+              id(buzzer).play("w:d=16,o=5,b=200:c");
+              id(demo_dir) = corner ? 2 : 1;               // how much to turn
+              next(1, 350);
+            }
+            switch (id(demo_state)) {
+              case 0:                                       // hug the right wall
+                go(0.28f, 0.75f);
+                break;
+              case 1:                                       // back off the wall
+                go(0, -0.8f);
+                if (dt > id(demo_span)) next(2, id(demo_dir) == 2 ? 650 : 380);
+                break;
+              case 2:                                       // turn left
+                go(-0.8f, 0);
+                if (dt > id(demo_span)) next(0, 0);
+                break;
+            }
+          } else if (mode == demo::MODE_HUNT) {                           // ---- Colour hunt
+            // Like the Moth, with a colour: look, turn towards the chosen colour,
+            // step closer; none in view = turn to search; it fills the view =
+            // found (a tune and a wiggle), then look again.
+            switch (id(demo_state)) {
+              case 0: {
+                go(0, 0);
+                const bool fresh = demo::hunt_ms > id(demo_t0) + 200 && now - demo::hunt_ms < 600;
+                if (!fresh) { if (dt > 2500) next(3, 450); break; }
+                if (!demo::hunt_ok) { id(test_msg) = "Hunt: where is it?"; next(3, 450); break; }
+                const float x = demo::hunt_x;
+                if (demo::hunt_wide > 0.45f && fabsf(x) < 0.35f) {
+                  id(test_msg) = "Hunt: FOUND IT!";
+                  id(buzzer).play("found:d=16,o=6,b=180:c,e,g,c7,g,c7");
+                  next(4, 3000);
+                } else if (fabsf(x) > 0.15f) {
+                  id(demo_dir) = x > 0 ? 1 : -1;
+                  id(test_msg) = x > 0 ? "Hunt: on the right" : "Hunt: on the left";
+                  next(1, 80 + (uint32_t) (fabsf(x) * 280));
+                } else {
+                  id(test_msg) = "Hunt: straight ahead";
+                  next(2, 500);
+                }
+                break;
+              }
+              case 1: go(0.6f * id(demo_dir), 0); if (dt > id(demo_span)) next(0, 0); break;
+              case 2: go(0, 0.7f); if (dt > id(demo_span)) next(0, 0); break;
+              case 3: go(0.55f * id(demo_dir), 0); if (dt > id(demo_span)) next(0, 0); break;
+              case 4:                                       // found: a wiggle, then look again
+                go(dt < 1200 ? (((dt / 150) % 2) ? 0.6f : -0.6f) : 0.0f, 0);
+                if (dt > id(demo_span)) next(0, 0);
                 break;
             }
           } else if (mode == demo::MODE_SUMO) {                           // ---- Sumo

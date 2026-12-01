@@ -37,7 +37,8 @@ esp32_camera:
         // Viewfinder (~4 fps) and motion tracking (~3 fps) share one decode
         const bool max_power = id(demo_mode) == demo::MODE_MAXPOWER;            // decode every frame, full size
         const bool line = id(demo_mode) == demo::MODE_LINE;
-        const bool moth = id(demo_mode) == demo::MODE_MOTH;                    // brightest spot of each decode
+        const bool moth = id(demo_mode) == demo::MODE_MOTH || id(demo_mode) == demo::MODE_CARDS ||
+                          id(demo_mode) == demo::MODE_HUNT;            // steer from each decode (spot, card, colour)
         const bool want_vf = id(vf_switch).state || max_power || id(lab_mode) == demo::LAB_LIFE;   // Life starts from it
         const bool want_track = id(demo_mode) == demo::MODE_FOLLOW || line || moth || id(demo_mode) == demo::MODE_GUARD ||
                                 id(demo_mode) == demo::MODE_SUMO ||

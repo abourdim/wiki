@@ -220,6 +220,7 @@
       ["· Binary clock ⏰", "Hours on the yellow LEDs, minutes on the green ones, in binary."],
       ["· Binary quiz 🔢", "The yellow LEDs show a number in binary: click that many times. 3 right = harder."],
       ["· Game of Life 🧬", "Cells live and die on the OLED, starting from the camera picture. Click = new picture."],
+      ["· Pet 🐶", "A robot pet: pat it (click a switch) and it purrs; too many pats = cross; in the dark it sleeps. Its joy is on the yellow ring: if it gets sad, pat it!"],
       ["· QR code 🔳", "Scan it with a phone to open this page (or join the hotspot when there is no Wi-Fi)."],
     ]],
     ["🚗 Drive", [
@@ -240,7 +241,11 @@
       ["· Turtle 🐢", "Runs the Turtle program (see 🐢 Turtle)."],
       ["· Sumo 🥊", "A 60 s round: spins, stops to look for the other robot moving, aims and charges; pushes while a switch touches it. Time and pushes on the OLED, a victory dance at the end."],
       ["· Max power ⚡", "Battery test: everything on until the battery dies. Lift the robot."],
+      ["· Colour cards 🎨", "Drives slowly over paper cards on the floor: green = a dash, red = stop 3 s, blue = turn left, yellow = turn right. Program it without a screen!"],
+      ["· Maze 🧩", "Right hand on the wall: it curves right to keep touching the wall, a bump = back up and turn left. Solves any maze whose walls are joined."],
+      ["· Colour hunt 🎯", "Finds the colour you chose (Hunt colour) with the camera, turns to it and drives to it. A tune when it gets there."],
       ["· Line follower 🛣️", "Follows a tape line on the floor with the camera, steering smoothly; lost = it turns back to where the line was. A tape strip across the track = finish line: lap times on the OLED."],
+      ["Hunt colour", "The colour the Colour hunt demo looks for."],
       ["Start in", "A demo that starts by itself after you switch the board on, after a 5 s countdown. A click stops the countdown. Off = start still."],
       ["Line follower: white line", "On: follow a white line on a dark floor. Off: a dark line on a light floor."],
       ["Guard threshold", "Guard dog: how much of the picture (%) must change, two pictures in a row, to set off the alarm. Lower = more sensitive."],
@@ -281,6 +286,7 @@
       ["LED colour", "One-click colours for the RGB LEDs (turns the status colours off)."],
       ["RGB LEDs", "Any colour and effect (rainbow, police...) for the 4 RGB LEDs."],
       ["Headlight", "All 4 RGB LEDs white."],
+      ["Tune", "Type a tune (RTTTL, like old phone ringtones: name:d=4,o=5,b=120:c,e,g) and the buzzer plays it."],
     ]],
     ["💡 LED bar", [
       ["LED bar mode", "Animation of the 16 LEDs: speed meter, chase, scanner... Manual = use the single LED switches."],
@@ -292,7 +298,7 @@
       ["Test: ...", "One test per part: LEDs, RGB colours, buzzer, motors (⚠️ the wheels turn), or all."],
       ["Production test", "Checks every chip, the camera, PSRAM, Wi-Fi and temperature, then shows each part. PASS / FAIL on the OLED. ⚠️ The wheels turn."],
       ["Production test result", "The last result, and what failed."],
-      ["Switches SW1-SW3", "On while a switch is pressed. Click = beep + the address on the OLED; hold 1-2.5 s = self-test; hold 3-10 s = production test."],
+      ["Switches SW1-SW3", "On while a switch is pressed. Click = beep + the address on the OLED; double click = the end of the address in Morse beeps and in binary on the LED rings; hold 1-2.5 s = self-test; hold 3-10 s = production test."],
       ["Switch clicks", "Clicks counted since the board started."],
     ]],
     ["📷 Camera", [
@@ -319,6 +325,7 @@
     ["❤️ Health", [
       ["Wi-Fi weak", "On below -70 dBm, off again above -65 dBm. Move the robot nearer the router, or away from metal."],
       ["Wi-Fi RSSI / Uptime / ESP32 temperature / IP / ESPHome version", "How the board is doing, and its address."],
+      ["Last restart", "Why the board last started: power on, brown-out (the battery or the motors pulled the voltage down), crash, watchdog, or a restart / update."],
       ["Max power test: start", "Battery test: every load on until the battery dies. Lift the robot. ⚠️ The wheels turn the whole time."],
       ["Max power: buzzer", "Adds a 2 kHz tone to the battery test (more load)."],
       ["Last max-power run / Max power test minutes", "The result of the last test, and the minutes of the one running."],

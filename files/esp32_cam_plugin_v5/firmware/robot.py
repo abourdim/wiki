@@ -2,6 +2,13 @@
 """robot.py - talk to an ESP32-CAM plugin board from a terminal: no browser needed.
 
     python3 robot.py find                      find the boards (no OLED needed)
+    python3 robot.py boards                    the boards found, one "ip name" per line
+    python3 robot.py rollcall                  each robot beeps in turn: label them
+    python3 robot.py load-all <file.json>      the same settings on every robot found
+    python3 robot.py sing [tune]               every robot plays the same tune at once
+    python3 robot.py orchestra [song]          a round: each robot starts a little later
+    python3 robot.py wave [rounds]             a rainbow light wave from robot to robot
+    python3 robot.py <board> turtle <file> [run]   a Turtle program from a text file
     python3 robot.py <board> identify          beep + LED chase: which robot is this one?
     python3 robot.py <board> status            every value, group by group
     python3 robot.py <board> menu              pick a group, a control, a value
@@ -77,7 +84,7 @@ def post(board, path):
         raise Fail(f"no answer from {board} ({e})")
 
 # ---------------------------------------------------------------- The board's controls
-def read_events(board, wait=8.0, quiet=1.2):
+def read_events(board, wait=10.0, quiet=2.5):
     """Everything the board describes when a page connects: groups, then every
     control with its state, options and limits (the web page's /events stream)."""
     ents, groups, about = {}, {}, {}
@@ -138,6 +145,16 @@ def pick(items, query, what="control"):
             raise Fail(f"'{query}' could be: " + ", ".join(found[:12]) + (" ..." if len(found) > 12 else ""))
     raise Fail(f"no {what} called '{query}'")
 
+def find_ent(board, ents, name):
+    """The control called name; if it is missing, read the list again, slower
+    (the board sends it with pauses while the camera is busy)."""
+    try:
+        return ents[pick(ents, name)]
+    except Fail:
+        more, _, _ = read_events(board, wait=15.0, quiet=5.0)
+        ents.update(more)
+        return ents[pick(ents, name)]
+
 def accepts(e):
     d = e["domain"]
     if d == "select":
@@ -160,7 +177,7 @@ def shown(e):
         s = "ON" if s else "OFF"
     return str(s)
 
-MOVES = re.compile(r"motor|production test|forward|^back$|^left$|^right$|dance|max power|demo mode|turtle: run|lab", re.I)
+MOVES = re.compile(r"motor|production test|forward|^back$|^left$|^right$|dance|max power|demo mode|turtle: run", re.I)
 
 def set_value(board, e, value):
     d, n = e["domain"], q(e["name"])
@@ -353,6 +370,145 @@ def ap_password():
         pass
     return None
 
+def all_boards(quiet=False):
+    """Every board on this network: ip -> name (mDNS, then a scan for the board's page)."""
+    found = {ip: name for ip, name in find_mdns().items()}
+    me = my_ip()
+    if me:
+        for ip, t in scan_subnet(me).items():
+            suffix = t.split()[-1].lower() if t else ""
+            found.setdefault(ip, f"{NAME_PREFIX}-{suffix}" if re.fullmatch(r"[0-9a-f]{6}", suffix) else t)
+    if not found and not quiet:
+        bad("No board found (robot.py find says why)")
+    return dict(sorted(found.items(), key=lambda kv: tuple(int(p) for p in kv[0].split("."))))
+
+def cmd_boards():
+    for ip, name in all_boards(quiet=True).items():
+        print(f"{ip}\t{name}")
+    return 0
+
+def cmd_rollcall():
+    title("🔔 Roll call: each robot beeps in turn")
+    boards = all_boards()
+    for i, (ip, name) in enumerate(boards.items(), 1):
+        try:
+            cmd_identify(ip)
+            print(c("1", f"     #{i}  {name}  {ip}") + dim("   <- this one is beeping: stick a label on it"))
+        except Fail as e:
+            bad(f"{ip}: {e}")
+        if i < len(boards):
+            time.sleep(4)
+    return 0 if boards else 1
+
+def cmd_load_all(path):
+    title(f"📥 {os.path.basename(path)} on every robot")
+    boards = all_boards()
+    bad_n = 0
+    for ip, name in boards.items():
+        print(c("1", f"\n  {name}  {ip}"))
+        try:
+            bad_n += cmd_load(ip, path) != 0
+        except Fail as e:
+            bad(str(e)); bad_n += 1
+    print()
+    (ok if not bad_n else warn)(f"{len(boards) - bad_n} of {len(boards)} robots done")
+    return 0 if boards and not bad_n else 1
+
+def read_turtle(path):
+    """A Turtle program from a text file: one or more commands per line, # = a comment."""
+    lines = []
+    for line in open(path, encoding="utf-8"):
+        line = line.split("#", 1)[0].strip()
+        if line:
+            lines.append(line)
+    prog = " ".join(lines)
+    if not prog:
+        raise Fail(f"{path}: no commands (lines after # are comments)")
+    if len(prog) > 255:
+        raise Fail(f"{path}: {len(prog)} characters, the robot takes 255 at most (use REPEAT)")
+    return prog
+
+def cmd_turtle(board, path, run=False, yes=False):
+    prog = read_turtle(path)
+    post(board, f"/text/{q('Turtle program')}/set?value={q(prog)}")
+    ok(f"Turtle program: {prog}")
+    if not run:
+        info("On the robot: press 'Turtle: run' (or: robot.py last turtle FILE run)")
+        return 0
+    if not yes and not confirm("The wheels will turn. Robot on the floor?"):
+        return 1
+    post(board, f"/button/{q('Turtle: run')}/press")
+    t0, last = time.time(), ""
+    while time.time() - t0 < 300:
+        time.sleep(0.5)
+        try:
+            st = json.loads(http(board, f"/text_sensor/{q('Turtle status')}", timeout=3)).get("state", "")
+        except (OSError, ValueError):
+            continue
+        if st != last:
+            print(f"   {st}")
+            last = st
+        if st.startswith(("Done", "Error", "Stopped")):
+            return 0 if st.startswith("Done") else 1
+    return 1
+
+# Tunes for the class (RTTTL: name:d=default length,o=octave,b=beats per minute:notes)
+SONGS = {
+    # "Frère Jacques": a round, the next voice starts 2 bars (8 beats) later
+    "jacques": ("jacques:d=4,o=5,b=120:c,d,e,c,c,d,e,c,e,f,2g,e,f,2g,8g,8a,8g,8f,e,c,8g,8a,8g,8f,e,c,c,g4,2c,c,g4,2c", 8),
+    "ode": ("ode:d=4,o=5,b=120:e,e,f,g,g,f,e,d,c,c,d,e,e.,8d,2d,e,e,f,g,g,f,e,d,c,c,d,e,d.,8c,2c", 16),
+    "scale": ("scale:d=8,o=5,b=160:c,d,e,f,g,a,b,c6,4p,c6,b,a,g,f,e,d,4c", 4),
+}
+
+def play(ip, tune):
+    post(ip, f"/text/Tune/set?value={q(tune)}")
+
+def cmd_sing(tune=None):
+    title("🎵 Every robot sings")
+    tune = SONGS.get(tune or "ode", (tune, 0))[0]
+    boards = list(all_boards())
+    threads = [threading.Thread(target=play, args=(ip, tune)) for ip in boards]
+    for t in threads: t.start()
+    for t in threads: t.join(5)
+    ok(f"{len(boards)} robots: {tune.split(':')[0]}")
+    return 0 if boards else 1
+
+def cmd_orchestra(song="jacques"):
+    if song not in SONGS:
+        raise Fail("songs: " + ", ".join(SONGS))
+    tune, beats = SONGS[song]
+    bpm = int(re.search(r"b=(\d+)", tune).group(1))
+    gap = beats * 60 / bpm                                   # seconds between voices
+    title(f"🎼 Round: {song}, a new voice every {gap:.0f} s")
+    boards = all_boards()
+    for i, (ip, name) in enumerate(boards.items()):
+        if i: time.sleep(gap)
+        try:
+            play(ip, tune)
+            ok(f"voice {i + 1}: {name}")
+        except Fail as e:
+            bad(f"{ip}: {e}")
+    return 0 if boards else 1
+
+def cmd_wave(rounds=3):
+    title("🌊 Light wave")
+    boards = list(all_boards())
+    if not boards:
+        return 1
+    hues = [(255, 0, 0), (255, 140, 0), (255, 255, 0), (0, 255, 0), (0, 160, 255), (140, 0, 255)]
+    rgb = q("RGB LEDs")
+    for r in range(int(rounds)):
+        for i, ip in enumerate(boards):
+            c = hues[(i + r) % len(hues)]
+            try:
+                post(ip, f"/light/{rgb}/turn_on?r={c[0]}&g={c[1]}&b={c[2]}&brightness=255")
+                time.sleep(0.35)
+                post(ip, f"/light/{rgb}/turn_off")
+            except Fail as e:
+                bad(f"{ip}: {e}")
+    ok(f"{rounds} waves over {len(boards)} robots")
+    return 0
+
 def cmd_find():
     title("🔎 Find the boards (no OLED needed)")
     me = my_ip()
@@ -438,13 +594,13 @@ def cmd_list(board, word=None):
 
 def cmd_get(board, name):
     ents, _, _ = read_events(board)
-    e = ents[pick(ents, name)]
+    e = find_ent(board, ents, name)
     print(f"{e['name']}: {shown(get_state(board, e))}")
     return 0
 
 def cmd_set(board, name, value, yes=False):
     ents, _, _ = read_events(board)
-    e = ents[pick(ents, name)]
+    e = find_ent(board, ents, name)
     if MOVES.search(e["name"]) and str(value).casefold() not in ("off", "0") and not yes:
         if not confirm(f"{e['name']} can make the wheels turn. Go on?"):
             return 1
@@ -865,6 +1021,13 @@ def wifi_check(board):
         if pt:
             info(f"Production test result: {pt}")
         tips.append(CAMERA_HELP)
+    lr = text_sensor(board, "Last restart")
+    if lr:
+        (warn if lr.startswith(("brown", "crash", "watchdog")) else info)(f"Last restart: {lr}")
+        if lr.startswith("brown"):
+            tips.append("Brown-out: charge the battery, check its wires; add 220-470 uF on +5 V near the ESP32-CAM.")
+        elif lr.startswith(("crash", "watchdog")):
+            tips.append("The firmware crashed or hung: note what was running (demo, Lab mode, page) and report it.")
     for n in ("IP", "ESPHome version"):
         v = text_sensor(board, n)
         if v:
@@ -997,6 +1160,20 @@ def main(argv):
         return cmd_find()
     if argv[0] == "channels":
         return wifi_channels()
+    if argv[0] == "boards":
+        return cmd_boards()
+    if argv[0] == "rollcall":
+        return cmd_rollcall()
+    if argv[0] == "sing":
+        return cmd_sing(argv[1] if len(argv) > 1 else None)
+    if argv[0] == "orchestra":
+        return cmd_orchestra(argv[1] if len(argv) > 1 else "jacques")
+    if argv[0] == "wave":
+        return cmd_wave(argv[1] if len(argv) > 1 else 3)
+    if argv[0] == "load-all":
+        if len(argv) < 2:
+            print(__doc__); return 1
+        return cmd_load_all(argv[1])
     if len(argv) < 2:
         print(__doc__)
         return 1
@@ -1017,8 +1194,9 @@ def main(argv):
         "save": lambda: cmd_save(board, rest[0]),
         "load": lambda: cmd_load(board, rest[0]),
         "wifi": lambda: cmd_wifi(board, rest[0] if rest else "check"),
+        "turtle": lambda: cmd_turtle(board, rest[0], len(rest) > 1 and rest[1] == "run", yes),
     }
-    if cmd not in table or (cmd in ("get", "press", "save", "load") and not rest) or (cmd == "set" and len(rest) < 2):
+    if cmd not in table or (cmd in ("get", "press", "save", "load", "turtle") and not rest) or (cmd == "set" and len(rest) < 2):
         print(__doc__)
         return 1
     rc = table[cmd]()

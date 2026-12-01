@@ -2,3 +2,5 @@ secrets.yaml
 .esphome/
 battery_*.csv
 .last_board
+photo_*.jpg
+wifi_watch_*.csv

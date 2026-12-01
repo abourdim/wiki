@@ -76,6 +76,15 @@ static volatile bool bright_ok = false;          // a light stands out in the pi
 static volatile float bright_x = 0;              // where: -1 left .. 1 right
 static volatile float bright_wide = 0;           // how much of the width it covers, 0 .. 1
 static volatile uint32_t bright_ms = 0;
+// Colour cards: the average colour of the floor just ahead (bottom quarter, centre third)
+static volatile int floor_r = 0, floor_g = 0, floor_b = 0;
+static volatile uint32_t floor_ms = 0;
+// Colour hunt: where the colour hunt_target (demo_logic.h Colour) is in the picture
+static volatile int hunt_target = -1;            // -1 = not hunting
+static volatile bool hunt_ok = false;
+static volatile float hunt_x = 0;                // -1 left .. 1 right
+static volatile float hunt_wide = 0;             // part of the width it covers, 0 .. 1
+static volatile uint32_t hunt_ms = 0;
 // Guard dog: part of the picture that changed since the last decode (robot still)
 static volatile float change_pct = 0;            // 0 .. 100
 static volatile uint32_t change_ms = 0;
@@ -108,6 +117,10 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
   memset(grid_sum, 0, sizeof(grid_sum));
   int lo = 255, hi = 0;
   long cr = 0, cg = 0, cb = 0, cn = 0;            // Chameleon: the centre third of the picture
+  long fr = 0, fg = 0, fb = 0, fn = 0;            // Colour cards: the floor just ahead
+  static int huntcol[VF_W];                       // Colour hunt: matching pixels per column
+  const int target = hunt_target;
+  if (target >= 0) memset(huntcol, 0, sizeof(huntcol));
   static int colmax[VF_W];                        // Moth: brightest pixel of each column
   long vsum = 0;
   memset(colmax, 0, sizeof(colmax));
@@ -120,6 +133,8 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
       if (x >= VF_W / 3 && x < VF_W * 2 / 3 && y >= VF_H / 3 && y < VF_H * 2 / 3) {
         cr += r; cg += g; cb += b; cn++;
       }
+      if (y >= VF_H * 3 / 4 && x >= VF_W / 3 && x < VF_W * 2 / 3) { fr += r; fg += g; fb += b; fn++; }
+      if (target >= 0 && classify_colour(r, g, b) == target) huntcol[x]++;
       const int v = (r * 77 + g * 150 + b * 29) >> 8;
       gray[y * VF_W + x] = (int16_t) v;
       grid_sum[(y / 4) * GRID_W + x / 4] += v;
@@ -167,6 +182,14 @@ inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now
   const int span = hi - lo < 24 ? 24 : hi - lo;
   for (int i = 0; i < VF_W * VF_H; i++) gray[i] = (int16_t) ((gray[i] - lo) * 255 / span);
   if (cn > 0) { color_r = cr / cn; color_g = cg / cn; color_b = cb / cn; color_ms = now; }
+  if (fn > 0) { floor_r = fr / fn; floor_g = fg / fn; floor_b = fb / fn; floor_ms = now; }
+  if (target >= 0) {                               // columns with 4+ matching pixels make the target
+    float sx = 0; int cols = 0;
+    for (int x = 0; x < VF_W; x++) if (huntcol[x] >= 4) { sx += x; cols++; }
+    hunt_ok = cols >= 3;                           // a few columns: not a speck of noise
+    if (hunt_ok) { hunt_x = sx / cols / (VF_W - 1) * 2 - 1; hunt_wide = (float) cols / VF_W; }
+    hunt_ms = now;
+  }
   {
     float bx = 0, bw = 0;
     bright_ok = bright_spot(colmax, VF_W, (int) (vsum / (VF_W * VF_H)), bx, bw);

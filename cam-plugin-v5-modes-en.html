@@ -69,7 +69,7 @@
           <tr><th>Where</th><td>Web page, 🎮 Demos card, <em>Demo mode</em></td></tr>
           <tr><th>Code</th><td><code>packages/loops.yaml</code> (one tick every 100&nbsp;ms), <code>demo.h</code> (camera), <code>demo_logic.h</code> (maths, tested on a PC)</td></tr>
           <tr><th>Sensors</th><td>the camera, the 3 switches on GPIO0</td></tr>
-          <tr><th>Modes</th><td>Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Max power, Line follower</td></tr>
+          <tr><th>Modes</th><td>Explorer, Moth, Guard dog, Follow, Turtle, Sumo, Max power, Line follower, Colour cards, Maze, Colour hunt (+ the Pet, a Lab mode)</td></tr>
           <tr><th>See also</th><td><a href="cam-plugin-v5-software-en.html">Software</a> &middot; <a href="cam-plugin-v5-hardware-en.html">Hardware</a> &middot; <a href="cam-plugin-v5-esphome-en.html">Firmware &amp; demos</a></td></tr>
         </table>
       </div>
@@ -89,6 +89,10 @@
           <li><a href="#line">Line follower 🛣️</a></li>
           <li><a href="#turtle">Turtle 🐢</a></li>
           <li><a href="#maxpower">Max power ⚡</a></li>
+          <li><a href="#cards">Colour cards 🎨</a></li>
+          <li><a href="#maze">Maze 🧩</a></li>
+          <li><a href="#hunt">Colour hunt 🎯</a></li>
+          <li><a href="#pet">Pet 🐶 (Lab)</a></li>
         </ol>
       </div>
 
@@ -193,6 +197,21 @@
       <div class="cpw" data-w="m_maxpower"></div>
       <p>How can it report the result if the battery is dead? Every minute, the minute counter is saved to flash. At the next power-on, the board reads the <em>reset reason</em>: a power-on means the battery died; a brown-out in the first 5 minutes means the motors pulled the voltage down (not a battery result); anything else (a restart, an update) only interrupted the test. The result shows on the OLED and the web page: &ldquo;Last max-power run&rdquo;.</p>
 
+
+      <h2 id="cards">Colour cards 🎨</h2>
+      <p>Programming without a screen: lay paper cards on the floor and the robot obeys them. It creeps forward (45&nbsp;%) and, in every picture, averages the colour of the floor just ahead: the bottom quarter of the picture, the middle third of its width.</p>
+      <table class="wikitable"><tr><th>Card</th><th>Order</th></tr>
+        <tr><td>🟩 green</td><td>a dash: full speed for 1.2&nbsp;s</td></tr>
+        <tr><td>🟥 red</td><td>stop for 3&nbsp;s</td></tr>
+        <tr><td>🟦 blue</td><td>a quarter turn to the left</td></tr>
+        <tr><td>🟨 yellow (or orange)</td><td>a quarter turn to the right</td></tr></table>
+      <p>Which colour is it? <code>classify_colour</code> (in <code>demo_logic.h</code>, tested on a PC) first throws away what is not a colour: too dark (brightest channel under 50), or grey, white and beige (the strongest channel less than 35&nbsp;% above the weakest). Then the biggest of red, green and blue wins; red with a lot of green is yellow. The same colour in <strong>two pictures in a row</strong> makes an order (one picture alone may be the edge of a card). After an order the robot drives off the card for 0.9&nbsp;s before it reads again. The quarter turns use the Turtle calibration (<em>Turtle degrees per second</em>): calibrate the Turtle first and blue + blue = a U-turn.</p>
+      <h2 id="maze">Maze 🧩</h2>
+      <p>The oldest trick for mazes: keep one hand on the wall and walk. The robot has no side sensor, so it <em>curves gently to the right</em> (28&nbsp;% turn, 75&nbsp;% forward) until its front switches touch a wall. A bump = back up 0.35&nbsp;s and turn left 0.38&nbsp;s; a second bump within 2.5&nbsp;s means a corner: turn left longer (0.65&nbsp;s). Following the right-hand wall always gets out of a maze whose walls are all joined to the outside wall; an island in the middle can fool it (try it!).</p>
+      <h2 id="hunt">Colour hunt 🎯</h2>
+      <p>The Moth with a colour. Pick <em>Hunt colour</em> (red, green, blue, yellow). In each picture every pixel is classified like a card; a column with 4 or more pixels of the colour counts, and 3 such columns make a target. Its place (left &hellip; right) and width steer the robot exactly like the Moth's light: look, turn by how far off it is, step closer; nothing seen = turn to search; the colour fills almost half the view = <em>found</em>, a tune and a wiggle.</p>
+      <h2 id="pet">Pet 🐶 (Lab mode)</h2>
+      <p>Not a demo but a Lab mode: a robot pet with a feeling, <em>joy</em>, from 0 to 100. It loses 1 point every 4&nbsp;s. A pat (a click on a switch) gives 12 and it purrs, with love eyes; 6 pats in 4&nbsp;s is too much: it growls and loses 10. When the camera says it is dark (light level under 12) it falls asleep and slowly gets its joy back. Below 25 it is sad and whines every 20&nbsp;s. Its eyes show its mood, the yellow ring and a bar on the OLED show its joy, and the RGB LEDs its colour (green happy, pink love, blue sad, purple asleep, red cross).</p>
       <hr>
       <p class="hatnote">Related articles: <a href="cam-plugin-v5-software-en.html">ESP32-CAM plugin board v5 &mdash; how the software works</a> &middot; <a href="cam-plugin-v5-hardware-en.html">v5 &mdash; how the hardware works</a> &middot; <a href="cam-plugin-v5-esphome-en.html">v5 &mdash; ESPHome firmware &amp; demos</a></p>
 

@@ -52,7 +52,7 @@ binary_sensor:
       # Explorer: a hit means "back up and turn"; Sumo: contact, push!
       - if:
           condition:
-            lambda: "return id(demo_mode) == demo::MODE_EXPLORER || id(demo_mode) == demo::MODE_SUMO;"
+            lambda: "return id(demo_mode) == demo::MODE_EXPLORER || id(demo_mode) == demo::MODE_SUMO || id(demo_mode) == demo::MODE_MAZE;"
           then:
             - globals.set: { id: bump_pending, value: "true" }
             - if:
@@ -63,7 +63,7 @@ binary_sensor:
       # Bumper: a micro switch hit while driving stops the motors at once
       - if:
           condition:
-            lambda: "return id(demo_mode) != demo::MODE_EXPLORER && id(demo_mode) != demo::MODE_SUMO && id(demo_mode) != demo::MODE_MAXPOWER && id(sw_bumper).state && (id(cur_l) != 0 || id(cur_r) != 0);"
+            lambda: "return id(demo_mode) != demo::MODE_EXPLORER && id(demo_mode) != demo::MODE_SUMO && id(demo_mode) != demo::MODE_MAZE && id(demo_mode) != demo::MODE_MAXPOWER && id(sw_bumper).state && (id(cur_l) != 0 || id(cur_r) != 0);"
           then:
             - logger.log: { level: WARN, format: "Switch hit while driving: stop" }
             - script.execute: stop_all
@@ -210,6 +210,25 @@ text_sensor:
       id: ip
       name: "IP"
       web_server: { sorting_group_id: g_health, sorting_weight: 4 }
+  # Why the board last started: a power-on, a brown-out (the battery or the
+  # motors pulled the voltage down), a crash, a watchdog or an update.
+  - platform: template
+    id: last_restart
+    name: "Last restart"
+    web_server: { sorting_group_id: g_health, sorting_weight: 5 }
+    icon: mdi:restart-alert
+    update_interval: 60s       # it never changes; this only publishes it
+    lambda: |-
+      switch (esp_reset_reason()) {
+        case ESP_RST_POWERON: return {"power on"};
+        case ESP_RST_BROWNOUT: return {"brown-out: the voltage dropped (battery, motors)"};
+        case ESP_RST_PANIC: return {"crash (software)"};
+        case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: return {"watchdog: something hung"};
+        case ESP_RST_SW: return {"restart (button, update or command)"};
+        case ESP_RST_DEEPSLEEP: return {"wake from sleep"};
+        case ESP_RST_EXT: return {"reset pin"};
+        default: return {"unknown"};
+      }
   - platform: version
     name: "ESPHome version"
     web_server: { sorting_group_id: g_health, sorting_weight: 5 }

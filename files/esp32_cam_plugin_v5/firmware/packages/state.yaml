@@ -83,15 +83,6 @@ globals:
   - id: bump_pending       # Explorer: a micro switch was hit
     type: bool
     initial_value: "false"
-  - id: moth_best          # Moth: brightest level seen
-    type: float
-    initial_value: "-1"
-  - id: moth_prev
-    type: float
-    initial_value: "-1"
-  - id: moth_rev           # Moth: direction changes since the last step forward
-    type: int
-    initial_value: "0"
   - id: guard_armed_at     # Guard dog: watching starts at this millis()
     type: uint32_t
     initial_value: "0"

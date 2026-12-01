@@ -336,7 +336,7 @@ select:
     icon: mdi:robot-happy
     optimistic: true
     options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Turtle 🐢", "Sumo 🥊", "Max power ⚡",
-              "Line follower 🛣️"]
+              "Line follower 🛣️", "Colour cards 🎨", "Maze 🧩", "Colour hunt 🎯"]
     initial_option: "Off"      # never restored: the board starts still
     on_value:
       - lambda: |-
@@ -356,6 +356,7 @@ select:
           if (prev == demo::MODE_TURTLE && i != demo::MODE_TURTLE) id(drive).execute(0.0f, 0.0f);
           // Max power battery test: start / stop
           demo::want_line = i == demo::MODE_LINE;       // the decoder looks for the line
+          demo::hunt_target = i == demo::MODE_HUNT ? (int) id(hunt_sel).active_index().value_or(0) : -1;
           demo::line_light = id(line_white).state;
           if (i == demo::MODE_MAXPOWER && id(lab_mode) != demo::LAB_OFF) {   // the test owns everything
             auto lc = id(lab_sel).make_call(); lc.set_option("Off"); lc.perform();
@@ -393,9 +394,22 @@ select:
           demo::track_reset = true;
           static const char *msg[] = {"Ready", "Explorer: go!", "Moth: seeking light", "Guard: arming 5 s",
                                       "Follow: wave at me", "Turtle: running", "SUMO! 3.. 2.. 1..",
-                                      "Max power test", "Line: show me a line"};
+                                      "Max power test", "Line: show me a line", "Cards: show me a card",
+                                      "Maze: right hand on the wall", "Hunt: looking..."};
           id(test_msg) = msg[i < demo::MODE_COUNT ? i : 0];
           ESP_LOGI("demo", "Demo mode: %s", msg[i < demo::MODE_COUNT ? i : 0]);
+  # Colour hunt: the colour to find (order = demo_logic.h Colour)
+  - platform: template
+    id: hunt_sel
+    name: "Hunt colour"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 6 }
+    icon: mdi:target
+    optimistic: true
+    restore_value: true
+    options: ["Red", "Green", "Blue", "Yellow"]
+    initial_option: "Red"
+    on_value:
+      - lambda: 'if (id(demo_mode) == demo::MODE_HUNT) demo::hunt_target = (int) i;'
   # Demo to start by itself after a real power-on (switch on, no phone needed).
   # Saved, unlike "Demo mode". Never after a brown-out, crash, watchdog or update
   # (no reset loops), never Max power, and a 5 s countdown that a switch press,
@@ -641,6 +655,21 @@ switch:
       - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) s->set_hmirror(s, 0);'
 
 text:
+  # Play any tune (RTTTL, like the ringtones of old phones). robot.py orchestra
+  # uses it to make a whole class of robots play together.
+  - platform: template
+    id: tune_text
+    name: "Tune"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 30 }
+    icon: mdi:music
+    mode: text
+    max_length: 255
+    optimistic: true
+    initial_value: "tune:d=8,o=5,b=140:c,e,g,c6,p,g,c6"
+    set_action:
+      - lambda: |-
+          if (x.find(':') == std::string::npos) { ESP_LOGW("tune", "Not a tune (name:d=..,o=..,b=..:notes)"); return; }
+          id(buzzer).play(x);
   - platform: template
     id: turtle_prog
     name: "Turtle program"

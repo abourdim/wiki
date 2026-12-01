@@ -42,6 +42,18 @@ globals:
   - id: lab_light          # Theremin / logger: last light level (-1 = camera off)
     type: float
     initial_value: "-1"
+  - id: pet_joy            # Pet: how happy, 0 .. 100
+    type: float
+    initial_value: "70"
+  - id: pet_clicks         # Pet: clicks (pats) in the last few seconds
+    type: int
+    initial_value: "0"
+  - id: pet_click_ms
+    type: uint32_t
+    initial_value: "0"
+  - id: pet_mood           # Pet: demo::eyes mood shown (-1 = none yet)
+    type: int
+    initial_value: "-1"
   - id: lab_rssi           # Wi-Fi hunt: last signal, dBm (0 = none)
     type: int
     initial_value: "0"
@@ -94,7 +106,7 @@ select:
     icon: mdi:flask
     optimistic: true
     options: ["Off", "Theremin 🎵", "Chameleon 🦎", "Light logger 📈", "Wi-Fi hunt 📡",
-              "Binary clock ⏰", "Binary quiz 🔢", "Game of Life 🧬", "QR code 🔳"]
+              "Binary clock ⏰", "Binary quiz 🔢", "Game of Life 🧬", "QR code 🔳", "Pet 🐶"]
     initial_option: "Off"      # not saved: the board starts in its normal pages
     on_value:
       - lambda: |-
@@ -107,12 +119,13 @@ select:
           id(lab_note) = -1;
           demo::tone(id(buzzer_out), 0);
           // the RGB LEDs: Theremin, Chameleon and Wi-Fi hunt colour them
-          const bool rgb = i == LAB_THEREMIN || i == LAB_CHAMELEON || i == LAB_WIFI_HUNT;
+          const bool rgb = i == LAB_THEREMIN || i == LAB_CHAMELEON || i == LAB_WIFI_HUNT || i == LAB_PET;
           if (rgb && !id(lab_leds)) { id(lab_leds) = true; id(leds_take).execute(); }
           if (!rgb && id(lab_leds)) { id(lab_leds) = false; id(leds_give_back).execute(); }
           if (i == LAB_BINARY_QUIZ) { id(quiz_target) = 0; id(quiz_score) = 0; id(quiz_streak) = 0; id(quiz_bits) = 3; }
           if (i == LAB_LIFE) { id(life_seeded) = false; }
           if (i == LAB_QR) id(qr_text) = "";       // make the code again
+          if (i == LAB_PET) { id(pet_joy) = 70; id(pet_clicks) = 0; id(pet_mood) = -1; }
           id(oled_hold_until) = 0;
           if (i == LAB_OFF && prev != LAB_OFF) {
             id(oled).show_page(id(page_network));
@@ -120,7 +133,7 @@ select:
           }
           static const char *msg[] = {"Ready", "Lab: theremin", "Lab: chameleon", "Lab: light logger",
                                       "Lab: Wi-Fi hunt", "Lab: binary clock", "Lab: binary quiz",
-                                      "Lab: Game of Life", "Lab: QR code"};
+                                      "Lab: Game of Life", "Lab: QR code", "Lab: pet me!"};
           id(test_msg) = msg[i < LAB_COUNT ? i : 0];
           ESP_LOGI("lab", "Lab mode: %s", msg[i < LAB_COUNT ? i : 0]);
 
@@ -177,6 +190,55 @@ interval:
                 draw(0);
               }
               draw(500);
+              break;
+            }
+            case LAB_PET: {                                  // a robot pet that needs you
+              // joy 0..100 drops 1 every 4 s. A pat (click) +12 and it purrs; 6 pats in
+              // 4 s = too much, it gets cross. In the dark it falls asleep (and its joy
+              // comes back slowly); light again = it wakes up. Below 25 it is sad and
+              // whines now and then: pat it! Eyes = its mood, yellow ring = its joy,
+              // RGB LEDs = its colour (green happy, pink love, blue sad, purple asleep).
+              using namespace demo::eyes;
+              static uint32_t last_decay = 0, last_whine = 0, love_until = 0, cross_until = 0, last_light = 0;
+              static int pats_seen = 0;
+              static float light = 50;
+              if (now - id(lab_t0) < 200) { last_decay = last_whine = now; pats_seen = 0; love_until = cross_until = 0; }
+              if (now - last_light > 1000) { last_light = now; const float l = demo::light_level(); if (l >= 0) light = l; }
+              const bool asleep = light < 12;
+              if (id(pet_clicks) != pats_seen) {             // new pats
+                const int n = id(pet_clicks) - pats_seen;
+                pats_seen = id(pet_clicks);
+                static uint32_t burst_t0 = 0; static int burst = 0;
+                if (now - burst_t0 > 4000) { burst_t0 = now; burst = 0; }
+                burst += n;
+                if (burst >= 6) { cross_until = now + 3000; id(pet_joy) = std::max(0.0f, id(pet_joy) - 10);
+                                  id(buzzer).play("grr:d=16,o=4,b=200:c,c#,c"); }
+                else { id(pet_joy) = std::min(100.0f, id(pet_joy) + 12 * n); love_until = now + 2500;
+                       id(buzzer).play("purr:d=32,o=6,b=200:e,g,e,g,c7"); }
+              }
+              if (now - last_decay > 4000) {
+                last_decay = now;
+                id(pet_joy) = asleep ? std::min(100.0f, id(pet_joy) + 1) : std::max(0.0f, id(pet_joy) - 1);
+              }
+              const float joy = id(pet_joy);
+              int mood = now < cross_until ? ANGRY : asleep ? SLEEPY : now < love_until ? LOVE
+                       : joy >= 70 ? HAPPY : joy >= 25 ? NORMAL : TIRED;
+              if (mood == TIRED && now - last_whine > 20000) {  // sad: ask for a pat
+                last_whine = now;
+                id(buzzer).play("whine:d=8,o=6,b=100:e,d,c");
+                id(test_msg) = "Pet: pat me...";
+              }
+              if (mood != id(pet_mood)) {
+                id(pet_mood) = mood;
+                if (mood == SLEEPY) rgb(0.35f, 0.1f, 0.5f, 0.15f);
+                else if (mood == ANGRY) rgb(1, 0.05f, 0, 0.8f);
+                else if (mood == LOVE) rgb(1, 0.2f, 0.5f, 0.7f);
+                else if (mood == TIRED) rgb(0.1f, 0.2f, 1, 0.4f);
+                else rgb(0.1f, 1, 0.2f, 0.5f);
+              }
+              const int n = (int) (joy * 8 / 100 + 0.5f);
+              id(lab_bar) = n >= 8 ? 0xFF : (1 << n) - 1;    // the yellow ring
+              draw(200);                                     // a full OLED frame takes ~100 ms on the bus
               break;
             }
             case LAB_CHAMELEON: {                            // camera colour -> RGB LEDs

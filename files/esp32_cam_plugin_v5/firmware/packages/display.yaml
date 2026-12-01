@@ -168,6 +168,10 @@ display:
             for (int y = 0; y < h; y++)
               for (int x = 0; x < demo::VF_W; x++)
                 if (demo::bit_at(demo::photo_bits, x, y)) it.draw_pixel_at(x, y);
+            if (id(guard_alarm).is_running() || id(demo_mode) == demo::MODE_GUARD) {   // the guard dog's photo
+              it.filled_rectangle(0, 0, W, 15, COLOR_OFF);
+              it.print(W / 2, 1, id(f12), TextAlign::TOP_CENTER, "CAUGHT YOU!");
+            }
           } else {
             it.print(0, 0, id(f12), "No photo (camera off?)");
           }
@@ -261,6 +265,14 @@ display:
                   else it.rectangle(x, 48 + 14 - (k / 5 + 1) * 4, 7, (k / 5 + 1) * 4);
                 }
               }
+              break;
+            }
+            case LAB_PET: {                                    // its eyes, and a joy bar below
+              const int mood = id(pet_mood) < 0 ? demo::eyes::HAPPY : id(pet_mood);
+              demo::eyes::draw(it, mood, false, 0, 0, now);
+              const int w = (int) (id(pet_joy) * (W - 2) / 100);
+              it.rectangle(0, H - 5, W, 5);
+              it.filled_rectangle(1, H - 4, w, 3);
               break;
             }
             case LAB_CHAMELEON: {

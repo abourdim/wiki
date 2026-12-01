@@ -214,6 +214,7 @@ BOARD_IP=192.168.1.42 ./launch.sh ota
         <tr><td>16</td><td>&#128270; Find boards</td><td>No OLED needed: mDNS names, a scan of the network for the board's web page, the MAC address (the name ends with its last 6 digits), and the fallback hotspot of a board that could not join the Wi-Fi (with its password)</td></tr>
         <tr><td>17</td><td>&#128246; Wi-Fi doctor</td><td>Signal, lost packets, slow answers, restarts, camera; a watch every 2&nbsp;s (CSV file); idle vs video load test; the calmest 2.4&nbsp;GHz channel; make one robot beep; the log without the API key</td></tr>
         <tr><td>18</td><td>&#127899; Control the robot</td><td>No browser: status of everything, a settings menu, keyboard driving, demos, a photo, live changes, save / load the settings (the same on every robot of a class)</td></tr>
+        <tr><td>19</td><td>&#127979; A whole class</td><td>Roll call (each robot beeps in turn), the same settings on every robot, update every robot over Wi-Fi at once (<code>./launch.sh ota-all</code>), a Turtle program from a file</td></tr>
       </table>
       <p>PlatformIO keeps its tools in <code>~/.platformio-esphome</code>, not in the shared <code>~/.platformio</code> (see <a href="#traps">Traps</a>).</p>
       <p>On Windows, run it from Git Bash. It looks for a real Windows Python (python.org, not the Store stub), and starts esphome without the <code>MSYSTEM</code> variable, which otherwise makes the build silently do nothing.</p>
@@ -230,7 +231,8 @@ python3 robot.py last snap                  # a photo
 python3 robot.py last save class.json       # then load class.json on each robot
 python3 robot.py last wifi check            # or watch, video, and: robot.py channels</code></pre>
       <h3>Finding a board without seeing its OLED</h3>
-      <p>Four ways, tried one after the other: the names the boards announce (mDNS, which the ESP32 sometimes misses); every address on the network that answers on port 80 with a page called <em>ESP32-CAM plugin xxxxxx</em>; the MAC address in the computer's table, since the name ends with its last 6 digits; and the <code>&hellip; fallback</code> hotspot a board makes when it cannot join the Wi-Fi: <code>robot.py</code> then gives its password (read from <code>secrets.yaml</code>) and the address <code>192.168.4.1</code>. With several robots on the table, <code>identify</code> tells which is which.</p>
+      <p>Four ways, tried one after the other: the names the boards announce (mDNS, which the ESP32 sometimes misses); every address on the network that answers on port 80 with a page called <em>ESP32-CAM plugin xxxxxx</em>; the MAC address in the computer's table, since the name ends with its last 6 digits; and the <code>&hellip; fallback</code> hotspot a board makes when it cannot join the Wi-Fi: <code>robot.py</code> then gives its password (read from <code>secrets.yaml</code>) and the address <code>192.168.4.1</code>. With several robots on the table, <code>identify</code> tells which is which. Without a computer: <strong>double-click a switch</strong> on the robot: it beeps the end of its address in Morse and shows it in binary on the LED rings (yellow = the last number, Y1 = 1 &hellip; Y8 = 128; green = the one before) for 12&nbsp;s.</p>
+      <p><strong>Turtle programs in files:</strong> <code>python3 robot.py last turtle turtle/star.txt run</code> (one or more commands per line, <code>#</code> = a comment; examples in <code>firmware/turtle/</code>). The page's &#128034; Turtle panel opens and saves the same files.</p>
       <h3>The Wi-Fi doctor</h3>
       <ul>
         <li><strong>check</strong>: the board's signal (&gt; &minus;60&nbsp;dBm excellent, &minus;67 good, &minus;72 fair, below weak), 20 pings, 10 web requests, time since the last restart, camera running or not, and a tip for each problem.</li>
@@ -349,6 +351,15 @@ curl -X POST -d "" "http://192.168.1.42/select/Demo%20mode/set?option=Off"</code
       </table>
       <p>If the eyes look away from your hand, turn on <em>Eyes mirror</em>; if Follow turns the wrong way, turn on <em>Cam horizontal mirror</em>.</p>
       <p><strong>Start in</strong> (saved) picks a demo that starts by itself after you switch the board on, so a workshop robot runs without a phone: a 5&nbsp;s countdown with beeps on the OLED, which a switch click, Stop or a drive command cancels. It only starts after a real power-on, never after a brown-out, crash or update (no reset loops), and never offers Max power.</p>
+
+      <h3>New: colours, maze, pet, creative studio</h3>
+      <ul>
+        <li><strong>Demos</strong>: <em>Colour cards 🎨</em> (paper cards on the floor: green = a dash, red = stop 3&nbsp;s, blue = left, yellow = right, the quarter turns from the Turtle calibration), <em>Maze 🧩</em> (right hand on the wall, the switches as bumpers), <em>Colour hunt 🎯</em> (the colour chosen in <em>Hunt colour</em>, found like the Moth's light).</li>
+        <li><strong>Lab</strong>: <em>Pet 🐶</em>: a click = a pat (it purrs), too many pats = cross, in the dark it sleeps; its joy on the yellow ring and as a bar on the OLED.</li>
+        <li><strong>Tune</strong> (🌈 Lights): type an RTTTL tune, the buzzer plays it.</li>
+        <li><strong>Page</strong>: ✏️ draw a path (it becomes a Turtle program), ⏺ record / ▶ replay a drive, 🌈 light painting (LEDs on during the path, for a long-exposure photo). A felt pen taped midway between the wheels makes the robot a pen plotter.</li>
+        <li><strong>A whole class</strong>: <code>robot.py sing</code>, <code>orchestra jacques</code> (a round, each robot 4&nbsp;s after the other), <code>wave</code> (a rainbow wave), also in <code>./launch.sh class</code>.</li>
+      </ul>
 
       <h2 id="lab">🧪 Lab: science and maths modes</h2>
       <p>Pick one in <em>Lab mode</em> (🧪 Lab group). They don&rsquo;t move the robot, so they can run at a table, and they can run while you drive. The Lab takes the OLED (after Max power and Morse), the LED bar and, for three of them, the RGB LEDs. A click on the switch is part of some modes.</p>

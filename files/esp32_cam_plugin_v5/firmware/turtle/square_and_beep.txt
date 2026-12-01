@@ -1,0 +1,7 @@
+# A square with a beep at each corner.
+# One command per line or several; # starts a comment.
+REPEAT 4 [
+  F30     # forward 30 cm
+  BEEP
+  R90     # turn right 90 degrees
+]

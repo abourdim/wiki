@@ -5,7 +5,7 @@
 #   ./launch.sh <step>     run one step directly, for example: ./launch.sh compile
 #
 # Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery pctest boards
-#        doctor control find robot help
+#        doctor control find class ota-all robot help
 #   ./launch.sh robot <board> <command>   any robot.py command, e.g. ./launch.sh robot last status
 #
 # Every command is printed (after a ▶) before it runs, so you can see
@@ -729,7 +729,7 @@ do_all() {
 do_help() {
   printf 'Usage: %s [step]\n\n' "$0"
   printf 'Steps: check install wifi config compile usb ota logs open test clean all prodtest demo battery pctest boards\n'
-  printf '       doctor control find robot   (robot = robot.py, e.g. %s robot last status)\n' "$0"
+  printf '       doctor control find class ota-all robot   (robot = robot.py, e.g. %s robot last status)\n' "$0"
   printf 'Without a step, a menu is shown. Set BOARD_IP to skip typing the address, PORT to pick the USB port.\n'
 }
 
@@ -789,10 +789,42 @@ do_control() {
     "🎮 Drive with the keyboard (arrows / WASD)|robot \"\$BOARD\" drive" \
     "🤖 Demo mode|do_demo" \
     "📸 Take a photo|robot \"\$BOARD\" snap" \
+    "🐢 A Turtle program from a file (turtle/*.txt)|ls turtle/*.txt 2>/dev/null; read -r -p '  File [turtle/star.txt]: ' f; robot \"\$BOARD\" turtle \"\${f:-turtle/star.txt}\"" \
     "👀 Live changes, Ctrl+C to stop|robot \"\$BOARD\" watch" \
     "💾 Save this board's settings to a file|read -r -p '  File name [settings.json]: ' f; robot \"\$BOARD\" save \"\${f:-settings.json}\"" \
     "📥 Load settings from a file (same settings on every robot of a class)|read -r -p '  File name [settings.json]: ' f; robot \"\$BOARD\" load \"\${f:-settings.json}\"" \
     "⌨️  Type a command (e.g. set \"Demo mode\" moth, press \"Test: buzzer beep\")|read -r -p '  robot.py $BOARD ' line; eval \"robot \\\"\\\$BOARD\\\" \$line\""
+}
+
+# ---------------------------------------------------------------- A whole class of robots
+do_ota_all() {   # update every robot on the network, one after the other
+  title "🏫 Update every robot over Wi-Fi"
+  need_esphome || return 1
+  ensure_compiled || return 1
+  info "Looking for the robots (about 10 s)..."
+  local lines l ip n=0 bad_n=0
+  mapfile -t lines < <(robot boards 2>/dev/null | grep -E '^[0-9]+\.')
+  if [ ${#lines[@]} -eq 0 ]; then bad "No robot found (./launch.sh find says why)"; return 1; fi
+  for l in "${lines[@]}"; do ok "${l//$'\t'/   }"; done
+  ask_yes "Update these ${#lines[@]} robots now? (each restarts for a few seconds)" || return 0
+  for l in "${lines[@]}"; do
+    ip="${l%%$'\t'*}"
+    title "📡 ${l#*$'\t'} ($ip)"
+    if esp_run upload "$YAML" --device "$ip"; then n=$((n + 1)); else bad_n=$((bad_n + 1)); fi
+  done
+  if [ $bad_n -eq 0 ]; then ok "All $n robots updated 🎉"; else warn "$n updated, $bad_n failed: run it again for those"; fi
+}
+
+do_class() {
+  sub_menu "🏫 A whole class of robots" \
+    "🔎 Find every robot (no OLED needed)|robot find" \
+    "🔔 Roll call: each robot beeps in turn, label them|robot rollcall" \
+    "📥 The same settings on every robot (a file saved from one)|read -r -p '  File name [class.json]: ' f; robot load-all \"\${f:-class.json}\"" \
+    "📡 Update every robot over Wi-Fi|do_ota_all" \
+    "🎵 Every robot sings the same tune|robot sing ode" \
+    "🎼 Round (Frère Jacques): each robot starts a little later|robot orchestra jacques" \
+    "🌊 Rainbow light wave from robot to robot|robot wave 3" \
+    "🐢 A Turtle program from a file, on one robot|ask_board; ls turtle/*.txt 2>/dev/null; read -r -p '  File [turtle/star.txt]: ' f; robot \"\$BOARD\" turtle \"\${f:-turtle/star.txt}\""
 }
 
 # ---------------------------------------------------------------- Menu
@@ -827,6 +859,7 @@ menu() {
     printf '  %s16%s  🔎 Find boards on the network\n' "$CYAN$BOLD" "$OFF"
     printf '  %s17%s  📶 Wi-Fi doctor  %s(signal, losses, channels, restarts)%s\n' "$YELLOW$BOLD" "$OFF" "$DIM" "$OFF"
     printf '  %s18%s  🎛️  Control the robot  %s(settings, drive, photo, no browser)%s\n' "$MAGENTA$BOLD" "$OFF" "$DIM" "$OFF"
+    printf '  %s19%s  🏫 A whole class  %s(roll call, same settings, update every robot)%s\n' "$GREEN$BOLD" "$OFF" "$DIM" "$OFF"
     printf '  %s 0%s  👋 Quit\n\n'             "$WHITE$BOLD"   "$OFF"
     local c
     read -r -p "${BOLD}  Pick a number: ${OFF}" c
@@ -835,7 +868,7 @@ menu() {
       5) do_compile ;; 6) do_usb ;;     7) do_ota ;;   8) do_logs ;;
       9) do_open ;;   10) do_test ;;   11) do_clean ;; 12) do_all ;;
       13) do_prodtest ;; 14) do_demo ;; 15) do_battery ;; 16) do_find ;;
-      17) do_doctor; continue ;; 18) do_control; continue ;;
+      17) do_doctor; continue ;; 18) do_control; continue ;; 19) do_class; continue ;;
       0|q|Q) printf '\n  👋 Bye! Have fun with your board!\n\n'; exit 0 ;;
       *) bad "Pick a number from the list" ;;
     esac
@@ -865,6 +898,8 @@ case "${1:-}" in
   find)    do_find ;;
   doctor)  do_doctor ;;
   control) do_control ;;
+  class)   do_class ;;
+  ota-all) do_ota_all ;;
   robot)   shift; robot "$@" ;;
   help|-h|--help) do_help ;;
   *) bad "Unknown step: $1"; do_help; exit 1 ;;

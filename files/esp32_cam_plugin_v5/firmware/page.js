@@ -161,7 +161,7 @@
     "One test per part: LEDs, RGB colours, buzzer, motors (⚠️ the wheels turn), or all.": ["Un test par pièce : LED, couleurs RVB, buzzer, moteurs (⚠️ les roues tournent), ou tout.", "اختبار لكل قطعة: المصابيح، ألوان RGB، الصفارة، المحركات (⚠️ العجلات تدور)، أو الكل."],
     "Checks every chip, the camera, PSRAM, Wi-Fi and temperature, then shows each part. PASS / FAIL on the OLED. ⚠️ The wheels turn.": ["Vérifie chaque puce, la caméra, la PSRAM, le Wi-Fi et la température, puis montre chaque pièce. PASS / FAIL sur l'OLED. ⚠️ Les roues tournent.", "يفحص كل شريحة والكاميرا وذاكرة PSRAM والواي فاي والحرارة ثم يُظهر كل قطعة. PASS / FAIL على الشاشة. ⚠️ العجلات تدور."],
     "The last result, and what failed.": ["Le dernier résultat, et ce qui a échoué.", "آخر نتيجة وما الذي فشل."],
-    "On while a switch is pressed. Click = beep + the address on the OLED; hold 1-2.5 s = self-test; hold 3-10 s = production test.": ["Oui tant qu'un bouton est appuyé. Clic = bip + l'adresse sur l'OLED ; maintenir 1-2,5 s = auto-test ; maintenir 3-10 s = test de production.", "مفعّل ما دام زر مضغوطًا. نقرة = صفير + العنوان على الشاشة؛ ضغط 1-2.5 ث = فحص ذاتي؛ ضغط 3-10 ث = اختبار الإنتاج."],
+    "On while a switch is pressed. Click = beep + the address on the OLED; double click = the end of the address in Morse beeps and in binary on the LED rings; hold 1-2.5 s = self-test; hold 3-10 s = production test.": ["Oui tant qu'un bouton est appuyé. Clic = bip + l'adresse sur l'OLED ; double clic = la fin de l'adresse en bips Morse et en binaire sur les anneaux ; maintenir 1-2,5 s = auto-test ; maintenir 3-10 s = test de production.", "مفعّل ما دام زر مضغوطًا. نقرة = صفير + العنوان على الشاشة؛ نقرتان = آخر العنوان بصفير مورس وبالنظام الثنائي على الحلقات؛ ضغط 1-2.5 ث = فحص ذاتي؛ ضغط 3-10 ث = اختبار الإنتاج."],
     "Clicks counted since the board started.": ["Les clics comptés depuis l'allumage.", "النقرات المحسوبة منذ تشغيل اللوحة."],
     "The camera playground: live video, photos, videos, stop-motion, time-lapse, fun filters, colour picker. Bottom right of the page.": ["Le terrain de jeu de la caméra : vidéo en direct, photos, vidéos, stop-motion, time-lapse, filtres rigolos, pipette de couleur. En bas à droite de la page.", "ملعب الكاميرا: فيديو مباشر، صور، فيديوهات، تحريك إطار بإطار، تصوير بفاصل زمني، فلاتر مضحكة، منتقي الألوان. أسفل يمين الصفحة."],
     "How many pixels the camera sends. Small = fast and smooth; big = sharp but slower (fewer pictures per second).": ["Combien de pixels la caméra envoie. Petit = rapide et fluide ; grand = net mais plus lent (moins d'images par seconde).", "كم بكسلًا ترسل الكاميرا. صغير = سريع وسلس؛ كبير = واضح لكن أبطأ (صور أقل في الثانية)."],
@@ -246,6 +246,25 @@
     "🎮 Drive pad with the camera": ["🎮 Manette avec la caméra", "🎮 لوحة القيادة مع الكاميرا"],
     "▶ Start": ["▶ Démarrer", "▶ ابدأ"], "⏹ Stop all": ["⏹ Tout arrêter", "⏹ أوقف الكل"], "Running": ["En marche", "يعمل"],
     "No demo running.": ["Aucune démo en marche.", "لا يوجد عرض يعمل."],
+    "📂 Open": ["📂 Ouvrir", "📂 فتح"], "💾 Save": ["💾 Enregistrer", "💾 حفظ"],
+    "✏️ Draw a path": ["✏️ Dessiner un trajet", "✏️ ارسم مسارًا"],
+    "⏺ Record": ["⏺ Enregistrer", "⏺ سجّل"], "⏹ Stop recording": ["⏹ Fin de l'enregistrement", "⏹ أوقف التسجيل"],
+    "▶ Replay": ["▶ Rejouer", "▶ أعد التشغيل"], "Recording: drive with the arrows...": ["Enregistrement : conduis avec les flèches...", "تسجيل: قُد بالأسهم..."],
+    "Nothing recorded yet.": ["Rien d'enregistré pour l'instant.", "لم يُسجَّل شيء بعد."],
+    "Recorded (also in 🐢 Turtle, to save or change):": ["Enregistré (aussi dans 🐢 Tortue, pour l'enregistrer ou le changer) :", "سُجّل (وهو أيضًا في 🐢 السلحفاة لحفظه أو تغييره):"],
+    "🌈 Light painting": ["🌈 Peinture de lumière", "🌈 الرسم بالضوء"],
+    "Dark room, phone on a stand in long-exposure (night / light trail) mode: open the shutter at 1, the robot draws the path in light.": ["Pièce sombre, téléphone posé en mode pose longue (nuit / traînées de lumière) : déclenche à 1, le robot dessine le trajet en lumière.", "غرفة مظلمة، والهاتف مثبّت في وضع التعريض الطويل (ليلي / مسارات الضوء): اضغط عند 1 فيرسم الروبوت المسار بالضوء."],
+    "Colour cards 🎨": ["Cartes de couleur 🎨", "بطاقات الألوان 🎨"], "Maze 🧩": ["Labyrinthe 🧩", "المتاهة 🧩"], "Colour hunt 🎯": ["Chasse à la couleur 🎯", "صيد اللون 🎯"],
+    "Hunt colour": ["Couleur à chasser", "اللون المطلوب"], "Last restart": ["Dernier redémarrage", "آخر إعادة تشغيل"],
+    "Why the board last started: power on, brown-out (the battery or the motors pulled the voltage down), crash, watchdog, or a restart / update.": ["Pourquoi la carte a démarré la dernière fois : allumage, chute de tension (la batterie ou les moteurs ont fait baisser la tension), plantage, chien de garde, ou un redémarrage / une mise à jour.", "لماذا بدأت اللوحة آخر مرة: تشغيل، هبوط الجهد (البطارية أو المحركات خفضت الجهد)، تعطل، مؤقت المراقبة، أو إعادة تشغيل / تحديث."], "Tune": ["Mélodie", "لحن"], "Pet 🐶": ["Animal 🐶", "الحيوان الأليف 🐶"],
+    "Drives slowly over paper cards on the floor: green = a dash, red = stop 3 s, blue = turn left, yellow = turn right. Program it without a screen!": ["Roule doucement sur des cartes en papier posées au sol : vert = un sprint, rouge = stop 3 s, bleu = tourner à gauche, jaune = tourner à droite. Programme-le sans écran !", "يسير ببطء فوق بطاقات ورقية على الأرض: أخضر = انطلاقة، أحمر = توقف 3 ث، أزرق = دوران يسارًا، أصفر = دوران يمينًا. برمجه دون شاشة!"],
+    "Right hand on the wall: it curves right to keep touching the wall, a bump = back up and turn left. Solves any maze whose walls are joined.": ["La main droite sur le mur : il tourne doucement à droite pour toucher le mur, un choc = recule et tourne à gauche. Résout tout labyrinthe aux murs reliés.", "اليد اليمنى على الجدار: ينعطف يمينًا ليبقى ملامسًا للجدار، اصطدام = يرجع ويدور يسارًا. يحل أي متاهة جدرانها متصلة."],
+    "Finds the colour you chose (Hunt colour) with the camera, turns to it and drives to it. A tune when it gets there.": ["Trouve la couleur choisie (Couleur à chasser) avec la caméra, se tourne vers elle et y va. Une mélodie à l'arrivée.", "يجد اللون الذي اخترته (اللون المطلوب) بالكاميرا، يستدير نحوه ويذهب إليه. لحن عند الوصول."],
+    "The colour the Colour hunt demo looks for.": ["La couleur que cherche la démo Chasse à la couleur.", "اللون الذي يبحث عنه عرض صيد اللون."],
+    "Type a tune (RTTTL, like old phone ringtones: name:d=4,o=5,b=120:c,e,g) and the buzzer plays it.": ["Tape une mélodie (RTTTL, comme les sonneries des vieux téléphones : nom:d=4,o=5,b=120:c,e,g) et le buzzer la joue.", "اكتب لحنًا (RTTTL مثل نغمات الهواتف القديمة: name:d=4,o=5,b=120:c,e,g) فتعزفه الصفارة."],
+    "A robot pet: pat it (click a switch) and it purrs; too many pats = cross; in the dark it sleeps. Its joy is on the yellow ring: if it gets sad, pat it!": ["Un animal robot : caresse-le (clic sur un bouton) et il ronronne ; trop de caresses = fâché ; dans le noir il dort. Sa joie est sur l'anneau jaune : s'il devient triste, caresse-le !", "حيوان روبوت أليف: داعبه (انقر زرًا) فيخرخر؛ مداعبات كثيرة = يغضب؛ في الظلام ينام. فرحه على الحلقة الصفراء: إن حزن، داعبه!"],
+    "Draw a line from the green dot (the robot, facing up): it becomes the program. 1 square = 10 cm.": ["Dessine une ligne depuis le point vert (le robot, tourné vers le haut) : elle devient le programme. 1 carreau = 10 cm.", "ارسم خطًا من النقطة الخضراء (الروبوت متجه إلى الأعلى): يصبح هو البرنامج. مربع = 10 سم."],
+    "Too long: 255 characters at most (use REPEAT).": ["Trop long : 255 caractères au plus (utilise REPEAT).", "طويل جدًا: 255 حرفًا كحد أقصى (استعمل REPEAT)."],
     "🔦 LEDs": ["🔦 LED", "🔦 المصابيح"], "⚙️ Settings": ["⚙️ Réglages", "⚙️ الإعدادات"],
   };
   for (const k in EXTRA) { T[k] = EXTRA[k]; if (col >= 0) BACK.set(EXTRA[k][col], k); }
@@ -498,7 +517,10 @@
       <div class="row"><b>${L("Examples")}:</b> ${ex.map((e) => `<button data-ex="${e}">${L(e)}</button>`).join("")}</div>
       <textarea spellcheck="false"></textarea>
       <div class="row"><button class="big go">${L("▶ Run")}</button><button class="big no">${L("⏹ Stop")}</button>
-        <span class="st"></span></div>
+        <button data-draw>${L("✏️ Draw a path")}</button><button data-open>${L("📂 Open")}</button><button data-save>${L("💾 Save")}</button>
+        <input type="file" accept=".txt,text/plain" hidden><span class="st"></span></div>
+      <div class="row"><button data-paint>${L("🌈 Light painting")}</button><input type="color" value="#00e5ff" data-col>
+        <span class="warn">${L("Dark room, phone on a stand in long-exposure (night / light trail) mode: open the shutter at 1, the robot draws the path in light.")}</span></div>
       <div class="warn">⚠️ ${L("The wheels turn: robot on the floor!")}</div></div>
       <div><canvas width="600" height="600"></canvas><div class="warn">${L("Preview of the path (1 square = 10 cm)")}</div></div></div></div>`);
     root.appendChild(p);
@@ -517,7 +539,117 @@
       await POST("/button/" + enc("Turtle: run") + "/press");
     });
     p.querySelector(".no").addEventListener("click", () => POST("/button/" + enc("Turtle: stop") + "/press"));
+    // ✏️ draw a path: the line becomes F / R / L commands (the robot starts at the
+    // green dot, facing up; 1 square = 10 cm, so the canvas is 2 m across)
+    const PX = 3;                                    // canvas pixels per cm
+    let drawing = false, pts = [];
+    function sheetGrid() {
+      const g = cv.getContext("2d"), W = cv.width;
+      g.clearRect(0, 0, W, W);
+      g.strokeStyle = "#0002"; g.lineWidth = 1;
+      for (let c = 0; c <= W; c += 10 * PX) { g.beginPath(); g.moveTo(c, 0); g.lineTo(c, W); g.stroke(); g.beginPath(); g.moveTo(0, c); g.lineTo(W, c); g.stroke(); }
+      g.fillStyle = "#2e7d32"; g.beginPath(); g.arc(W / 2, W * 0.8, 12, 0, 7); g.fill();
+      g.fillStyle = "#555"; g.font = "22px system-ui"; g.fillText("↑", W / 2 - 6, W * 0.8 - 18);
+    }
+    const at = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+    p.querySelector("[data-draw]").addEventListener("click", () => {
+      drawing = true; pts = [[cv.width / 2, cv.width * 0.8]];
+      sheetGrid();
+      st.textContent = L("Draw a line from the green dot (the robot, facing up): it becomes the program. 1 square = 10 cm.");
+      cv.style.cursor = "crosshair"; cv.style.touchAction = "none";
+    });
+    cv.addEventListener("pointerdown", (e) => { if (!drawing) return; cv.setPointerCapture(e.pointerId); pts.push(at(e)); });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drawing || !cv.hasPointerCapture(e.pointerId)) return;
+      const q = at(e), l = pts[pts.length - 1];
+      if (Math.hypot(q[0] - l[0], q[1] - l[1]) < 4) return;
+      pts.push(q);
+      const g = cv.getContext("2d");
+      g.strokeStyle = "#1565c0"; g.lineWidth = 6; g.lineCap = "round";
+      g.beginPath(); g.moveTo(l[0], l[1]); g.lineTo(q[0], q[1]); g.stroke();
+    });
+    cv.addEventListener("pointerup", () => {
+      if (!drawing || pts.length < 3) return;
+      drawing = false; cv.style.cursor = ""; cv.style.touchAction = "";
+      let prog = "";
+      for (let eps = 8; eps < 200; eps *= 1.5) {     // simpler and simpler until it fits in 255 characters
+        prog = pathToTurtle(simplify(pts, eps), PX);
+        if (prog.length <= 255) break;
+      }
+      typed = Date.now();
+      ta.value = prog;
+      draw(cv, prog);                                // the robot's own path, from the program
+      st.textContent = "";
+    });
+    // 🌈 light painting: LEDs on in a colour, 3-2-1, run the program, LEDs off at the end
+    p.querySelector("[data-paint]").addEventListener("click", async () => {
+      const hex = p.querySelector("[data-col]").value, r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+      const auto = await GET("/switch/" + enc("Status LEDs auto"));
+      await POST("/switch/" + enc("Status LEDs auto") + "/turn_off");          // or it turns amber while driving
+      await POST(`/text/${enc("Turtle program")}/set?value=${enc(ta.value.trim())}`);
+      for (const n of ["3", "2", "1"]) { st.textContent = n + "…"; await POST(`/text/Tune/set?value=${enc("c:d=8,o=6,b=200:c")}`); await new Promise((z) => setTimeout(z, 1000)); }
+      await POST(`/light/${enc("RGB LEDs")}/turn_on?r=${r}&g=${g}&b=${b}&brightness=255`);
+      await POST("/button/" + enc("LED bar all on") + "/press");
+      await POST("/button/" + enc("Turtle: run") + "/press");
+      const t0 = Date.now();
+      for (;;) {
+        await new Promise((z) => setTimeout(z, 700));
+        const j = await GET("/text_sensor/" + enc("Turtle status"));
+        if (Date.now() - t0 > 300000 || (j && /^(Done|Error|Stopped)/.test(j.state || "") && Date.now() - t0 > 1500)) break;
+      }
+      await POST(`/light/${enc("RGB LEDs")}/turn_off`);
+      await POST("/button/" + enc("LED bar all off") + "/press");
+      if (auto && auto.value) POST("/switch/" + enc("Status LEDs auto") + "/turn_on");
+    });
+    // files: the same as robot.py turtle FILE (one or more commands per line, # = a comment)
+    const file = p.querySelector("input[type=file]");
+    p.querySelector("[data-open]").addEventListener("click", () => file.click());
+    file.addEventListener("change", async () => {
+      const f = file.files[0];
+      if (!f) return;
+      const prog = (await f.text()).split(/\r?\n/).map((l) => l.split("#")[0].trim()).filter(Boolean).join(" ");
+      file.value = "";
+      typed = Date.now();
+      ta.value = prog;
+      draw(cv, prog);
+      st.textContent = prog.length > 255 ? L("Too long: 255 characters at most (use REPEAT).") : f.name;
+    });
+    p.querySelector("[data-save]").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["# Turtle program for the ESP32-CAM robot\n" + ta.value.trim() + "\n"], { type: "text/plain" }));
+      a.download = "turtle.txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    });
     every(1000, () => GET("/text_sensor/" + enc("Turtle status")).then((j) => { if (j) st.textContent = dyn(j.state || "") || L(j.state || ""); }));
+  }
+  // Ramer-Douglas-Peucker: keep the corners of a hand-drawn line, drop the wobble
+  function simplify(p, eps) {
+    if (p.length < 3) return p;
+    const [a, b] = [p[0], p[p.length - 1]];
+    let far = 0, at = 0;
+    for (let i = 1; i < p.length - 1; i++) {
+      const d = Math.abs((b[0] - a[0]) * (a[1] - p[i][1]) - (a[0] - p[i][0]) * (b[1] - a[1])) / (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1);
+      if (d > far) { far = d; at = i; }
+    }
+    if (far <= eps) return [a, b];
+    return simplify(p.slice(0, at + 1), eps).slice(0, -1).concat(simplify(p.slice(at), eps));
+  }
+  // points (canvas pixels, y down) -> "F.. R.. L.." for a robot facing up
+  function pathToTurtle(p, pxPerCm) {
+    let head = -90, out = [];
+    for (let i = 1; i < p.length; i++) {
+      const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1];
+      const cm = Math.round(Math.hypot(dx, dy) / pxPerCm);
+      if (cm < 2) continue;
+      let turn = Math.atan2(dy, dx) * 180 / Math.PI - head;
+      turn = ((turn + 540) % 360) - 180;              // -180 .. 180, + = right (y points down)
+      turn = Math.round(turn / 5) * 5;
+      if (turn > 0) out.push("R" + turn); else if (turn < 0) out.push("L" + -turn);
+      head += turn;
+      out.push("F" + cm);
+    }
+    return out.join(" ");
   }
   function parseTurtle(src) {                     // the same commands as the firmware (demo_logic.h)
     const tk = src.toUpperCase().replace(/\[/g, " [ ").replace(/\]/g, " ] ").split(/[\s,;]+/).filter(Boolean);
@@ -587,13 +719,42 @@
       <button data-v="-60,-90">↙</button><button data-v="0,-100">⬇</button><button data-v="60,-90">↘</button></div>
       <div><div class="row">${["Slow 🐢", "Normal", "Turbo 🚀"].map((s) => `<button data-sp="${s}">${L(s)}</button>`).join("")}</div>
       <div class="row"><button class="big" data-pad>${L("🎮 Drive pad with the camera")}</button></div>
+      <div class="row"><button data-rec>${L("⏺ Record")}</button><button data-replay class="go">${L("▶ Replay")}</button></div>
+      <div class="warn" data-recst></div>
       <p class="warn">${L("Hold an arrow to drive; let go and it stops. Keyboard: arrows, space = stop.")}<br>⚠️ ${L("The wheels turn: robot on the floor!")}</p></div></div></div>`);
     root.appendChild(p);
     let v = null, timer = 0, held = null;
     const send = () => { if (v) { POST(`/number/Drive%20X/set?value=${v[0]}`); POST(`/number/Drive%20Y/set?value=${v[1]}`); } };
-    const go = (xy, b) => { v = xy; if (held) held.classList.remove("hold"); held = b; if (b) b.classList.add("hold"); send(); clearInterval(timer); timer = setInterval(send, 160); };
+    // ⏺ record: each move held = a Turtle step, from the calibration (cm/s, °/s at full stick)
+    let rec = null, moveT0 = 0;
+    const recSt = p.querySelector("[data-recst]"), recBtn = p.querySelector("[data-rec]");
+    const note = (xy, ms) => {
+      if (!rec || !xy || ms < 120) return;
+      const s = ms / 1000, [x, y] = xy, turn = Math.abs(x) / (Math.abs(x) + Math.abs(y));
+      const deg = Math.round(s * turn * rec.dps / 5) * 5, cm = Math.round(s * (1 - turn) * rec.cms);
+      if (deg >= 5) rec.steps.push((x > 0 ? "R" : "L") + deg);
+      if (cm >= 2) rec.steps.push((y > 0 ? "F" : "B") + cm);
+      recSt.textContent = L("Recording: drive with the arrows...") + " " + rec.steps.join(" ");
+    };
+    recBtn.addEventListener("click", async () => {
+      if (rec) {                                     // stop: the recording becomes the Turtle program
+        const prog = rec.steps.join(" ").slice(0, 255);
+        rec = null; recBtn.textContent = L("⏺ Record");
+        if (!prog) { recSt.textContent = L("Nothing recorded yet."); return; }
+        await POST(`/text/${enc("Turtle program")}/set?value=${enc(prog)}`);
+        recSt.textContent = L("Recorded (also in 🐢 Turtle, to save or change):") + " " + prog;
+        return;
+      }
+      const [c, d] = await Promise.all([GET("/number/" + enc("Turtle cm per second")), GET("/number/" + enc("Turtle degrees per second"))]);
+      rec = { steps: [], cms: c ? +c.value || 20 : 20, dps: d ? +d.value || 180 : 180 };
+      recBtn.textContent = L("⏹ Stop recording");
+      recSt.textContent = L("Recording: drive with the arrows...");
+    });
+    p.querySelector("[data-replay]").addEventListener("click", () => POST("/button/" + enc("Turtle: run") + "/press"));
+    const go = (xy, b) => { if (v) note(v, Date.now() - moveT0); moveT0 = Date.now(); v = xy; if (held) held.classList.remove("hold"); held = b; if (b) b.classList.add("hold"); send(); clearInterval(timer); timer = setInterval(send, 160); };
     const stop = () => {
       if (!v) return;
+      note(v, Date.now() - moveT0);
       v = null; clearInterval(timer); if (held) held.classList.remove("hold"); held = null;
       POST("/number/Drive%20X/set?value=0"); POST("/number/Drive%20Y/set?value=0");
     };

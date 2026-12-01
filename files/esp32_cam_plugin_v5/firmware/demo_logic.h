@@ -24,14 +24,28 @@ namespace demo {
 // Index of the "Demo mode" select options (and "Start in", which stops at Sumo)
 enum Mode : int {
   MODE_OFF = 0, MODE_EXPLORER, MODE_MOTH, MODE_GUARD, MODE_FOLLOW, MODE_TURTLE, MODE_SUMO, MODE_MAXPOWER,
-  MODE_LINE, MODE_COUNT
+  MODE_LINE, MODE_CARDS, MODE_MAZE, MODE_HUNT, MODE_COUNT
 };
 
 // Index of the "Lab mode" select options (🧪 Lab group)
 enum Lab : int {
   LAB_OFF = 0, LAB_THEREMIN, LAB_CHAMELEON, LAB_LOGGER, LAB_WIFI_HUNT,
-  LAB_BINARY_CLOCK, LAB_BINARY_QUIZ, LAB_LIFE, LAB_QR, LAB_COUNT
+  LAB_BINARY_CLOCK, LAB_BINARY_QUIZ, LAB_LIFE, LAB_QR, LAB_PET, LAB_COUNT
 };
+
+// ------------------------------------------------------------------ colours (cards, hunt)
+// A paper card or a toy seen by the camera: red, green, blue, yellow, or none
+// (a grey or white floor, or too dark to tell). Same order as "Hunt colour".
+enum Colour : int { COL_NONE = -1, COL_RED = 0, COL_GREEN, COL_BLUE, COL_YELLOW };
+inline int classify_colour(int r, int g, int b) {
+  const int mx = std::max(r, std::max(g, b)), mn = std::min(r, std::min(g, b));
+  if (mx < 50) return COL_NONE;                        // too dark
+  if ((mx - mn) * 100 < 35 * mx) return COL_NONE;      // grey, white, beige: not a colour
+  if (r * 10 > b * 16 && g * 10 > b * 16 && std::abs(r - g) * 10 < mx * 3) return COL_YELLOW;
+  if (r == mx) return g * 10 < r * 6 ? COL_RED : COL_YELLOW;     // orange paper counts as yellow
+  if (g == mx) return COL_GREEN;
+  return COL_BLUE;
+}
 
 // ------------------------------------------------------------------ driving
 // Differential mix: x turns (-1 left .. 1 right), y drives (-1 back .. 1 forward).
@@ -51,6 +65,32 @@ inline float ramp(float cur, float tgt, float step) {
   if (tgt == 0 || cur * tgt < 0) cur = 0;
   if (std::fabs(tgt) <= std::fabs(cur)) return tgt;
   return tgt > cur ? std::min(cur + step, tgt) : std::max(cur - step, tgt);
+}
+
+// ------------------------------------------------------------------ brightest spot (Moth)
+// Where is the light? colmax[x] = brightest pixel of column x (0..255, before any
+// contrast stretch), mean = average brightness of the picture. Columns within 25
+// of the brightest one make the "spot"; x = its weighted centre, -1 (left) .. 1
+// (right); wide = the part of the width it covers (0..1, near 1 = right in front).
+// False when nothing stands out (max - mean < 40): no light in view.
+inline bool bright_spot(const int *colmax, int w, int mean, float &x, float &wide) {
+  if (w < 2) return false;
+  int mx = 0;
+  for (int i = 0; i < w; i++) mx = std::max(mx, colmax[i]);
+  if (mx - mean < 40) return false;
+  const int thr = mx - 25;
+  float sum = 0, wsum = 0;
+  int n = 0;
+  for (int i = 0; i < w; i++) {
+    if (colmax[i] < thr) continue;
+    const float wt = (float) (colmax[i] - thr + 1);
+    sum += wt * i;
+    wsum += wt;
+    n++;
+  }
+  x = (sum / wsum) / (w - 1) * 2 - 1;
+  wide = (float) n / w;
+  return true;
 }
 
 // ------------------------------------------------------------------ JPEG size
@@ -177,13 +217,18 @@ inline bool compile(const std::string &src) {
 // How long a move step runs, in ms. cm_s / deg_s are measured at the Speed
 // slider; a SPEED step runs at run_speed instead, so the move is stretched to
 // cover the same distance or angle. WAIT is its own time; BEEP and SPEED: 0.
-inline uint32_t step_ms(const Step &st, float cm_s, float deg_s, float slider, float run_speed) {
+// ramp_full_ms: time the drive loop takes to go from 0 to 100 % (0.10 per 40 ms
+// = 400 ms). A move starts by speeding up for run_speed % of it, covering only
+// half the distance meanwhile: that half is added, or short moves come up short.
+inline uint32_t step_ms(const Step &st, float cm_s, float deg_s, float slider, float run_speed,
+                        float ramp_full_ms = 0) {
   const float stretch = std::max(1.0f, slider) / std::max(1.0f, run_speed);
+  const float ramp = ramp_full_ms * std::min(100.0f, std::max(0.0f, run_speed)) / 100.0f / 2;
   cm_s = std::max(1.0f, cm_s);
   deg_s = std::max(1.0f, deg_s);
   switch (st.op) {
-    case FWD: case BACK: return (uint32_t) (st.value / cm_s * 1000 * stretch);
-    case LEFT: case RIGHT: return (uint32_t) (st.value / deg_s * 1000 * stretch);
+    case FWD: case BACK: return (uint32_t) (st.value / cm_s * 1000 * stretch + ramp);
+    case LEFT: case RIGHT: return (uint32_t) (st.value / deg_s * 1000 * stretch + ramp);
     case WAIT: return (uint32_t) st.value;
     default: return 0;
   }
@@ -343,6 +388,23 @@ inline bool line_find(const int16_t *gray, int w, int h, int band, bool light_li
   if (n == 0 || n > w / 2) return false;                 // too wide to be a tape line
   x = ((float) sum / n) / (w - 1) * 2 - 1;
   return true;
+}
+
+// ---- Finish line (line follower laps): a tape strip ACROSS the track darkens
+// (or lightens) the bottom band over most of its width at once, while the rows
+// just above stay like the floor. True when at least 70 % of the columns of the
+// bottom `band` rows differ from the `band` rows above by 40 or more, the tape's way.
+inline bool finish_line(const int16_t *gray, int w, int h, int band, bool light_line) {
+  if (w < 4 || band < 1 || band * 2 > h) return false;
+  int hits = 0;
+  for (int i = 0; i < w; i++) {
+    long low = 0, up = 0;
+    for (int y = h - band; y < h; y++) low += gray[y * w + i];
+    for (int y = h - 2 * band; y < h - band; y++) up += gray[y * w + i];
+    const long d = (light_line ? low - up : up - low) / band;
+    if (d >= 40) hits++;
+  }
+  return hits * 10 >= w * 7;
 }
 
 // ---- Theremin: light level (0 dark .. ~100) -> a note of the C major pentatonic

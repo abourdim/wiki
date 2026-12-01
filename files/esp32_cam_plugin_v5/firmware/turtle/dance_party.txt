@@ -1,0 +1,5 @@
+# A little dance: wiggle, spin, beep
+SPEED 60
+REPEAT 3 [L30 R60 L30]
+REPEAT 4 [R90 BEEP]
+F10 B10 W300 BEEP
